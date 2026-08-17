@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --experimental-strip-types --watch src/main.ts",
-    "start": "node --experimental-strip-types src/main.ts"
+    "dev": "vite-node --watch src/main.ts",
+    "start": "vite-node src/main.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",

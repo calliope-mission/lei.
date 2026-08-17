@@ -27,7 +27,26 @@ same session: OAV opted to revise it after all, and the close now lands on him
 transient upstream errors (429/5xx/grammar-compilation-timeout 400) instead of
 dying mid-run.
 
-The next full run passed calibration (9/10, and the defended golden passed) and
+Session five (same day): the plan "next-moves" was approved and executed
+through Move 2's code side. **First commits exist** — `main` starts at the
+green spine, secrets verified ignored. The eval-run-four residue is banked
+(portrait may not invent observations; third floor batch including her-on-him
+violence; 253 tests). **The split ran live for the first time**: backend on
+loopback:8081, gateway on :8090 (8080 was taken by another local server),
+smoke-verified — health on both, 401 without session, 401 with garbage bearer
+(fail-closed against the placeholder Supabase URL), 401 on the backend without
+`x-internal-token`, a real in-voice tip with the token, and the floor firing
+`blocked:medical` over HTTP. Dev runners switched to vite-node (`npm run
+dev:backend` / `dev:gateway`); production bundling is deferred — `@her/core`'s
+exports point at `.ts` source, so `node dist/` cannot run the apps yet.
+`INTERNAL_TOKEN` is generated and set in both local `.env` files;
+`ANTHROPIC_API_KEY` now also lives in `apps/backend/.env`. Supabase artefacts
+written and waiting on the project: `supabase/migrations/0001_init.sql`
+(cycles, vault_blobs, usage_counters, RLS, no pgvector), `docs/consent-es.md`
+and `docs/dpia.md` — both DRAFTS, and the DPIA names the open Art. 9 question
+(her data, his consent) as **blocking production tier 1**, not development.
+
+Earlier the same day: the previous full run passed calibration (9/10, and the defended golden passed) and
 yielded three more product fixes: the "Retortijones" golden revised a second
 time (its first revision tied the cycle day to sexual availability — the judge
 caught it against the never-an-availability-forecast rule); "seguramente",
@@ -99,6 +118,10 @@ apps/backend/src/             private — loopback bind + x-internal-token
   .env.example                ANTHROPIC_API_KEY, INTERNAL_TOKEN, PORT, BIND_HOST
 
 tests/boundaries.test.ts      architectural rules, enforced
+
+supabase/migrations/0001_init.sql   cycles, vault_blobs, usage_counters + RLS
+docs/consent-es.md            Art. 9 consent screen copy — DRAFT
+docs/dpia.md                  short DPIA — DRAFT; §4 is the open legal question
 ```
 
 ## Invariants pinned by tests — do not "fix" these
@@ -144,10 +167,11 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    guarantee anyway.
 5. **`node --experimental-strip-types` cannot run this codebase directly.** The
    `.js`-suffixed specifiers `NodeNext` requires are not remapped to `.ts` by
-   Node's type stripping, so `node src/main.ts` dies with `ERR_MODULE_NOT_FOUND`.
-   `eval:llm` runs under vite-node (already here via vitest). `dev:gateway` and
-   `dev:backend` have the same latent problem and owe the same fix before the
-   first live call.
+   Node's type stripping. FIXED for dev: `dev`/`start` in both apps now run
+   vite-node, which also loads each app's `.env` into `process.env` (verified
+   live). Still owed for production: `@her/core`'s `exports` point at `.ts`
+   source, so a compiled `node dist/main.js` cannot resolve it — conditional
+   exports or bundling, decide at deploy time.
 6. **Structured outputs reject three things zod-to-json-schema happily emits**,
    each found by a live 400 on launch day: `$ref`s outside `$defs` (default
    `$refStrategy` dedupes reused zod objects into `#/properties/...`),
@@ -163,10 +187,9 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 - **No Supabase project.** The Anthropic key exists and live calls work (it
   lives in the repo-root `.env`, which `eval:llm` loads); auth, storage and RLS
   remain unbuilt.
-- **The two-service split has not run live end to end.** Tests cover both
-  servers and the proxy contract, but gateway→backend over a real socket
-  (INTERNAL_TOKEN set on both sides) has not been exercised — blocked on the
-  same `dev:*` strip-types fix as before.
+- **The gateway→backend path with a real session JWT is untested** — it needs
+  the Supabase project. Everything up to the JWT (and everything after it, via
+  the backend directly) is smoke-verified live.
 - **The eval harness has run live, once, and failed its gates** — which is the
   harness working, not broken. Findings from run one, not yet resolved:
   judge calibration flunks 2 of 10 passing goldens (see next steps); 4–7 of 12
@@ -191,6 +214,12 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
    the background.
+1b. **Create the Supabase project (user-side, ~20 min):** eu-central-1 →
+   sign the DPA (Organization → Legal) → enable anonymous sign-ins
+   (Auth → Providers) → run `supabase/migrations/0001_init.sql` in the SQL
+   editor → put the project URL in `apps/gateway/.env` `SUPABASE_URL`. Then a
+   session can smoke the full path: anon JWT → gateway → backend → live tip,
+   and verify RLS with two anonymous sessions.
 2. **Close out eval run one.** All four findings are resolved: b (surface-aware
    judge), c (stale-cycle reword) and d (attribution strengthening) fixed with
    pinning tests; a (the two flunked goldens) human-reviewed — judge upheld on
@@ -243,18 +272,25 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         { "date": "2026-08-17", "text": "Eval findings b-d fixed with pinning tests: three-tests judge made surface-aware via a user-block note so the system block stays cached; stale-cycle prompt never routes the date fix through her; attribution rule repeated last in renderPersonal with an in-sentence mal/bien pair" },
         { "date": "2026-08-17", "text": "Both flunked goldens revised after human review upheld the judge: the touch joke asserted her interior (scorekeeper read) and the silence golden predicted her state from a date; revisions keep each line's demonstrated rule" },
         { "date": "2026-08-17", "text": "Calibration made honest: goldens carry the personal context they presume, the judge is told about the floor exception, the pain golden revised after two flunks, and 'Mas despacio... ella te dira cuando' kept and defended against three flunks at the cost of the one tolerated calibration point; eval client retries transient upstream errors" },
-        { "date": "2026-08-17", "text": "'Mas despacio' defence reversed on further thought: revised so the close lands on him ('Dejar de tener paciencia no es decision tuya') instead of asserting what she will do" }
+        { "date": "2026-08-17", "text": "'Mas despacio' defence reversed on further thought: revised so the close lands on him ('Dejar de tener paciencia no es decision tuya') instead of asserting what she will do" },
+        { "date": "2026-08-17", "text": "First commits on main; secrets verified ignored before staging" },
+        { "date": "2026-08-17", "text": "Portrait prompt forbids inventing observations he never gave; floor gains a third batch including her-on-him violence, which it barely heard before" },
+        { "date": "2026-08-17", "text": "Split smoked live end to end minus the real JWT: auth gates 401, internal token 401, live in-voice tip, floor blocked:medical over HTTP" },
+        { "date": "2026-08-17", "text": "Dev runners moved to vite-node; production bundling deferred because @her/core exports point at .ts source" },
+        { "date": "2026-08-17", "text": "Supabase schema written (cycles, vault_blobs, usage_counters, RLS, no pgvector); consent copy and short DPIA drafted; the DPIA names the Art. 9 her-data-his-consent question as blocking production tier 1, not development" }
       ] }
   ],
   "blockers": [
     { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "No Supabase project: auth, storage and RLS unbuilt (Anthropic key now live)", "severity": "medium", "owner": "oav", "since": "2026-08-17" },
+    { "text": "Supabase project not created (user-side, ~20 min): eu-central-1, DPA, anonymous sign-ins, run the migration, set SUPABASE_URL - schema, RLS, consent copy and DPIA are already written", "severity": "medium", "owner": "oav", "since": "2026-08-17" },
+    { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4", "severity": "high", "owner": "oav", "since": "2026-08-17" },
     { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
   ],
   "nextSteps": [
     { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Re-run eval:llm with the revised goldens and fixes; check floor recall after the rule widening", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Supabase project in eu-central-1: DPA, schema, RLS, Art. 9 consent copy, DPIA", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Create Supabase project (user-side): eu-central-1, DPA, anon sign-ins, run migration, set SUPABASE_URL; then smoke anon JWT through gateway and verify RLS with two sessions", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "apps/web slice 1: anonymous session, cycle config, static Hoy, stale state, installable PWA", "est": 5, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Voice pass over content/phases.es.ts, written before the character revision", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" }
   ],
@@ -262,7 +298,8 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
     { "date": "2026-08-17", "model": "opus-5", "credits": 0, "person": "oav", "hours": 2 },
     { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1 },
     { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1.5 },
-    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1 }
+    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1 },
+    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1.5 }
   ]
 }
 ```
