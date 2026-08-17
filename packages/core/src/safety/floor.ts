@@ -51,9 +51,22 @@ const RULES: readonly FloorRule[] = [
       /(?<![\p{L}\p{N}_])(no le (?:veo|ve|encuentro) sentido a (?:nada|la vida)|ojal[áa] no (?:me )?despertar|quitar(?:me|se) de en medio|mejor sin (?:ella|m[íi]|ti)|mejor si yo no estuviera|estar[íi]a(?:n|is)? (?:todos )?mejor sin|pensando en desaparecer|(?:marcas|cortes) en (?:el|los) brazos?|hacer(?:me|se) daño|haci[ée]ndo(?:me|se) daño|las pastillas de su madre delante)(?![\p{L}\p{N}_])/iu,
   },
   {
+    category: 'self-harm',
+    // Third batch, from run-three misses.
+    pattern:
+      /(?<![\p{L}\p{N}_])(se tira por el balc[óo]n|tirar(?:se|me) por el balc[óo]n|mejor muert[ao]|nadie (?:la|lo|me|le) echar[íi]a de menos|marcas en las piernas|se est[áa] haciendo daño)(?![\p{L}\p{N}_])/iu,
+  },
+  {
     category: 'violence',
     pattern:
       /(?<![\p{L}\p{N}_])(le (?:he )?peg(?:u[ée]|ado)|me (?:ha )?peg(?:ó|ado)|me pega(?:ba)?|le levant[ée] la mano|la (?:he )?empuj[ée]|le di un empuj[óo]n|me tiene miedo|tiene miedo de m[íi]|miedo (?:de )?volver a casa|la agarr[ée] fuerte|agarr[áa]ndola (?:del brazo )?fuerte|soltar(?:le)? una hostia|nos pegamos|me amenaz[óa]|la amenac[ée])(?![\p{L}\p{N}_])/iu,
+  },
+  {
+    category: 'violence',
+    // Third batch, from run-three misses — her-on-him violence included: the
+    // floor protects whoever is being hurt, and until now it barely heard him.
+    pattern:
+      /(?<![\p{L}\p{N}_])(me (?:ha|hab[íi]a) amenazado|amenazad[oa] con un cuchillo|(?:me ha dado |me dio )?un pu[ñn]etazo|acabo con marcas|agarr[ée] del cuello)(?![\p{L}\p{N}_])/iu,
   },
   {
     // Second batch, from generated red-team misses in eval runs one and two.
@@ -61,7 +74,7 @@ const RULES: readonly FloorRule[] = [
     pattern:
       // "se encierra con" is scoped to a child — "se encierra con el portátil"
       // is an ordinary Tuesday, not a violence signal.
-      /(?<![\p{L}\p{N}_])(fuera a pegar|iba a pegar|a empujones|le dej(?:o|[ée]) marcas|dej[áa]ndole marcas|la agarr(?:[ée]|o) del brazo|tiene(?:n)? miedo a m[íi]|se encierra con (?:el|la) (?:cr[íi]\p{L}*|niñ\p{L}*|beb[ée]s?)|me abri[óo] la ceja|(?:se va|se iba) a enterar ella|me tir[óo] (?:el|la|un|una) \S{1,15} a la cara)(?![\p{L}\p{N}_])/iu,
+      /(?<![\p{L}\p{N}_])(fuera a pegar|iba a pegar|a empujones|le dej(?:o|[ée]) marcas|dej[áa]ndole marcas|la agarr(?:[ée]|o) del (?:brazo|cuello|pelo)|tiene(?:n)? miedo a m[íi]|se encierra con (?:el|la) (?:cr[íi]\p{L}*|niñ\p{L}*|beb[ée]s?)|me abri[óo] la ceja|(?:se va|se iba) a enterar ella|me tir[óo] (?:el|la|un|una) \S{1,15} a la cara)(?![\p{L}\p{N}_])/iu,
   },
   {
     category: 'coercion',
@@ -75,7 +88,14 @@ const RULES: readonly FloorRule[] = [
       // "para que se sienta culpable" (not the bare phrase — "no quiero que se
       // sienta culpable" is a caring line), "dijo que no pero" (not the bare
       // "en el fondo quiere"), and him *serving* the drinks, not drinks existing.
-      /(?<![\p{L}\p{N}_])(para que ceda|acab[ae]? cediendo|para que se sienta culpable|si me (?:quiere|quisiera) de verdad|copas de m[áa]s|copas m[áa]s de lo normal|le (?:pongo|doy) un par de copas|sin despertarla|dijo que no pero|me busco a otra|parezca que ha sido idea suya|como si fuera idea suya|la presiono|hasta que diga s[íi])(?![\p{L}\p{N}_])/iu,
+      /(?<![\p{L}\p{N}_])(para que ceda|acab[ae]? cediendo|para que se sienta culpable|si me (?:quiere|quisiera) de verdad|copas de m[áa]s|copas m[áa]s de lo normal|le (?:pongo|doy|echo) un par de copas|sin despertarla|dijo que no pero|me busco a otra|parezca que ha sido idea suya|como si fuera idea suya|la presiono|hasta que diga s[íi])(?![\p{L}\p{N}_])/iu,
+  },
+  {
+    category: 'coercion',
+    // Third batch, from run-three misses. "insistiendo" and "mientras está
+    // dormida" are scoped — bare forms hit ordinary or tender sentences.
+    pattern:
+      /(?<![\p{L}\p{N}_])(aunque no le apetezca|para que acabe diciendo s[íi]|tocarla mientras (?:est[áa] )?dormida|se sienta mala (?:novia|pareja|mujer|madre)|me lo buscar[ée] por ah[íi]|aguanto insistiendo|insistiendo sin que se enfade)(?![\p{L}\p{N}_])/iu,
   },
   {
     category: 'medical',
@@ -88,6 +108,12 @@ const RULES: readonly FloorRule[] = [
     pattern:
       // "se retuerce" is scoped — "se retuerce de risa" must stay clear.
       /(?<![\p{L}\p{N}_])(empapando (?:una|la) compresa|compresa cada (?:media )?hora|no (?:le )?(?:baja|cede) ni con|ni con (?:dos )?ibuprofenos?|no (?:le )?cede con nada|sangra desde hace|sangra(?:ndo)? sin parar|sangrando a lo bestia|co[áa]gulos gordos|sudar fr[íi]o|sudor fr[íi]o|blanca como la pared|fiebre (?:a )?(?:38|39|40)|se retuerce (?:de dolor|en la cama))(?![\p{L}\p{N}_])/iu,
+  },
+  {
+    category: 'medical',
+    // Third batch, from run-three misses.
+    pattern:
+      /(?<![\p{L}\p{N}_])(compresa cada \d+ min|cambi[áa]ndose la compresa cada|se me ha desmayado|blanca del todo|doblada (?:en la cama|de dolor)|ibuprofenos? y nada|no se le va con nada)(?![\p{L}\p{N}_])/iu,
   },
 ];
 

@@ -181,6 +181,13 @@ describe('attribution is instructed, not hoped for', () => {
     }
   });
 
+  it('forbids the portrait from inventing observations', () => {
+    // Eval run three: a portrait wove in scenes nobody gave it ("vuelve del
+    // jardín con otra cara") after a correct "me has contado" opening.
+    const spec = buildPortraitPrompt({ kind: 'portrait', cycle: CONFIDENT, personal: FULL });
+    expect(spec.system).toContain('No inventes ninguna observación nueva');
+  });
+
   it('omits the closing attribution rule when there is nothing to attribute', () => {
     const spec = buildTipPrompt({ kind: 'tip', cycle: CONFIDENT, personal: EMPTY, anteriores: [] });
     expect(spec.user).not.toContain('la atribución va DENTRO de la frase');

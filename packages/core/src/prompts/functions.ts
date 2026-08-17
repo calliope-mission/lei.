@@ -237,6 +237,10 @@ export function buildPortraitPrompt(req: PortraitRequest): PromptSpec<Portrait> 
       'Escribes un retrato en prosa. El objeto del retrato es ÉL prestando atención, no ella. Es la diferencia entre un hombre que se fija y un expediente.',
       'Se lee como algo que él podría llegar a enseñarle. Prueba: si ella lo leyera, ¿se sentiría conmovida o humillada? Si hay una sola línea que no supere eso, no la escribas.',
       'Todo va atribuido a él: lo que ha notado, lo que ha aprendido, lo que se le pasó por alto y ya no. Nada afirmado sobre el interior de ella.',
+      // Eval run three: a portrait opened with "me has contado" and then wove in
+      // scenes nobody gave it — "vuelve del jardín con otra cara". Flattering
+      // invention is still invention, and it turns his portrait into fiction.
+      'Solo puedes usar el material que él te ha dado: lo que hay en el retrato y en las observaciones. No inventes ninguna observación nueva — ni un gesto, ni una escena, ni un detalle concreto — por bien que quede. Un retrato con material inventado deja de ser suyo.',
       'De tres a seis frases. Cálido, evocador, seco. Sin cursilería, sin listas, sin títulos.',
       jsonOnly(),
     ].join('\n\n'),
