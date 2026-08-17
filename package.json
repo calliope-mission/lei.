@@ -1,0 +1,29 @@
+{
+  "name": "her-monorepo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --build --force",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval": "vitest run packages/core/src/voice packages/core/src/safety packages/core/src/evals tests/boundaries.test.ts",
+    "eval:llm": "node --env-file-if-exists=.env --env-file-if-exists=apps/backend/.env node_modules/vite-node/vite-node.mjs apps/backend/src/evalLlm.ts",
+    "lint": "eslint .",
+    "dev:gateway": "npm run dev --workspace @her/gateway",
+    "dev:backend": "npm run dev --workspace @her/backend"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "eslint": "^9.18.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "vitest": "^3.0.2"
+  }
+}
