@@ -25,13 +25,19 @@ in-voice tip**, and the safety floor blocking `medical` over that same path.
 Both services stayed fail-closed — no header 401, garbage bearer 401, backend
 without `x-internal-token` 401.
 
-**The one thing not exercised is instant-try.** Anonymous sign-ins are disabled
-in the dashboard, so the session above came from a password grant rather than an
-anonymous one. Instant-try is a standing constraint in `CLAUDE.md`, which makes
-this the gap that matters: enable Authentication → Sign In / Providers →
-Anonymous sign-ins, then re-run `scripts/supabase_smoke.py`. It prefers an
-anonymous session and falls back to a password grant only when it must, printing
-a loud note when it does.
+**Instant-try is verified too.** Anonymous sign-ins were disabled at first, so
+the first pass ran on a password grant; OAV enabled them and the smoke was re-run
+with the password fallback deliberately unset, forcing the anonymous path. A real
+anonymous session — `is_anonymous: true`, a real `user_id`, correct issuer and
+audience — reached the model through the gateway and wrote and read its own row
+under RLS. The whole path a first-time user takes is now exercised end to end,
+with no account and no signup screen.
+
+One residue worth knowing: every anonymous smoke run leaves a user in
+`auth.users` (the script deletes its `cycles` row, but deleting an auth user
+needs the service-role key, which the script deliberately does not hold). One is
+sitting there now. Harmless, but worth sweeping occasionally so the table does
+not fill with test sessions.
 
 Two hygiene notes. `SUPABASE_DB_PASSWORD` had been copied into
 `apps/gateway/.env` and `apps/backend/.env`; nothing reads it in either place and
@@ -289,10 +295,6 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
-- **Instant-try is unverified.** Anonymous sign-ins are off in the dashboard, so
-  the only sessions that have ever reached the gateway are password grants. This
-  is the one hole left in the path, and it is a standing constraint rather than a
-  nice-to-have. One toggle, then re-run `scripts/supabase_smoke.py`.
 - **The Supabase DPA is unsigned** (Organization → Legal). The schema is live in
   a real EEA region and the tables are ready to hold tier-1 data, which makes
   this the next paperwork gate, not a later one.
@@ -322,13 +324,10 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
    the background.
-1b. **Enable anonymous sign-ins (user-side, one toggle):** Authentication →
-   Sign In / Providers → Anonymous sign-ins. Then `scripts/supabase_smoke.py`
-   exercises instant-try for real instead of falling back to a password grant.
-   Everything else in step 1b is done: project live, migration applied, RLS
-   verified, `SUPABASE_URL` set in `apps/gateway/.env`.
-1c. **Sign the Supabase DPA** (Organization → Legal). The schema is live in an
+1b. **Sign the Supabase DPA** (Organization → Legal). The schema is live in an
    EEA region and ready for tier-1 data; this is the gate in front of that.
+   Everything else on the Supabase side is done: project live, migration
+   applied, RLS verified, anonymous sign-ins on, instant-try smoked end to end.
 2. **Close out eval run one.** All four findings are resolved: b (surface-aware
    judge), c (stale-cycle reword) and d (attribution strengthening) fixed with
    pinning tests; a (the two flunked goldens) human-reviewed — judge upheld on
@@ -395,19 +394,18 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         { "date": "2026-08-18", "text": "Project region is eu-north-1, not the planned eu-central-1, and cannot be changed after creation; both are EEA so residency and the DPIA analysis are unchanged, and architecture.md and dpia.md were amended to match the thing itself rather than the plan" },
         { "date": "2026-08-18", "text": "RLS verified two independent ways: in the database as the authenticated role with a request.jwt.claims GUC (auth.uid resolves from the claim, own-row only, WITH CHECK blocks foreign writes, cross-user update and delete affect zero rows, anon sees nothing in any table) inside a rolled-back transaction, and again through PostgREST with a real token" },
         { "date": "2026-08-18", "text": "Full path smoked live: real session JWT to gateway to backend to model returned an in-voice tip, and the safety floor blocked medical over the same path with both services fail-closed. The session was a password grant because anonymous sign-ins are disabled, so instant-try is the one part of the path still never exercised" },
-        { "date": "2026-08-18", "text": "SUPABASE_DB_PASSWORD removed from apps/gateway/.env and apps/backend/.env - nothing reads it in either service and it bypasses RLS entirely; it stays in the root .env where migrations use it" }
+        { "date": "2026-08-18", "text": "SUPABASE_DB_PASSWORD removed from apps/gateway/.env and apps/backend/.env - nothing reads it in either service and it bypasses RLS entirely; it stays in the root .env where migrations use it" },
+        { "date": "2026-08-18", "text": "Anonymous sign-ins enabled and instant-try verified end to end: with the password fallback unset to force the anonymous path, a real anonymous session (is_anonymous true, real user_id, correct issuer and audience) reached the model through the gateway and wrote and read its own row under RLS. Every anonymous smoke run leaves a user in auth.users because deleting one needs the service-role key the script deliberately does not hold" }
       ] }
   ],
   "blockers": [
     { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Anonymous sign-ins disabled in the Supabase dashboard, so instant-try - a standing constraint in CLAUDE.md - has never been exercised end to end; one toggle under Authentication, Sign In / Providers, then re-run scripts/supabase_smoke.py", "severity": "medium", "owner": "oav", "since": "2026-08-18" },
     { "text": "Supabase DPA unsigned (Organization, Legal); the schema is live in an EEA region and the tables are ready to hold tier 1 data", "severity": "high", "owner": "oav", "since": "2026-08-18" },
     { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4", "severity": "high", "owner": "oav", "since": "2026-08-17" },
     { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
   ],
   "nextSteps": [
     { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Enable anonymous sign-ins in Supabase, then re-run scripts/supabase_smoke.py so instant-try is exercised for real instead of via a password grant", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Sign the Supabase DPA (Organization, Legal)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
