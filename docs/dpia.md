@@ -67,11 +67,24 @@ interesada — ver §4.
 
 ## 5. Transferencias
 
-Supabase: eu-north-1 (Estocolmo, EEE), DPA firmado (pendiente de firma).
+Supabase: eu-north-1 (Estocolmo, EEE). El DPA **ya está en vigor**: no se firma
+aparte, forma parte de los Términos de Servicio aceptados al crear la cuenta, y
+el propio DPA establece que aceptar el Acuerdo equivale a firmar las SCCs. No
+hay firma pendiente. Lo que sí queda es documental: guardar copia fechada del
+DPA y de la TIA de Supabase como evidencia de los términos vigentes en la fecha
+en que este DPIA se apoya en ellos. Una copia nominativa contrafirmada solo hace
+falta si un tercero la exige; no es el caso.
+
 La región prevista era eu-central-1; el proyecto se creó en eu-north-1 y la
 región no se puede cambiar. Ambas están en el EEE, así que la residencia del
-dato y el análisis de este DPIA no cambian. Anthropic: transferencia a EEUU bajo SCCs del DPA de Anthropic;
-pendiente de adjuntar al expediente al aceptar los términos comerciales.
+dato y el análisis de este DPIA no cambian.
+
+Anthropic: transferencia a EEUU bajo SCCs del DPA de Anthropic; pendiente de
+adjuntar al expediente al aceptar los términos comerciales.
+
+Copias a archivar en `docs/legal/` con la fecha de descarga:
+supabase.com/legal/dpa, la TIA de Supabase, y el DPA de Anthropic cuando se
+acepten sus términos comerciales.
 
 ## 6. Revisión
 

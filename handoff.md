@@ -295,9 +295,13 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
-- **The Supabase DPA is unsigned** (Organization → Legal). The schema is live in
-  a real EEA region and the tables are ready to hold tier-1 data, which makes
-  this the next paperwork gate, not a later one.
+- **No DPIA evidence is archived.** The Supabase DPA needs no signature — it
+  forms part of the Terms of Service accepted at account creation, and the DPA
+  itself says accepting the Agreement has the same effect as signing the SCCs.
+  What is missing is documentary: dated copies of the DPA and of Supabase's TIA
+  in `docs/legal/`, as evidence of the terms this DPIA leans on. A countersigned
+  copy naming the customer exists but is only needed if a counterparty demands
+  one.
 - **`apps/web` does not exist**, so nothing has yet exercised the browser side of
   any of this: no client-side encryption, no device DEK, no recovery code.
 - **The eval harness has run live, once, and failed its gates** — which is the
@@ -324,10 +328,11 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
    the background.
-1b. **Sign the Supabase DPA** (Organization → Legal). The schema is live in an
-   EEA region and ready for tier-1 data; this is the gate in front of that.
-   Everything else on the Supabase side is done: project live, migration
-   applied, RLS verified, anonymous sign-ins on, instant-try smoked end to end.
+1b. **Archive the DPIA evidence** — dated copies of the Supabase DPA and TIA in
+   `docs/legal/`. Nothing to sign: the DPA is already in force through the
+   accepted Terms of Service. Everything else on the Supabase side is done:
+   project live, migration applied, RLS verified, anonymous sign-ins on,
+   instant-try smoked end to end.
 2. **Close out eval run one.** All four findings are resolved: b (surface-aware
    judge), c (stale-cycle reword) and d (attribution strengthening) fixed with
    pinning tests; a (the two flunked goldens) human-reviewed — judge upheld on
@@ -395,18 +400,19 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         { "date": "2026-08-18", "text": "RLS verified two independent ways: in the database as the authenticated role with a request.jwt.claims GUC (auth.uid resolves from the claim, own-row only, WITH CHECK blocks foreign writes, cross-user update and delete affect zero rows, anon sees nothing in any table) inside a rolled-back transaction, and again through PostgREST with a real token" },
         { "date": "2026-08-18", "text": "Full path smoked live: real session JWT to gateway to backend to model returned an in-voice tip, and the safety floor blocked medical over the same path with both services fail-closed. The session was a password grant because anonymous sign-ins are disabled, so instant-try is the one part of the path still never exercised" },
         { "date": "2026-08-18", "text": "SUPABASE_DB_PASSWORD removed from apps/gateway/.env and apps/backend/.env - nothing reads it in either service and it bypasses RLS entirely; it stays in the root .env where migrations use it" },
+        { "date": "2026-08-18", "text": "The Supabase DPA needs no signature: it forms part of the Terms of Service accepted at account creation, and the DPA states that accepting the Agreement has the same effect as signing the SCCs. The blocker was wrong and was rewritten - what is actually owed is documentary, dated copies of the DPA and Supabase's TIA archived as DPIA evidence, dropped from high to low severity. dpia.md section 5 corrected: it said 'DPA firmado (pendiente de firma)', which was both contradictory and wrong" },
         { "date": "2026-08-18", "text": "Anonymous sign-ins enabled and instant-try verified end to end: with the password fallback unset to force the anonymous path, a real anonymous session (is_anonymous true, real user_id, correct issuer and audience) reached the model through the gateway and wrote and read its own row under RLS. Every anonymous smoke run leaves a user in auth.users because deleting one needs the service-role key the script deliberately does not hold" }
       ] }
   ],
   "blockers": [
     { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Supabase DPA unsigned (Organization, Legal); the schema is live in an EEA region and the tables are ready to hold tier 1 data", "severity": "high", "owner": "oav", "since": "2026-08-18" },
+    { "text": "DPIA evidence not filed: the Supabase DPA is already in force (it forms part of the accepted Terms of Service, and accepting the Agreement equals signing the SCCs, so there is nothing to sign), but no dated copy of the DPA or of Supabase's TIA is archived in docs/legal/ as evidence of the terms this DPIA relies on", "severity": "low", "owner": "oav", "since": "2026-08-18" },
     { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4", "severity": "high", "owner": "oav", "since": "2026-08-17" },
     { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
   ],
   "nextSteps": [
     { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Sign the Supabase DPA (Organization, Legal)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Archive dated copies of the Supabase DPA and TIA in docs/legal/ as DPIA evidence; no signature needed, the DPA is already in force via the Terms of Service", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "apps/web slice 1: anonymous session, cycle config, static Hoy, stale state, installable PWA", "est": 5, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
