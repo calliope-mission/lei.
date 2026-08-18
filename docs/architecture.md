@@ -39,7 +39,7 @@ packages/core       pure TS — no DOM, no network, no clock, no env
   content/          static Spanish copy (full phase copy; nombre/linea
                     mirrored in backend content.py, parity pinned by pytest)
 
-Supabase (eu-central-1)
+Supabase (eu-north-1)
   cycles          tier 1 — dates, plaintext, RLS
   vault_blobs     tier 2 — ciphertext, RLS, opaque to us
   usage_counters  quota

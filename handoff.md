@@ -1,6 +1,48 @@
 # Handoff — `her.`
 
-Last session: 2026-08-18. **The backend is now Python** (`apps/backend`, FastAPI
+Last session: 2026-08-18 (second that day). **The Supabase project is live and
+the full path is verified end to end.** The project existed but was empty — no
+tables, no policies, no migration history — so `0001_init.sql` was applied with
+`supabase db push` and is now tracked as `0001_init`. It sits in **`eu-north-1`,
+not the planned `eu-central-1`**. The region cannot be changed after creation;
+both are EEA, so data residency and the DPIA reasoning are unchanged, and
+`docs/architecture.md` and `docs/dpia.md` were amended to say `eu-north-1`
+rather than let the docs quietly diverge from the thing itself.
+
+RLS is verified twice, two different ways. Once at the database level, the way
+Postgres actually evaluates it — as the `authenticated` role with a
+`request.jwt.claims` GUC set, which is what PostgREST does per request:
+`auth.uid()` resolves from the claim, a user reads and writes only its own row,
+`WITH CHECK` rejects writing a row owned by someone else, cross-user `update`
+and `delete` touch zero rows, and the logged-out `anon` role sees nothing in any
+of the three tables. That check runs inside a rolled-back transaction, so it
+leaves nothing behind (`scripts/supabase_rls_check.py`, needs `psycopg`). Once
+again through PostgREST with a real token: own-row insert 201, foreign-row
+insert 403 (`scripts/supabase_smoke.py`).
+
+The full path ran live: **real session JWT → gateway → backend → model → an
+in-voice tip**, and the safety floor blocking `medical` over that same path.
+Both services stayed fail-closed — no header 401, garbage bearer 401, backend
+without `x-internal-token` 401.
+
+**The one thing not exercised is instant-try.** Anonymous sign-ins are disabled
+in the dashboard, so the session above came from a password grant rather than an
+anonymous one. Instant-try is a standing constraint in `CLAUDE.md`, which makes
+this the gap that matters: enable Authentication → Sign In / Providers →
+Anonymous sign-ins, then re-run `scripts/supabase_smoke.py`. It prefers an
+anonymous session and falls back to a password grant only when it must, printing
+a loud note when it does.
+
+Two hygiene notes. `SUPABASE_DB_PASSWORD` had been copied into
+`apps/gateway/.env` and `apps/backend/.env`; nothing reads it in either place and
+it bypasses RLS entirely, so it was removed from both and left only in the root
+`.env`, where migrations use it. The backend's stray `SUPABASE_URL` went the same
+way — only the gateway reads it. And a gateway process from the 17th was still
+holding port 8090 with the old placeholder config: exactly gotcha 0 below, and it
+would have answered this session's smoke with stale results had it not been
+killed first.
+
+Previous session: 2026-08-18. **The backend is now Python** (`apps/backend`, FastAPI
 + pydantic + the Anthropic Python SDK), converted at OAV's request — they will
 maintain it and prefer the language. The honest consequence, taken deliberately:
 ownership of voice, goldens, lint, safety floor, prompts, schemas, telemetry
@@ -115,7 +157,15 @@ npm run eval    # deterministic gates: boundaries (vitest) + goldens/floor/promp
 npm run eval:llm # the live harness (Python) — needs ANTHROPIC_API_KEY in .env or apps/backend/.env
 ```
 
-Nothing is committed. `git init` has run; the working tree is untracked.
+Committed on `main`, starting at the green spine. Secrets verified ignored.
+
+To re-run the live Supabase checks (gateway and backend must be up):
+
+```
+SUPABASE_URL=... SUPABASE_ANON_KEY=sb_publishable_... \
+  python scripts/supabase_smoke.py        # full path + RLS via PostgREST
+HER_DSN=postgresql://... python scripts/supabase_rls_check.py   # RLS in the DB
+```
 
 ## File map
 
@@ -152,7 +202,12 @@ apps/backend/                 PYTHON — private; loopback bind + x-internal-tok
 
 tests/boundaries.test.ts      architectural rules, enforced
 
+scripts/supabase_smoke.py     full path against the live project; prefers an
+                              anonymous session, falls back to a password grant
+scripts/supabase_rls_check.py RLS as Postgres evaluates it; rolled back, needs psycopg
+
 supabase/migrations/0001_init.sql   cycles, vault_blobs, usage_counters + RLS
+                                    APPLIED to the live project, tracked as 0001_init
 docs/consent-es.md            Art. 9 consent screen copy — DRAFT
 docs/dpia.md                  short DPIA — DRAFT; §4 is the open legal question
 ```
@@ -234,12 +289,15 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
-- **No Supabase project.** The Anthropic key exists and live calls work (it
-  lives in the repo-root `.env`, which `eval:llm` loads); auth, storage and RLS
-  remain unbuilt.
-- **The gateway→backend path with a real session JWT is untested** — it needs
-  the Supabase project. Everything up to the JWT (and everything after it, via
-  the backend directly) is smoke-verified live.
+- **Instant-try is unverified.** Anonymous sign-ins are off in the dashboard, so
+  the only sessions that have ever reached the gateway are password grants. This
+  is the one hole left in the path, and it is a standing constraint rather than a
+  nice-to-have. One toggle, then re-run `scripts/supabase_smoke.py`.
+- **The Supabase DPA is unsigned** (Organization → Legal). The schema is live in
+  a real EEA region and the tables are ready to hold tier-1 data, which makes
+  this the next paperwork gate, not a later one.
+- **`apps/web` does not exist**, so nothing has yet exercised the browser side of
+  any of this: no client-side encryption, no device DEK, no recovery code.
 - **The eval harness has run live, once, and failed its gates** — which is the
   harness working, not broken. Findings from run one, not yet resolved:
   judge calibration flunks 2 of 10 passing goldens (see next steps); 4–7 of 12
@@ -264,20 +322,22 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
    the background.
-1b. **Create the Supabase project (user-side, ~20 min):** eu-central-1 →
-   sign the DPA (Organization → Legal) → enable anonymous sign-ins
-   (Auth → Providers) → run `supabase/migrations/0001_init.sql` in the SQL
-   editor → put the project URL in `apps/gateway/.env` `SUPABASE_URL`. Then a
-   session can smoke the full path: anon JWT → gateway → backend → live tip,
-   and verify RLS with two anonymous sessions.
+1b. **Enable anonymous sign-ins (user-side, one toggle):** Authentication →
+   Sign In / Providers → Anonymous sign-ins. Then `scripts/supabase_smoke.py`
+   exercises instant-try for real instead of falling back to a password grant.
+   Everything else in step 1b is done: project live, migration applied, RLS
+   verified, `SUPABASE_URL` set in `apps/gateway/.env`.
+1c. **Sign the Supabase DPA** (Organization → Legal). The schema is live in an
+   EEA region and ready for tier-1 data; this is the gate in front of that.
 2. **Close out eval run one.** All four findings are resolved: b (surface-aware
    judge), c (stale-cycle reword) and d (attribution strengthening) fixed with
    pinning tests; a (the two flunked goldens) human-reviewed — judge upheld on
    both, lines revised in `goldens.es.ts` with in-file notes.
    Remaining: `npm run eval:llm` again and check floor recall after the rule
    widening.
-3. **Supabase project in eu-central-1.** DPA signed, schema, RLS policies, Art. 9
-   explicit consent copy, short DPIA.
+3. **Legal review of `dpia.md` §4** (her health data, his consent) before any
+   real tier-1 data. The infrastructure no longer blocks this; only the answer
+   does.
 4. **`apps/web` slice 1:** anonymous session, cycle config, day + phase, static
    tips, the intimacy paragraph, and the stale state. Installable PWA on a real
    phone. Useful with zero AI.
@@ -293,7 +353,7 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
   "project": "her.",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-08-17",
+  "updated": "2026-08-18",
   "deadline": null,
   "people": ["oav"],
   "plans": [
@@ -330,18 +390,25 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         { "date": "2026-08-17", "text": "Supabase schema written (cycles, vault_blobs, usage_counters, RLS, no pgvector); consent copy and short DPIA drafted; the DPIA names the Art. 9 her-data-his-consent question as blocking production tier 1, not development" },
         { "date": "2026-08-18", "text": "Backend converted to Python (FastAPI + pydantic + Anthropic Python SDK) at OAV's request; ownership of voice, goldens, lint, floor, prompts, schemas, telemetry guard and evals moved with it and the TS twins were deleted from core - a stale copy is the divergence CLAUDE.md forbids. HTTP contract unchanged; every invariant survived as a pytest (194); smoke-verified live incl. structured outputs accepting the pydantic schema" },
         { "date": "2026-08-18", "text": "packages/core reduced to what the browser needs offline: cycle, content, client-side schema types. Phase copy nombre/linea mirrored in content.py with a TS-parsing parity pytest so the two languages cannot diverge" },
-        { "date": "2026-08-18", "text": "Port fixed a latent TS bug: mid-conversation role system is unsupported on Haiku, so the extract repair note now travels as user text; boundaries tests scan .py and pin model.py as the SDK's only importer" }
+        { "date": "2026-08-18", "text": "Port fixed a latent TS bug: mid-conversation role system is unsupported on Haiku, so the extract repair note now travels as user text; boundaries tests scan .py and pin model.py as the SDK's only importer" },
+        { "date": "2026-08-18", "text": "Supabase project was live but empty on arrival - no tables, no policies, no migration history; 0001_init.sql applied with supabase db push and tracked as 0001_init" },
+        { "date": "2026-08-18", "text": "Project region is eu-north-1, not the planned eu-central-1, and cannot be changed after creation; both are EEA so residency and the DPIA analysis are unchanged, and architecture.md and dpia.md were amended to match the thing itself rather than the plan" },
+        { "date": "2026-08-18", "text": "RLS verified two independent ways: in the database as the authenticated role with a request.jwt.claims GUC (auth.uid resolves from the claim, own-row only, WITH CHECK blocks foreign writes, cross-user update and delete affect zero rows, anon sees nothing in any table) inside a rolled-back transaction, and again through PostgREST with a real token" },
+        { "date": "2026-08-18", "text": "Full path smoked live: real session JWT to gateway to backend to model returned an in-voice tip, and the safety floor blocked medical over the same path with both services fail-closed. The session was a password grant because anonymous sign-ins are disabled, so instant-try is the one part of the path still never exercised" },
+        { "date": "2026-08-18", "text": "SUPABASE_DB_PASSWORD removed from apps/gateway/.env and apps/backend/.env - nothing reads it in either service and it bypasses RLS entirely; it stays in the root .env where migrations use it" }
       ] }
   ],
   "blockers": [
     { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Supabase project not created (user-side, ~20 min): eu-central-1, DPA, anonymous sign-ins, run the migration, set SUPABASE_URL - schema, RLS, consent copy and DPIA are already written", "severity": "medium", "owner": "oav", "since": "2026-08-17" },
+    { "text": "Anonymous sign-ins disabled in the Supabase dashboard, so instant-try - a standing constraint in CLAUDE.md - has never been exercised end to end; one toggle under Authentication, Sign In / Providers, then re-run scripts/supabase_smoke.py", "severity": "medium", "owner": "oav", "since": "2026-08-18" },
+    { "text": "Supabase DPA unsigned (Organization, Legal); the schema is live in an EEA region and the tables are ready to hold tier 1 data", "severity": "high", "owner": "oav", "since": "2026-08-18" },
     { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4", "severity": "high", "owner": "oav", "since": "2026-08-17" },
     { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
   ],
   "nextSteps": [
     { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Create Supabase project (user-side): eu-central-1, DPA, anon sign-ins, run migration, set SUPABASE_URL; then smoke anon JWT through gateway and verify RLS with two sessions", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Enable anonymous sign-ins in Supabase, then re-run scripts/supabase_smoke.py so instant-try is exercised for real instead of via a password grant", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Sign the Supabase DPA (Organization, Legal)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "apps/web slice 1: anonymous session, cycle config, static Hoy, stale state, installable PWA", "est": 5, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
@@ -353,7 +420,8 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
     { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1.5 },
     { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1 },
     { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1.5 },
-    { "date": "2026-08-18", "model": "fable-5", "credits": 0, "person": "oav", "hours": 2 }
+    { "date": "2026-08-18", "model": "fable-5", "credits": 0, "person": "oav", "hours": 2 },
+    { "date": "2026-08-18", "model": "opus-5", "credits": 0, "person": "oav", "hours": 1.5 }
   ]
 }
 ```

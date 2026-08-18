@@ -8,8 +8,8 @@ prefiere decir "no resuelto" a fingir certeza.
 
 | Dato | Sujeto | Base | Dónde | Protección |
 |---|---|---|---|---|
-| Fecha de última regla, duración media | ella (no usuaria) | consentimiento explícito de él, Art. 9(2)(a) — ver §4 | Supabase eu-central-1 | plaintext bajo RLS, cifrado at-rest del proveedor |
-| Notas, retrato, chat | ambos | ídem | Supabase eu-central-1 | E2EE cliente (AES-256-GCM, DEK no extraíble); el servidor solo ve ciphertext |
+| Fecha de última regla, duración media | ella (no usuaria) | consentimiento explícito de él, Art. 9(2)(a) — ver §4 | Supabase eu-north-1 | plaintext bajo RLS, cifrado at-rest del proveedor |
+| Notas, retrato, chat | ambos | ídem | Supabase eu-north-1 | E2EE cliente (AES-256-GCM, DEK no extraíble); el servidor solo ve ciphertext |
 | Contenido enviado al modelo | ambos | ídem | Anthropic (EEUU, SCCs) | retención ≤30 días en términos por defecto, sin entrenamiento; ZDR se pedirá |
 | Telemetría | él | interés legítimo | logs propios | sin campos de contenido por construcción (`TelemetryEvent`, tipo cerrado) |
 | user_id anónimo, cuota | él | interés legítimo | Supabase | RLS |
@@ -67,8 +67,10 @@ interesada — ver §4.
 
 ## 5. Transferencias
 
-Supabase: eu-central-1, DPA firmado (pendiente de firma al crear el
-proyecto). Anthropic: transferencia a EEUU bajo SCCs del DPA de Anthropic;
+Supabase: eu-north-1 (Estocolmo, EEE), DPA firmado (pendiente de firma).
+La región prevista era eu-central-1; el proyecto se creó en eu-north-1 y la
+región no se puede cambiar. Ambas están en el EEE, así que la residencia del
+dato y el análisis de este DPIA no cambian. Anthropic: transferencia a EEUU bajo SCCs del DPA de Anthropic;
 pendiente de adjuntar al expediente al aceptar los términos comerciales.
 
 ## 6. Revisión
