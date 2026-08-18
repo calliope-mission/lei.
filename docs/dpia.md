@@ -81,8 +81,26 @@ La región prevista era eu-central-1; el proyecto se creó en eu-north-1 y la
 región no se puede cambiar. Ambas están en el EEE, así que la residencia del
 dato y el análisis de este DPIA no cambian.
 
-Anthropic: transferencia a EEUU bajo SCCs del DPA de Anthropic; pendiente de
-adjuntar al expediente en `docs/legal/` al aceptar los términos comerciales.
+Anthropic: transferencia a EEUU bajo SCCs (Módulo Dos, controlador→encargado)
+del DPA de Anthropic. Funciona igual que el de Supabase y **tampoco se firma
+aparte**: el DPA está incorporado a los Commercial Terms of Service y forma
+parte de ellos, y esos Términos se aceptan al acceder al servicio. Su §B.1 fija
+los papeles sin ambigüedad: el cliente es responsable del tratamiento y
+Anthropic su encargado. Copias archivadas en `docs/legal/` (DPA efectivo
+24-2-2025, Términos efectivos 17-6-2025, ambos descargados el 18-8-2026).
+
+**Hallazgo pendiente de confirmar (18-8-2026).** La tabla del §1 dice
+"retención ≤30 días" para el contenido enviado al modelo. La documentación
+actual de Anthropic dice algo distinto y mejor: el contenido de las
+conversaciones **no se retiene por defecto**, salvo en los "Covered Models"
+(Claude Fable 5 y Mythos 5), que exigen 30 días. Esta app llama a
+`claude-opus-5` y `claude-haiku-4-5`, que no son Covered Models. Si se confirma,
+la promesa del §1 y la de la pantalla de consentimiento son más pesimistas que
+la realidad — y la pantalla no debe corregirse sin revisión jurídica, porque su
+texto es una declaración al usuario, no una nota técnica. ZDR se pide por
+ventas, por organización; el aviso de que ZDR desactiva CORS no nos afecta,
+porque el navegador nunca llama al proveedor: siempre pasa por gateway y
+backend.
 
 ## 6. Revisión
 

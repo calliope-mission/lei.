@@ -295,12 +295,17 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
-- **The Anthropic DPA is not filed yet** — it is the last open item in
-  `dpia.md` §5, and waits on accepting Anthropic's commercial terms. The
-  Supabase side is closed: its DPA needs no signature (it forms part of the
-  accepted Terms of Service, and §12.2 makes acceptance equivalent to signing
-  the SCCs), and dated copies of the DPA, the Terms and the TIA are archived in
-  `docs/legal/` with a README recording provenance.
+- **No privacy policy and no terms of use exist**, and neither does an Art. 30
+  record or a breach procedure. All four are named in
+  `docs/legal/responsabilidades.md`. Processor paperwork, by contrast, is fully
+  closed: neither the Supabase nor the Anthropic DPA is signed separately —
+  both are incorporated into terms accepted by using the service, and both deem
+  the SCCs signed by that same acceptance. Five dated copies are archived in
+  `docs/legal/`.
+- **Art. 14 was missing from the analysis.** The duty to inform *her* — the
+  interested party whose data was not obtained from her — is separate from the
+  Art. 9 basis question the DPIA already tracked. Now written up, along with the
+  argument that the app holds no way to contact her, which cuts both ways.
 - **`apps/web` does not exist**, so nothing has yet exercised the browser side of
   any of this: no client-side encryption, no device DEK, no recovery code.
 - **The eval harness has run live, once, and failed its gates** — which is the
@@ -405,12 +410,13 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
   ],
   "blockers": [
     { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4", "severity": "high", "owner": "oav", "since": "2026-08-17" },
+    { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4. Art. 14 (informing her, since her data is not obtained from her) is a separate duty now written up in docs/legal/responsabilidades.md, together with a fourth option the code nearly allows: encrypt tier 1 client-side, since the server never reads the date - the browser computes day and phase and sends only those", "severity": "high", "owner": "oav", "since": "2026-08-17" },
     { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
   ],
   "nextSteps": [
     { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Archive the Anthropic DPA in docs/legal/ when its commercial terms are accepted; it is the last open item in dpia.md section 5", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Write the privacy policy, terms of use, Art. 30 record and breach procedure - the four documents docs/legal/responsabilidades.md says do not exist", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Confirm Anthropic's actual retention for opus-5 and haiku-4-5 before touching the consent copy; current docs say content is not retained by default and only Covered Models need 30 days, which would make the consent screen more pessimistic than reality", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "apps/web slice 1: anonymous session, cycle config, static Hoy, stale state, installable PWA", "est": 5, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
