@@ -23,19 +23,21 @@ apps/gateway        Node + Fastify, EU region — the public edge
   CORS for the browser (UX, not security)
   proxies the typed intent inward         backend.ts
 
-apps/backend        Node + Fastify — private, never internet-reachable
+apps/backend        Python + FastAPI — private, never internet-reachable
   loopback/private bind + shared-secret header from the gateway
-  safety floor + assembles the prompt     pipeline.ts
-  the only place that calls Anthropic     model.ts
+  voice, goldens, lint                    voice.py, goldens.py, voice_lint.py
+  the deterministic input-side floor      safety_floor.py
+  prompt assembly (the five functions)    prompts.py
+  safety floor → prompt → call → lint     pipeline.py
+  the only place that calls Anthropic     model.py
+  pydantic contracts + telemetry guard    schemas.py
   the provider key lives here and nowhere else
 
 packages/core       pure TS — no DOM, no network, no clock, no env
-  cycle/            day, phase, anchoring, staleness
-  voice/            VOICE, goldens, lintVoice
-  prompts/          the five AI functions
-  schemas/          zod contracts + the telemetry guard
-  safety/           the deterministic input-side floor
-  content/          static Spanish copy
+  cycle/            day, phase, anchoring, staleness (client-side, offline)
+  schemas/          zod request/response types for the web client
+  content/          static Spanish copy (full phase copy; nombre/linea
+                    mirrored in backend content.py, parity pinned by pytest)
 
 Supabase (eu-central-1)
   cycles          tier 1 — dates, plaintext, RLS
@@ -50,10 +52,14 @@ Supabase (eu-central-1)
 store. `her-plan.md` said prompts live on the server. Both concerns are real: the
 voice must be versioned code, and the client must not be able to tamper with it.
 
-`core` resolves it. Prompts are ordinary source files, reviewed and versioned
-like anything else — no hidden prompt database — and the private *backend* is
-what composes them; the gateway forwards a typed intent without touching it.
-The client sends a typed intent, never a prompt string. The zod
+The resolution survives the backend's move to Python (2026-08-18): prompts are
+ordinary source files, reviewed and versioned like anything else — no hidden
+prompt database — but they now live *in the private backend*
+(`apps/backend/src/her_backend`), because the backend is what composes them and
+splitting voice from composer across languages is how rules diverge. `core`
+keeps what the browser genuinely needs offline: cycle logic, static copy, and
+the client-side request/response types. The client sends a typed intent, never
+a prompt string, and the gateway forwards it without touching it. The zod
 schemas are shared, so the boundary is described once, and the eval suite runs
 headless in CI with no UI and no browser.
 
@@ -80,8 +86,8 @@ verdict on her — the grievance-amplifier failure mode
 `spec-personalization.md` §4 exists to prevent. Quick notes now route through
 `extractObservations`, which is instructed never to adopt his adjective.
 
-Adding a sixth function breaks the build: `pipeline.ts` switches exhaustively over
-the request union with a `never` assertion.
+Adding a sixth function fails loudly: `prompts.py` dispatches exhaustively and
+`tests/test_prompts.py` pins the count at five.
 
 ## Request shape
 
@@ -196,7 +202,8 @@ Written down rather than discovered later.
   floor-recall probes. It needs `ANTHROPIC_API_KEY` (`apps/backend/.env` or the
   repo-root `.env`).
   Judges run on synthetic personas only, never a real portrait. Judge model:
-  Opus 5 at low effort. Prompt builders live in `packages/core/src/evals`
-  (pure); the runner in `apps/backend/src/evalLlm.ts`.
+  Opus 5 at low effort. Judge builders live in
+  `apps/backend/src/her_backend/evals.py` (pure); the runner in
+  `her_backend/eval_llm.py`.
 - **npm workspaces, not pnpm.** `corepack enable` needs administrator rights on
   this machine. Functionally equivalent here; `npm test` rather than `pnpm test`.

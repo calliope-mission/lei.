@@ -1,6 +1,37 @@
 # Handoff — `her.`
 
-Last session: 2026-08-17 (fourth session that day). The single gateway service
+Last session: 2026-08-18. **The backend is now Python** (`apps/backend`, FastAPI
++ pydantic + the Anthropic Python SDK), converted at OAV's request — they will
+maintain it and prefer the language. The honest consequence, taken deliberately:
+ownership of voice, goldens, lint, safety floor, prompts, schemas, telemetry
+guard and evals moved to Python with it, and the TypeScript twins were DELETED
+from `packages/core` (leaving TS copies behind is exactly the divergence
+CLAUDE.md forbids). `packages/core` now holds only what the browser needs
+offline: `cycle/`, `content/` (full phase copy; `nombre`/`linea` mirrored in
+`content.py`, parity pinned by `test_content_parity.py`), and `schemas/`
+(client-side types). The gateway stays TypeScript and the HTTP contract is
+byte-identical — nothing upstream changed. Every invariant survived the port as
+a pytest: 194 Python tests + 37 TS tests, all green; smoke-verified live
+(health, 401s, floor `blocked:medical` with zero model calls, an in-voice tip
+with the pydantic-derived schema accepted by structured outputs). Two porting
+notes: Python's Unicode-aware `\w` removes the JS `\b`-accent regex hole class
+entirely, and the TS repair-retry had a latent bug (mid-conversation
+`role:"system"` is unsupported on Haiku) fixed in `model.py` by routing the
+extract repair note as user text. Setup lives in `apps/backend/.env.example`;
+`npm test` / `npm run eval` / `npm run eval:llm` / `npm run dev:backend` all
+still work and now drive Python where appropriate.
+
+The Python harness then ran the live eval and produced **the first fully green
+run in the project's history**: calibration 10/10 passing + 10/10 failing,
+fixtures 12/12, diversity 2/2, floor seeds 7/7, deflection 6/6, generated floor
+recall 16/24 (67%, up from 38%; the eight new misses are logged in the run
+output and are the next widening batch when someone wants it). Prompt caching
+confirmed on the Python client (239k cache read). Note the fixture sample
+differs from TS runs at the same seed — Python's `random.Random` is not
+mulberry32 — so per-fixture comparisons across the port are apples-to-oranges;
+gate-level results are what carries over.
+
+Previous session: 2026-08-17 (fourth session that day). The single gateway service
 was split in two: `apps/gateway` is now a public edge (auth, rate limit, CORS)
 that proxies to a new `apps/backend` — loopback-bound, shared-secret header,
 owner of the safety floor, prompt assembly, the Anthropic call and the eval
@@ -76,10 +107,12 @@ Spine is in. **No UI yet — that is phase 2, deliberately.**
 
 ```
 npm install
-npm test        # 186 tests, 12 files, all green
+uv venv apps/backend/.venv --python 3.13
+uv pip install --python apps/backend/.venv/Scripts/python.exe -e "apps/backend[dev]"
+npm test        # vitest (37) + pytest (194), all green
 npx tsc --build # clean
-npm run eval    # the deterministic gates: goldens, safety floor, boundaries, eval fixtures
-npm run eval:llm # the live harness — needs ANTHROPIC_API_KEY in .env or apps/backend/.env
+npm run eval    # deterministic gates: boundaries (vitest) + goldens/floor/prompts/schemas/evals (pytest)
+npm run eval:llm # the live harness (Python) — needs ANTHROPIC_API_KEY in .env or apps/backend/.env
 ```
 
 Nothing is committed. `git init` has run; the working tree is untracked.
@@ -97,24 +130,24 @@ docs/reference/her-app-v4.jsx            behavioural spec only — not a foundat
 docs/reference/her-plan-v1-superseded.md
 product-status.md             decision log, append only
 
-packages/core/src/
+packages/core/src/            TS — what the browser needs offline
   cycle/    date.ts phases.ts state.ts        + tests
-  voice/    voice.es.ts goldens.es.ts voiceLint.ts + tests
-  prompts/  build.ts functions.ts             + tests
-  schemas/  ai.ts requests.ts telemetry.ts    + tests
-  safety/   floor.ts                          + tests
-  content/  phases.es.ts
-  evals/    personas.ts judges.ts diversity.ts redteam.ts + tests
-            (pure: fixture matrix, judge prompt builders, near-dup metric,
-             red-team seeds; the live runner is in the gateway)
+  schemas/  ai.ts requests.ts                 (client-side types)
+  content/  phases.es.ts                      (full copy; nombre/linea mirrored
+                                               in backend content.py, parity test)
 
-apps/gateway/src/             the public edge — no key, no SDK, no prompts
+apps/gateway/src/             TS — the public edge; no key, no SDK, no prompts
   auth.ts rateLimit.ts backend.ts server.ts main.ts + tests
   .env.example                SUPABASE_URL, BACKEND_URL, INTERNAL_TOKEN, ALLOWED_ORIGIN
 
-apps/backend/src/             private — loopback bind + x-internal-token
-  model.ts pipeline.ts server.ts main.ts + tests
-  evalLlm.ts   the live eval runner (npm run eval:llm, via vite-node)
+apps/backend/                 PYTHON — private; loopback bind + x-internal-token
+  src/her_backend/
+    voice.py goldens.py voice_lint.py safety_floor.py
+    content.py schemas.py prompts.py
+    model.py pipeline.py server.py main.py
+    evals.py eval_llm.py      the live eval runner (npm run eval:llm)
+  tests/                      194 pytest tests — every ported invariant
+  pyproject.toml  .venv/      uv-managed; see .env.example for setup
   .env.example                ANTHROPIC_API_KEY, INTERNAL_TOKEN, PORT, BIND_HOST
 
 tests/boundaries.test.ts      architectural rules, enforced
@@ -131,25 +164,42 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 - **`packages/core` reads no clock and no environment.** Every date arrives as an
   argument. This is what keeps cycle logic deterministic *and* stops a timestamp
   being interpolated into a cached system prompt.
-- **Only `apps/backend/src/model.ts` may import `@anthropic-ai/sdk`.** Nothing in
-  `apps/gateway` or `apps/web` (when it exists) may import it, name
-  `api.anthropic.com`, or import `@her/core/prompts` / `@her/core/voice` —
-  the gateway forwards a typed intent and nothing more.
+- **Only `apps/backend/src/her_backend/model.py` may import the Anthropic SDK.**
+  `boundaries.test.ts` scans `.py` files too and pins the single importer.
+  Nothing in `apps/gateway` or `apps/web` (when it exists) may name the SDK,
+  `api.anthropic.com`, the key, or the backend's prompt modules — the gateway
+  forwards a typed intent and nothing more.
 - **The system prompt block is byte-identical per AI function.** It is the cache
   prefix. No day number, name, portrait or date may appear in it.
-- **`FAILING_ES` goldens are never composed into a prompt.** They are negative
-  fixtures only.
-- **`TelemetryEvent` has no `string`-typed field.** Every string field is a
-  literal union, so there is nowhere to put content. Widening one fails the build
-  with `TS2344` — verified, not assumed. Narrow the field; do not relax the guard.
+  (`tests/test_prompts.py`.)
+- **`FAILING_ES` goldens are never composed into a prompt.** Negative fixtures
+  only. (`tests/test_prompts.py`.)
+- **`TelemetryEvent` has no bare-`str` field.** Every string field is a Literal
+  union, so there is nowhere to put content. The TS compile-time guard became
+  `no_free_text_fields()` pinned by `tests/test_schemas.py` — narrow the field;
+  do not relax the guard. `redact_telemetry` is the runtime belt.
 - **The safety floor runs before the model, always.** A blocked request makes zero
   model calls, and its response ships verbatim without restyling.
-- **No hex literals outside the token file.**
-- **Adding a sixth AI function breaks the build** — `pipeline.ts` switches
-  exhaustively with a `never` assertion.
+  (`tests/test_pipeline.py`.)
+- **No hex literals outside the token file.** (`boundaries.test.ts`, `.py` included.)
+- **Exactly five AI functions.** `prompts.py` dispatches exhaustively and
+  `tests/test_prompts.py` pins the count.
+- **The phase copy exists in two languages on purpose** — full copy in TS for
+  the web, `nombre`/`linea` in `content.py` for prompts —
+  and `test_content_parity.py` parses the TS file so they cannot diverge.
 
 ## Gotchas that cost time last session
 
+0. **Python-era notes (2026-08-18).** The venv is uv-managed at
+   `apps/backend/.venv` (Windows: `.venv/Scripts/python`). Windows consoles are
+   cp1252 — `eval_llm.py` reconfigures stdout to UTF-8 or the ✓/─ characters
+   crash the run. `TaskStop` on an `npm run` wrapper can leave the node child
+   alive holding the port: a "working" smoke may be answered by a zombie of the
+   old server — check `netstat -ano | grep :8081` and the *new* process's own
+   log before believing a smoke. Gotchas 1 (JS `\b`) and 6 (zod) below are
+   TS-era: Python's `\w` is Unicode-aware, and the pydantic equivalent of 6
+   lives in `model.py::to_output_schema` + `tests/test_schemas.py` (bounds,
+   `title`, inlined `$defs` refs — same API constraints, different emitter).
 1. **Spanish regex needs `\p{L}` boundaries, never `\b`.** JavaScript's `\b` is
    defined over `[A-Za-z0-9_]`, so a *trailing* `\b` never matches after an
    accented letter. `/\bquizá\b/` matched nothing, and neither did `me pegó` or
@@ -167,11 +217,11 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    guarantee anyway.
 5. **`node --experimental-strip-types` cannot run this codebase directly.** The
    `.js`-suffixed specifiers `NodeNext` requires are not remapped to `.ts` by
-   Node's type stripping. FIXED for dev: `dev`/`start` in both apps now run
-   vite-node, which also loads each app's `.env` into `process.env` (verified
-   live). Still owed for production: `@her/core`'s `exports` point at `.ts`
-   source, so a compiled `node dist/main.js` cannot resolve it — conditional
-   exports or bundling, decide at deploy time.
+   Node's type stripping. FIXED for dev: the gateway's `dev`/`start` run
+   vite-node, which also loads its `.env` into `process.env` (verified live).
+   Still owed for production: `@her/core`'s `exports` point at `.ts` source, so
+   a compiled `node dist/main.js` cannot resolve it — conditional exports or
+   bundling, decide at deploy time. (The backend no longer cares: it is Python.)
 6. **Structured outputs reject three things zod-to-json-schema happily emits**,
    each found by a live 400 on launch day: `$ref`s outside `$defs` (default
    `$refStrategy` dedupes reused zod objects into `#/properties/...`),
@@ -277,7 +327,10 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         { "date": "2026-08-17", "text": "Portrait prompt forbids inventing observations he never gave; floor gains a third batch including her-on-him violence, which it barely heard before" },
         { "date": "2026-08-17", "text": "Split smoked live end to end minus the real JWT: auth gates 401, internal token 401, live in-voice tip, floor blocked:medical over HTTP" },
         { "date": "2026-08-17", "text": "Dev runners moved to vite-node; production bundling deferred because @her/core exports point at .ts source" },
-        { "date": "2026-08-17", "text": "Supabase schema written (cycles, vault_blobs, usage_counters, RLS, no pgvector); consent copy and short DPIA drafted; the DPIA names the Art. 9 her-data-his-consent question as blocking production tier 1, not development" }
+        { "date": "2026-08-17", "text": "Supabase schema written (cycles, vault_blobs, usage_counters, RLS, no pgvector); consent copy and short DPIA drafted; the DPIA names the Art. 9 her-data-his-consent question as blocking production tier 1, not development" },
+        { "date": "2026-08-18", "text": "Backend converted to Python (FastAPI + pydantic + Anthropic Python SDK) at OAV's request; ownership of voice, goldens, lint, floor, prompts, schemas, telemetry guard and evals moved with it and the TS twins were deleted from core - a stale copy is the divergence CLAUDE.md forbids. HTTP contract unchanged; every invariant survived as a pytest (194); smoke-verified live incl. structured outputs accepting the pydantic schema" },
+        { "date": "2026-08-18", "text": "packages/core reduced to what the browser needs offline: cycle, content, client-side schema types. Phase copy nombre/linea mirrored in content.py with a TS-parsing parity pytest so the two languages cannot diverge" },
+        { "date": "2026-08-18", "text": "Port fixed a latent TS bug: mid-conversation role system is unsupported on Haiku, so the extract repair note now travels as user text; boundaries tests scan .py and pin model.py as the SDK's only importer" }
       ] }
   ],
   "blockers": [
@@ -299,7 +352,8 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
     { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1 },
     { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1.5 },
     { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1 },
-    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1.5 }
+    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1.5 },
+    { "date": "2026-08-18", "model": "fable-5", "credits": 0, "person": "oav", "hours": 2 }
   ]
 }
 ```

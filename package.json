@@ -7,17 +7,18 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/gateway"
   ],
   "scripts": {
     "typecheck": "tsc --build --force",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:py",
+    "test:py": "cd apps/backend && .venv\\Scripts\\python -m pytest -q",
     "test:watch": "vitest",
-    "eval": "vitest run packages/core/src/voice packages/core/src/safety packages/core/src/evals tests/boundaries.test.ts",
-    "eval:llm": "node --env-file-if-exists=.env --env-file-if-exists=apps/backend/.env node_modules/vite-node/vite-node.mjs apps/backend/src/evalLlm.ts",
+    "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && .venv\\Scripts\\python -m pytest -q tests/test_safety_floor.py tests/test_voice_lint.py tests/test_prompts.py tests/test_schemas.py tests/test_evals.py",
+    "eval:llm": "cd apps/backend && .venv\\Scripts\\python -m her_backend.eval_llm",
     "lint": "eslint .",
     "dev:gateway": "npm run dev --workspace @her/gateway",
-    "dev:backend": "npm run dev --workspace @her/backend"
+    "dev:backend": "cd apps/backend && .venv\\Scripts\\python -m her_backend.main"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
