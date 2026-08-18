@@ -18,7 +18,7 @@ function build(
   over: Partial<{ auth: AuthVerifier; limiter: RateLimiter; backend: BackendClient; allowedOrigin: string }> = {},
 ) {
   const app = createServer({
-    auth: over.auth ?? { async verify() { return { userId: 'u1', anonymous: true }; } },
+    auth: over.auth ?? { async verify() { return { status: 'ok', principal: { userId: 'u1', anonymous: true } }; } },
     limiter: over.limiter ?? { check: () => null },
     backend:
       over.backend ??
@@ -46,11 +46,30 @@ describe('the HTTP surface', () => {
   it('401s without a valid session, and never calls the backend', async () => {
     let called = false;
     const { app } = build({
-      auth: { async verify() { return null; } },
+      auth: { async verify() { return { status: 'invalid' }; } },
       backend: { async generate() { called = true; throw new Error('unreachable'); } },
     });
     const res = await app.inject({ method: 'POST', url: '/v1/generate', payload: TIP_BODY });
     expect(res.statusCode).toBe(401);
+    expect(called).toBe(false);
+    await app.close();
+  });
+
+  it('503s when the key server is unreachable, and does not call it a bad session', async () => {
+    // Found live on 2026-08-18: the first request to a freshly started gateway
+    // has to fetch the JWKS, that fetch failed transiently, and the user was
+    // told "Sesión no válida" about a session that was perfectly valid. Still
+    // fail-closed — the backend is never reached — but it no longer asserts
+    // something it does not know.
+    let called = false;
+    const { app } = build({
+      auth: { async verify() { return { status: 'unavailable' }; } },
+      backend: { async generate() { called = true; throw new Error('unreachable'); } },
+    });
+    const res = await app.inject({ method: 'POST', url: '/v1/generate', payload: TIP_BODY });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toMatchObject({ status: 'error', code: 'upstream' });
+    expect(res.json().message).not.toContain('no válida');
     expect(called).toBe(false);
     await app.close();
   });

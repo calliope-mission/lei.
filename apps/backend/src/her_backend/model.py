@@ -118,6 +118,49 @@ class ModelClient(Protocol):
 # Haiku that would have been a 400 the first time an extract repair fired.)
 _MID_SYSTEM_MODELS = {"claude-opus-5"}
 
+# Adaptive thinking AND the effort parameter are both Claude 5 features. Sending
+# either to Haiku 4.5 is a hard 400 — "adaptive thinking is not supported on this
+# model", then "This model does not support the effort parameter" — which is what
+# the web app hit the first time `extractObservations` ran against a real key
+# (2026-08-18). It is the only one of the five functions routed to Haiku, and so
+# the only one no live run had ever exercised: the eval harness covers the four
+# generative functions, and extraction had never left a test double.
+#
+# Effort is therefore advisory, not guaranteed. Extraction is mechanical work, so
+# losing depth control on it costs nothing; the alternative was moving it to
+# Sonnet 5 and paying more for a job Haiku already does.
+_CLAUDE_5_MODELS = {"claude-opus-5", "claude-sonnet-5"}
+
+
+def request_extras(spec: PromptSpec) -> dict:
+    """The per-model half of the request body.
+
+    Split out so `tests/test_model_request.py` can pin it without a key or a
+    network — the shape of this dict is what a 400 from the API is made of, and
+    the only previous check on it was a live call that four of the five
+    functions happened to make.
+
+    `output_config.format` is unconditional: structured output is the contract
+    the pipeline validates against, and every model in `AiModel` supports it.
+    """
+    output_config: dict = {
+        "format": {"type": "json_schema", "schema": to_output_schema(spec.schema)},
+    }
+    extras: dict = {"output_config": output_config}
+
+    if spec.model in _CLAUDE_5_MODELS:
+        # budget_tokens is rejected on the 5 series, as are temperature/top_p/
+        # top_k. Depth is controlled by effort alone.
+        extras["thinking"] = {"type": "adaptive"}
+        output_config["effort"] = spec.effort
+        # Server-side fallback by refusal category rather than a pinned model,
+        # so there is no migration owed when a pinned fallback is deprecated.
+        # Also Claude 5 only: Haiku 4.5 answers `fallbacks` with a 400.
+        extras["betas"] = ["server-side-fallback-2026-07-01"]
+        extras["fallbacks"] = "default"
+
+    return extras
+
 
 class AnthropicClient:
     def __init__(self, api_key: str) -> None:
@@ -134,18 +177,7 @@ class AnthropicClient:
         response = self._client.beta.messages.create(
             model=spec.model,
             max_tokens=spec.max_tokens,
-            # Adaptive thinking; budget_tokens is rejected on the 5 series, as
-            # are temperature/top_p/top_k. Depth is controlled by effort alone.
-            thinking={"type": "adaptive"},
-            output_config={
-                "effort": spec.effort,
-                "format": {"type": "json_schema", "schema": to_output_schema(spec.schema)},
-            },
-            # Server-side fallback by refusal category rather than a pinned
-            # model, so there is no migration owed when a pinned fallback is
-            # deprecated.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **request_extras(spec),
             system=[
                 {
                     "type": "text",

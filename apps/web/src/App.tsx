@@ -3,13 +3,16 @@ import { computeCycleState, localToday, type IsoDate } from '@her/core/cycle';
 import { Hoy } from './screens/Hoy';
 import { Ajustes } from './screens/Ajustes';
 import { Primera } from './screens/Primera';
+import { Retrato } from './screens/Retrato';
 import { ensureSession, type SessionState } from './session';
 import { clearSettings, loadSettings, saveSettings, type CycleSettings } from './store';
+import { clearElla, loadElla, saveElla, EMPTY_ELLA, type Ella } from './ella';
 
-type View = 'hoy' | 'ajustes';
+type View = 'hoy' | 'retrato' | 'ajustes';
 
 export function App() {
   const [settings, setSettings] = useState<CycleSettings>(loadSettings);
+  const [ella, setElla] = useState<Ella>(EMPTY_ELLA);
   const [view, setView] = useState<View>('hoy');
   const [session, setSession] = useState<SessionState>({ status: 'pending' });
 
@@ -19,6 +22,11 @@ export function App() {
     let live = true;
     void ensureSession().then((next) => {
       if (live) setSession(next);
+    });
+    // The vault is decrypted asynchronously; until it resolves the app renders
+    // as though he has told it nothing, which is the correct empty state anyway.
+    void loadElla().then((stored) => {
+      if (live) setElla(stored);
     });
     return () => {
       live = false;
@@ -42,13 +50,21 @@ export function App() {
     saveSettings(next);
   }
 
-  function start(anchor: IsoDate) {
-    update({ ...settings, anchor });
+  function updateElla(next: Ella) {
+    setElla(next);
+    void saveElla(next);
+  }
+
+  /** Prior tips drive regeneration diversity, so they are kept with the rest. */
+  function rememberTip(frase: string) {
+    updateElla({ ...ella, anteriores: [frase, ...ella.anteriores].slice(0, 12) });
   }
 
   function wipe() {
     clearSettings();
+    void clearElla();
     setSettings(loadSettings());
+    setElla(EMPTY_ELLA);
     setView('hoy');
   }
 
@@ -59,21 +75,41 @@ export function App() {
       <header className="masthead">
         <h1 className="wordmark">her.</h1>
         {!firstRun && (
-          <button
-            type="button"
-            className="quiet"
-            onClick={() => setView(view === 'hoy' ? 'ajustes' : 'hoy')}
-          >
-            {view === 'hoy' ? 'Ajustes' : 'Hoy'}
-          </button>
+          <nav className="nav">
+            <button
+              type="button"
+              className="quiet"
+              aria-current={view === 'hoy' ? 'page' : undefined}
+              onClick={() => setView('hoy')}
+            >
+              Hoy
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              aria-current={view === 'retrato' ? 'page' : undefined}
+              onClick={() => setView('retrato')}
+            >
+              Retrato
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              aria-current={view === 'ajustes' ? 'page' : undefined}
+              onClick={() => setView('ajustes')}
+            >
+              Ajustes
+            </button>
+          </nav>
         )}
       </header>
 
-      {firstRun ? (
-        <Primera onSave={start} />
-      ) : view === 'hoy' ? (
-        <Hoy state={state} />
-      ) : (
+      {firstRun && <Primera onSave={(anchor: IsoDate) => update({ ...settings, anchor })} />}
+      {!firstRun && view === 'hoy' && <Hoy state={state} ella={ella} onTip={rememberTip} />}
+      {!firstRun && view === 'retrato' && (
+        <Retrato cycle={state} ella={ella} onChange={updateElla} />
+      )}
+      {!firstRun && view === 'ajustes' && (
         <Ajustes settings={settings} onChange={update} onClear={wipe} />
       )}
 
@@ -90,7 +126,7 @@ export function App() {
  */
 function Footer({ session }: { readonly session: SessionState }) {
   if (session.status === 'offline') {
-    return <p className="note">Sin conexión. Todo lo de esta pantalla funciona igual.</p>;
+    return <p className="note">Sin conexión. Lo de esta pantalla funciona igual.</p>;
   }
   return null;
 }

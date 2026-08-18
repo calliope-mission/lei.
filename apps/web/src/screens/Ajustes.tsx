@@ -120,8 +120,9 @@ export function Ajustes({
         {confirmingClear ? (
           <>
             <p className="voice">
-              Se borra la fecha y los ajustes de este teléfono. No hay papelera y no lo guardo
-              en ningún otro sitio.
+              Se borra todo de este teléfono: la fecha, los ajustes, el retrato y cada cosa que
+              me has contado de ella. También la clave con la que estaba cifrado, así que no
+              queda nada que se pueda volver a leer. No hay papelera.
             </p>
             <div className="controls">
               <button type="button" onClick={onClear}>

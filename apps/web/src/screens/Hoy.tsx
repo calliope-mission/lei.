@@ -1,5 +1,7 @@
 import { PHASE_COPY_ES, STALE_COPY_ES } from '@her/core/content';
 import type { CycleState } from '@her/core/cycle';
+import { Sugerencia } from './Sugerencia';
+import type { Ella } from '../ella';
 
 /**
  * The one screen. Day, phase, what this week asks of him, and the why.
@@ -14,7 +16,15 @@ import type { CycleState } from '@her/core/cycle';
  * wrong day is how an app loses him without anyone noticing.
  */
 
-export function Hoy({ state }: { readonly state: CycleState }) {
+export function Hoy({
+  state,
+  ella,
+  onTip,
+}: {
+  readonly state: CycleState;
+  readonly ella: Ella;
+  readonly onTip: (frase: string) => void;
+}) {
   if (state.status === 'stale') {
     return (
       <>
@@ -66,6 +76,8 @@ export function Hoy({ state }: { readonly state: CycleState }) {
       )}
 
       <p className="voice-lead">{copy.linea}</p>
+
+      <Sugerencia cycle={state} ella={ella} onTip={onTip} />
 
       <section className="section">
         <h2 className="section-label">A oscuras</h2>

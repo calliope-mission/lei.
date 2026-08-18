@@ -53,8 +53,19 @@ export function createServer(deps: ServerDeps): FastifyInstance {
   app.get('/health', async () => ({ ok: true }));
 
   app.post('/v1/generate', async (request, reply) => {
-    const principal = await deps.auth.verify(request.headers.authorization);
-    if (!principal) {
+    const outcome = await deps.auth.verify(request.headers.authorization);
+
+    // Still fail-closed, but honest about which failure it is: telling him his
+    // session is invalid when we simply could not reach the key server is the
+    // app claiming something it does not know.
+    if (outcome.status === 'unavailable') {
+      return reply.code(503).send({
+        status: 'error',
+        code: 'upstream',
+        message: 'No he podido comprobar tu sesión. Vuelve a intentarlo en un momento.',
+      });
+    }
+    if (outcome.status === 'invalid') {
       return reply.code(401).send({
         status: 'error',
         code: 'invalid',
@@ -62,6 +73,7 @@ export function createServer(deps: ServerDeps): FastifyInstance {
       });
     }
 
+    const principal = outcome.principal;
     const limited = deps.limiter.check(principal.userId);
     if (limited) {
       return reply.code(429).send({

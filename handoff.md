@@ -1,6 +1,42 @@
 # Handoff — `her.`
 
-Last session: 2026-08-18 (third that day). **`apps/web` slice 1 exists and runs.**
+Last session: 2026-08-18 (fourth that day). **Slice 2: the UI now generates.**
+Both surfaces OAV found missing are in. `Hoy` has a suggestion asked for by
+button — never on load, because a tip that appears by itself every morning is a
+notification habit and this is a notebook. `Retrato` is the personalization
+surface: it asks a generated question, extracts attributed observations from his
+answer, shows every one of them individually deletable, and writes the portrait
+as prose. All four of those AI functions verified live end to end through
+gateway and backend.
+
+**Tier 2 is genuinely encrypted at rest, and that was checked rather than
+assumed**: AES-256-GCM, a non-extractable `CryptoKey` in IndexedDB,
+`exportKey` refused with `InvalidAccessError`, and the stored blob is ciphertext
+when read straight out of IndexedDB. `spec-personalization.md` §5 is honest
+about what that does and does not protect — it stops other apps, backups and
+filesystem readers, and it does nothing against someone holding the unlocked
+phone. **The app lock is still the real control and still does not exist.**
+
+Three bugs surfaced, all of them only findable by running the thing:
+
+1. **The gateway told a user his session was invalid when it could not reach the
+   key server.** The first request to a freshly started gateway has to fetch the
+   JWKS; that fetch failed transiently and `verify()` collapsed every failure
+   into `null` → 401 "Sesión no válida". The app was asserting something it did
+   not know. `AuthOutcome` is now three-valued and infrastructure failure is a
+   503 with an honest message. Still fail-closed; the backend is never reached.
+2. **`extractObservations` had never once run against the real API.** It is the
+   only function routed to Haiku 4.5, which rejects `thinking: adaptive`,
+   `output_config.effort` and `fallbacks` — three separate 400s, found one
+   restart at a time. Every test passed throughout, because every test hands the
+   pipeline a model double, and the live eval covers the four generative
+   functions only. `request_extras` now gates all three and
+   `test_model_request.py` pins the whole set.
+3. **The `Por qué` disclosure was not obviously openable.** `display: flex` on a
+   `summary` removes the browser's marker, so it read as a dead label. Drawn
+   explicitly now.
+
+Previous session: 2026-08-18 (third that day). **`apps/web` slice 1 exists and runs.**
 Vite + React + TS, installable PWA, Spanish, and useful with zero AI: anonymous
 session, one date, day and phase, the register line, the intimacy paragraph, the
 why behind it, and the stale admission. Verified in a browser at phone width —
@@ -348,7 +384,18 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
-- **Slice 1 has no AI, no sync and no consent gate.** All three are deliberate.
+- **THE APP LOCK DOES NOT EXIST**, and the portrait surface now holds real
+  content about her. `spec-personalization.md` §5 calls the biometric/passcode
+  lock the single most important privacy feature in the product and says it
+  should be treated as such in the build order. Encryption at rest does not
+  substitute for it: anything running in the app's own context can use the key,
+  so the vault is exactly as private as his lock screen. This is now the
+  highest-value unbuilt thing.
+- **`chatStep` is still unbuilt** — the fifth AI function and the only one with
+  no UI. `Retrato` asks one question at a time rather than holding a
+  conversation, which is a defensible reading of "questions follow the
+  conversation" but not the chat surface the specs describe.
+- **Slice 1 has no sync and no consent gate.** Both are deliberate.
   The Art. 9 screen in `docs/consent-es.md` is still a draft and belongs with
   the first server write, which has not happened; the "úsalo solo si ella sabe
   que lo llevas" line on first open is product framing carried over from that
@@ -616,11 +663,33 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         {
           "date": "2026-08-18",
           "text": "Anonymous sign-ins enabled and instant-try verified end to end: with the password fallback unset to force the anonymous path, a real anonymous session (is_anonymous true, real user_id, correct issuer and audience) reached the model through the gateway and wrote and read its own row under RLS. Every anonymous smoke run leaves a user in auth.users because deleting one needs the service-role key the script deliberately does not hold"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Slice 2: the UI generates. Hoy has a suggestion asked for by button rather than produced on load - a tip that appears by itself every morning is a notification habit and this is a notebook, and it keeps the quota his to spend. Retrato is the personalization surface: a generated question, attributed observations extracted from his answer, every one individually deletable, and the portrait written as prose. Four of the five AI functions verified live through gateway and backend"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Tier 2 encrypted at rest and verified rather than assumed: AES-256-GCM, non-extractable CryptoKey in IndexedDB, exportKey refused with InvalidAccessError, stored blob is ciphertext when read straight out of IndexedDB. The recovery-code KEK is still owed and only matters once anything syncs. spec-personalization.md section 5 stays the honest description: this stops other apps, backups and filesystem readers, and does nothing against someone holding the unlocked phone, which is why the app lock is now the highest-value unbuilt thing"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Gateway auth was telling users their session was invalid when it simply could not reach the key server. The first request to a fresh gateway fetches the JWKS; that fetch failed transiently and verify() collapsed every failure into null, so a network blip rendered as 'Sesion no valida' - the app asserting something it did not know. AuthOutcome is now three-valued: ok, invalid, unavailable, with infrastructure failure a 503 and an honest message. Still fail-closed, backend never reached"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "extractObservations had never run against the real API. It is the only function routed to Haiku 4.5, which rejects thinking adaptive, output_config.effort and fallbacks - three separate 400s discovered one restart at a time. Every test passed throughout because every test hands the pipeline a model double, and the live eval only covers the four generative functions. request_extras now gates all three on the model and test_model_request.py pins which parameters reach which model, without a key or a network"
         }
       ]
     }
   ],
   "blockers": [
+    {
+      "text": "App lock (biometric or device passcode, on by default) does not exist, and the portrait surface now holds real content about her. spec-personalization.md section 5 calls it the single most important privacy feature in the product; encryption at rest does not substitute, since anything in the app's own context can use the key",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-08-18"
+    },
     {
       "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work",
       "severity": "high",
@@ -641,6 +710,13 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
     }
   ],
   "nextSteps": [
+    {
+      "title": "Build the app lock: biometric or device passcode on open, on by default. The over-the-shoulder case is the whole product's premise and the portrait screen now has something to protect",
+      "est": 3,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
     {
       "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar",
       "est": 1,
@@ -754,6 +830,13 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
       "credits": 0,
       "person": "oav",
       "hours": 2.5
+    },
+    {
+      "date": "2026-08-18",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2
     }
   ]
 }

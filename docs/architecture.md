@@ -77,7 +77,7 @@ JSON-only output, one job per call. The count does not. There are five:
 | `generateAITip` | `claude-opus-5` | medium | One suggestion for today |
 | `chatStep` | `claude-opus-5` | medium | Her turn in the conversation |
 | `askPersonalization` | `claude-opus-5` | medium | One question, from what he just said |
-| `extractObservations` | `claude-haiku-4-5` | low | Raw exchange → structured observations |
+| `extractObservations` | `claude-haiku-4-5` | n/a | Raw exchange → structured observations |
 | `generatePortrait` | `claude-opus-5` | medium | The portrait, as prose |
 
 v4's `aiOrganize` is **deleted, not ported**. It turned free text into a
@@ -94,6 +94,15 @@ Adding a sixth function fails loudly: `prompts.py` dispatches exhaustively and
 - **Adaptive thinking.** `thinking: {type: 'adaptive'}`. `budget_tokens` is
   rejected on the 5 series, as are `temperature`, `top_p` and `top_k`. Depth is
   controlled by `effort` alone.
+- **Adaptive thinking, `effort` and `fallbacks` are Claude 5 only**, and each is
+  a hard 400 elsewhere. `extractObservations` routes to Haiku 4.5, so
+  `model.py::request_extras` gates all three on the model and
+  `tests/test_model_request.py` pins which parameters reach which model.
+  Extraction is mechanical work, so losing depth control on it costs nothing —
+  the alternative was paying Sonnet prices for a job Haiku already does. Found
+  the day `apps/web` first called extraction against a real key: it is the one
+  function of the five that the eval harness never exercised, so the request body
+  had never been built for that model outside a test double.
 - **Forced JSON** via `output_config.format`, with the schema derived from the
   same zod object that validates the response — not "return SOLO JSON" plus
   backtick-stripping, which is what v4 did.

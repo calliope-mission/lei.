@@ -122,6 +122,99 @@ body {
   flex: 1 1 auto;
 }
 
+.nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.nav button[aria-current='page'] {
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+/*
+ * While the model is working. Not a spinner and not a skeleton: both are app
+ * furniture, and this is a notebook. A word that fades is enough, and it is the
+ * one place the app is allowed to say nothing useful.
+ */
+.pending {
+  color: var(--ink-faint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pending {
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * A blocked response from the safety floor. The one place the character is
+ * switched off, so it is set plainly and never dressed up as the app talking.
+ */
+.plain {
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  border-left: 2px solid var(--ink);
+  padding-left: var(--space-4);
+}
+
+/* ── What he has told the app. Visible, plain, individually deletable. ─────── */
+
+.observaciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.observaciones > li {
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.observaciones > li > .voice {
+  margin-top: 0;
+}
+
+.observacion-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.observacion-pie .note {
+  margin-top: 0;
+}
+
+textarea {
+  font-family: var(--font-voice);
+  font-size: var(--size-voice);
+  line-height: var(--leading-voice);
+  width: 100%;
+  padding: var(--space-3);
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: var(--hairline) solid var(--ink-ghost);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+
+textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* ── Controls. Sans lives here and nowhere else. ───────────────────────────── */
 
 .controls {
@@ -201,6 +294,11 @@ input {
   padding-left: var(--space-3);
 }
 
+/*
+ * `display: flex` on a summary removes the browser's disclosure marker, which
+ * left this reading as a dead label rather than something openable. The marker
+ * is drawn explicitly instead, so the affordance survives the layout.
+ */
 details > summary {
   font-family: var(--font-ui);
   font-size: var(--size-small);
@@ -211,10 +309,31 @@ details > summary {
   min-height: var(--tap-target);
   display: flex;
   align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::after {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-right: var(--hairline) solid currentColor;
+  border-bottom: var(--hairline) solid currentColor;
+  transform: rotate(45deg) translate(-0.1em, -0.1em);
+  transition: transform 120ms ease-out;
+}
+
+details[open] > summary::after {
+  transform: rotate(-135deg) translate(-0.1em, -0.1em);
 }
 
 details[open] > summary {
   margin-bottom: var(--space-3);
+  color: var(--ink-soft);
 }
 
 @media (prefers-reduced-motion: no-preference) {
