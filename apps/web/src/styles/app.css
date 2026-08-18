@@ -1,0 +1,232 @@
+@import "./tokens.css";
+
+/*
+ * No charts, no rings, no droplets, no hearts, no progress anything — brand.md
+ * forbids every visualisation of her cycle, and CLAUDE.md forbids gamification.
+ * A date, plainly stated, is enough. Everything below is type on paper.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-voice);
+  font-size: var(--size-body);
+  line-height: var(--leading-voice);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── The masthead. The wordmark is the display name, always lowercase. ─────── */
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--hairline) solid var(--rule);
+}
+
+.wordmark {
+  font-size: var(--size-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+/* ── The day. Scale is the emphasis, because colour is not available. ──────── */
+
+.day {
+  font-size: var(--size-day);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-regular);
+  letter-spacing: -0.03em;
+  margin: var(--space-8) 0 0;
+}
+
+.day-label {
+  font-family: var(--font-ui);
+  font-size: var(--size-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.phase {
+  font-size: var(--size-title);
+  font-weight: var(--weight-regular);
+  margin: var(--space-1) 0 0;
+}
+
+/* ── The voice. Anything the app says in character is set here. ────────────── */
+
+.voice {
+  font-size: var(--size-voice);
+  line-height: var(--leading-voice);
+  margin: var(--space-6) 0 0;
+  text-wrap: pretty;
+}
+
+.voice-lead {
+  font-size: var(--size-title);
+  line-height: var(--leading-tight);
+  margin: var(--space-6) 0 0;
+  text-wrap: balance;
+}
+
+.section {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.section-label {
+  font-family: var(--font-ui);
+  font-size: var(--size-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 var(--space-3);
+}
+
+.note {
+  font-size: var(--size-small);
+  color: var(--ink-soft);
+  margin: var(--space-4) 0 0;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ── Controls. Sans lives here and nowhere else. ───────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+button,
+.link-button {
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-4);
+  color: var(--ink);
+  background: transparent;
+  border: var(--hairline) solid var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--paper-sunk);
+}
+
+button.quiet {
+  border-color: transparent;
+  color: var(--ink-soft);
+  padding-inline: var(--space-2);
+}
+
+button.quiet:hover {
+  border-color: var(--rule);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ── Form. Deliberately not a log: one date, not a history of her. ─────────── */
+
+.field {
+  display: block;
+  margin-top: var(--space-6);
+}
+
+.field-label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--size-small);
+  color: var(--ink-soft);
+  margin-bottom: var(--space-2);
+}
+
+input {
+  font-family: var(--font-ui);
+  font-size: var(--size-body);
+  min-height: var(--tap-target);
+  width: 100%;
+  max-width: 18rem;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  background: var(--paper-sunk);
+  border: var(--hairline) solid var(--ink-ghost);
+  border-radius: var(--radius);
+}
+
+.field-error {
+  font-family: var(--font-ui);
+  font-size: var(--size-small);
+  color: var(--ink);
+  margin-top: var(--space-2);
+  border-left: 2px solid var(--ink);
+  padding-left: var(--space-3);
+}
+
+details > summary {
+  font-family: var(--font-ui);
+  font-size: var(--size-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  cursor: pointer;
+  min-height: var(--tap-target);
+  display: flex;
+  align-items: center;
+}
+
+details[open] > summary {
+  margin-bottom: var(--space-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: settle 240ms ease-out;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

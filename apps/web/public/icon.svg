@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="her.">
+  <!--
+    Cream paper, black ink, no second colour. The wordmark is the icon.
+
+    Deliberately vector and deliberately provisional: brand.md leaves "which
+    serif" open, and rasterising a wordmark in a placeholder face would freeze
+    the one decision that is still being made. Raster icons are owed once the
+    type lands.
+  -->
+  <rect width="512" height="512" fill="#f5f0e6" />
+  <text
+    x="256"
+    y="256"
+    fill="#17130e"
+    font-family="Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
+    font-size="248"
+    font-weight="700"
+    letter-spacing="-8"
+    text-anchor="middle"
+    dominant-baseline="central"
+  >her.</text>
+</svg>

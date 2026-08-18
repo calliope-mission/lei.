@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <!--
+      The shoulder test applies to the title bar and the app switcher too. This
+      is what shows up on his home screen and in a shared screenshot: the
+      wordmark, and nothing that names a cycle, a period or tracking.
+    -->
+    <title>her.</title>
+    <meta name="description" content="Notas para un hombre que lo está intentando." />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!--
+      The one place a colour value is duplicated outside tokens.css: the browser
+      chrome is painted before any stylesheet loads, so this cannot be a var().
+      It must stay equal to --paper.
+    -->
+    <meta name="theme-color" content="#f5f0e6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="her." />
+
+    <!-- Nothing about this app should ever be indexed or previewed. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

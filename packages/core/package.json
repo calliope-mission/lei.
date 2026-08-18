@@ -5,11 +5,7 @@
   "type": "module",
   "exports": {
     "./cycle": "./src/cycle/index.ts",
-    "./voice": "./src/voice/index.ts",
-    "./prompts": "./src/prompts/index.ts",
     "./schemas": "./src/schemas/index.ts",
-    "./safety": "./src/safety/index.ts",
-    "./evals": "./src/evals/index.ts",
     "./content": "./src/content/index.ts"
   },
   "dependencies": {

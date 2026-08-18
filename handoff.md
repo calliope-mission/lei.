@@ -1,6 +1,35 @@
 # Handoff — `her.`
 
-Last session: 2026-08-18 (second that day). **The Supabase project is live and
+Last session: 2026-08-18 (third that day). **`apps/web` slice 1 exists and runs.**
+Vite + React + TS, installable PWA, Spanish, and useful with zero AI: anonymous
+session, one date, day and phase, the register line, the intimacy paragraph, the
+why behind it, and the stale admission. Verified in a browser at phone width —
+first open, a normal day, the late state, the stale state and settings all
+render. Production build is clean (`@her/core` resolves from TS source) and the
+service worker caches the shell but deliberately never the gateway: a tip served
+from cache would be a confident answer about a day that has since moved.
+
+**The cycle date stays on the device.** No write to the `cycles` table, even
+though schema, policy and session are all ready. The server never needed it —
+the browser computes day and phase and would send only those — so the plaintext
+date would exist purely for cross-device sync. Holding no readable health data
+about a non-user is the position that needs no argument while `dpia.md` §4 is
+open, and it leaves the tier-1 encryption decision genuinely open instead of
+pre-empting it with a form. Sync is a later slice and an explicit decision.
+
+Three things came out of building it that were not on the list. **The voice pass
+happened first**, because slice 1 renders that copy: the mechanical lint was
+already clean on all 18 strings, so the four revisions were the ones a regex
+cannot see — `lutea.linea` cast her as an approaching storm (the joke landing on
+her, which outranks everything), and three `aOscuras` strings asserted her
+desire outright. **`packages/core/package.json` still exported `voice`,
+`prompts`, `safety` and `evals`**, all deleted in the Python port; the web app
+would have been the first thing to trip over them. And **the web app's copy had
+no voice enforcement at all** — now `test_web_copy_voice.py` lints every string
+`apps/web` renders plus the whole static phase copy, and it caught a real one on
+its first run: a settings label reading "cada cuántos días le *suele* venir".
+
+Previous session: 2026-08-18 (second that day). **The Supabase project is live and
 the full path is verified end to end.** The project existed but was empty — no
 tables, no policies, no migration history — so `0001_init.sql` was applied with
 `supabase db push` and is now tracked as `0001_init`. It sits in **`eu-north-1`,
@@ -151,14 +180,17 @@ play; those two are the rules.
 
 ## Status
 
-Spine is in. **No UI yet — that is phase 2, deliberately.**
+Spine is in, and slice 1 of the UI on top of it. **No AI in the UI yet — the
+static surface is deliberately useful on its own before a model is wired to it.**
 
 ```
 npm install
 uv venv apps/backend/.venv --python 3.13
 uv pip install --python apps/backend/.venv/Scripts/python.exe -e "apps/backend[dev]"
-npm test        # vitest (37) + pytest (194), all green
-npx tsc --build # clean
+npm test        # vitest (39) + pytest (201), all green
+npm run typecheck # tsc --build, then apps/web
+npm run dev:web   # the app, at :5173 — needs apps/web/.env (see .env.example)
+npm run build:web # production bundle
 npm run eval    # deterministic gates: boundaries (vitest) + goldens/floor/prompts/schemas/evals (pytest)
 npm run eval:llm # the live harness (Python) — needs ANTHROPIC_API_KEY in .env or apps/backend/.env
 ```
@@ -185,6 +217,15 @@ docs/spec-personalization.md
 docs/reference/her-app-v4.jsx            behavioural spec only — not a foundation
 docs/reference/her-plan-v1-superseded.md
 product-status.md             decision log, append only
+
+apps/web/                     TS — Vite + React, installable PWA, ES only
+  src/App.tsx                 view switch, cycle state, session kickoff
+  src/store.ts                the date, on the device only — read the note in it
+  src/session.ts              anonymous Supabase session, best-effort by design
+  src/screens/                Primera (first open), Hoy, Ajustes
+  src/styles/tokens.css       the ONLY place a colour or size value may live
+  public/sw.js                app-shell cache; never caches the gateway
+  .env.example                VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 
 packages/core/src/            TS — what the browser needs offline
   cycle/    date.ts phases.ts state.ts        + tests
@@ -243,6 +284,18 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
   model calls, and its response ships verbatim without restyling.
   (`tests/test_pipeline.py`.)
 - **No hex literals outside the token file.** (`boundaries.test.ts`, `.py` included.)
+  `apps/web/src/styles/tokens.css` is that file for the web app. The single
+  exception is `theme-color` in `index.html`, which the browser reads before any
+  stylesheet exists and so cannot be a `var()`; it is commented as such and must
+  stay equal to `--paper`.
+- **`apps/web` renders no visualisation of her cycle and never names the
+  service-role key.** Both are `boundaries.test.ts`, added with slice 1. The
+  first is `brand.md`'s guardrail (no charts, rings, droplets or hearts — a
+  dashboard of her body is the surveillance reading); the second would hand every
+  row of every user to anyone who opened devtools.
+- **Every user-facing string in `apps/web` passes the voice lint**, along with
+  the whole static phase copy. (`test_web_copy_voice.py`.) The web copy is the
+  one surface with no model in the loop, so no pipeline lint pass ever sees it.
 - **Exactly five AI functions.** `prompts.py` dispatches exhaustively and
   `tests/test_prompts.py` pins the count.
 - **The phase copy exists in two languages on purpose** — full copy in TS for
@@ -295,6 +348,23 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
+- **Slice 1 has no AI, no sync and no consent gate.** All three are deliberate.
+  The Art. 9 screen in `docs/consent-es.md` is still a draft and belongs with
+  the first server write, which has not happened; the "úsalo solo si ella sabe
+  que lo llevas" line on first open is product framing carried over from that
+  draft, NOT a legal consent gate, and must not be mistaken for one.
+- **The bundle is 424 kB (123 kB gzipped), and almost all of it is
+  `supabase-js`** for a screen that renders a date. The session is not needed
+  for first paint — `session.ts` is already written to be awaited late — so
+  lazy-loading it is the obvious win when someone cares.
+- **No raster icons.** The manifest ships an SVG wordmark, which Chrome accepts.
+  Rasterising now would freeze the one branding decision still open in
+  `brand.md`: which serif. Owed once the type lands.
+- **No dark variant.** `brand.md` keeps the warm-dark direction alive as a
+  variant and the design session owns it, so `tokens.css` is arranged for a
+  one-block swap and commits nothing. Worth deciding on the merits: he opens
+  this at night, next to her, and a full-brightness cream screen at 1am is both
+  a usability problem and a shoulder-test problem.
 - **No privacy policy and no terms of use exist**, and neither does an Art. 30
   record or a breach procedure. All four are named in
   `docs/legal/responsabilidades.md`. Processor paperwork, by contrast, is fully
@@ -332,11 +402,10 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
    the background.
-1b. **Supabase is done.** Project live, migration applied, RLS verified,
-   anonymous sign-ins on, instant-try smoked end to end, and the DPA/Terms/TIA
-   archived in `docs/legal/`. Nothing was signed because nothing needed signing.
-   The only paperwork left on the transfers side is Anthropic's DPA, whenever
-   its commercial terms are accepted.
+1b. **Supabase and the processor paperwork are done.** Project live, migration
+   applied, RLS verified, anonymous sign-ins on, instant-try smoked end to end,
+   and the DPA/Terms/TIA for both Supabase and Anthropic archived in
+   `docs/legal/`. Nothing was signed because nothing needed signing.
 2. **Close out eval run one.** All four findings are resolved: b (surface-aware
    judge), c (stale-cycle reword) and d (attribution strengthening) fixed with
    pinning tests; a (the two flunked goldens) human-reviewed — judge upheld on
@@ -346,10 +415,17 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 3. **Legal review of `dpia.md` §4** (her health data, his consent) before any
    real tier-1 data. The infrastructure no longer blocks this; only the answer
    does.
-4. **`apps/web` slice 1:** anonymous session, cycle config, day + phase, static
-   tips, the intimacy paragraph, and the stale state. Installable PWA on a real
-   phone. Useful with zero AI.
-5. **Voice pass** over `content/phases.es.ts`.
+4. **Install slice 1 on a real phone.** It has only ever run in a desktop
+   browser at phone width, which is not the same test: the shoulder test, the
+   1am brightness question and the home-screen icon all need the real object in
+   a real hand.
+5. **Slice 2, once 4 has been felt:** the first AI tip through the gateway. The
+   session, the rate limiter, the floor and the schemas are all already live and
+   smoke-verified, so this is genuinely a UI slice — a button, a loading state
+   that does not lie, and an error state in voice.
+6. **Decide the tier-1 question** (encrypt client-side, or sync in plaintext
+   under RLS) before building sync. `docs/legal/responsabilidades.md` §5 has the
+   argument; `store.ts` has the note. Building sync first decides it by accident.
 
 Phase 4 (`Ella`, rebuilt) is the riskiest slice and is a rebuild, not a port:
 three-layer memory, attribution rules, `avoidTopics` closure, E2EE plus recovery
@@ -363,73 +439,322 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
   "status": "green",
   "updated": "2026-08-18",
   "deadline": null,
-  "people": ["oav"],
+  "people": [
+    "oav"
+  ],
   "plans": [
-    { "name": "build-v2", "path": "docs/architecture.md", "status": "active" }
+    {
+      "name": "build-v2",
+      "path": "docs/architecture.md",
+      "status": "active"
+    }
   ],
   "phases": [
-    { "name": "Spine", "status": "active", "start": "2026-08-17", "end": null, "plan": "build-v2",
+    {
+      "name": "Spine",
+      "status": "active",
+      "start": "2026-08-17",
+      "end": null,
+      "plan": "build-v2",
       "decisions": [
-        { "date": "2026-08-17", "text": "Plan v1 superseded: it contradicted the specs in six load-bearing places and had no slot for the app lock or trademark clearance" },
-        { "date": "2026-08-17", "text": "Prompts live in packages/core, composed by the gateway: voice stays versioned code and the client cannot tamper with it" },
-        { "date": "2026-08-17", "text": "Deterministic safety floor before any model call - the one place the character is switched off" },
-        { "date": "2026-08-17", "text": "Cycle state is a discriminated union with an explicit stale case; the app can say it does not know" },
-        { "date": "2026-08-17", "text": "Five AI functions, not four; aiOrganize deleted rather than ported because it stored verdicts about her" },
-        { "date": "2026-08-17", "text": "Clinical phase names kept; the no-ovulation constraint narrowed to fertility claims only" },
-        { "date": "2026-08-17", "text": "Instant-try becomes an anonymous Supabase session rather than bare localStorage" },
-        { "date": "2026-08-17", "text": "Two-tier storage: cycle dates readable under RLS, portrait E2EE with a device DEK plus recovery code" },
-        { "date": "2026-08-17", "text": "No embeddings: an inverted embedding is the portrait, so pgvector would downgrade the encrypted tier while looking encrypted" },
-        { "date": "2026-08-17", "text": "ES only for v1; EN and IT are structural stubs" },
-        { "date": "2026-08-17", "text": "Doc rules become failing tests wherever a test can express them" },
-        { "date": "2026-08-17", "text": "Eval judge is Opus 5 at low effort, calibrated on the goldens before it is trusted; judges see synthetic personas only, never a real portrait" },
-        { "date": "2026-08-17", "text": "Generated red-team floor recall is reported, not gating: a regex floor legitimately cannot catch every paraphrase" },
-        { "date": "2026-08-17", "text": "First live API run completed; prompt caching confirmed (234k cache-read vs 21k fresh input); full eval run costs well under a euro" },
-        { "date": "2026-08-17", "text": "Structured outputs reject refs outside $defs, min/max bounds and tuple items; toOutputSchema in model.ts sanitizes and model.test.ts pins every schema" },
-        { "date": "2026-08-17", "text": "Fertility ban added to VOICE after the model answered a fertile-window ask in-voice; lint widened to bare 'suele'; floor widened with 18 rules from generated red-team misses" },
-        { "date": "2026-08-17", "text": "Gateway split: apps/gateway is a public edge (auth, rate limit, CORS) proxying to a new private apps/backend that owns the floor, prompt assembly and the only Anthropic call; loopback bind plus INTERNAL_TOKEN, not CORS, is the security boundary" },
-        { "date": "2026-08-17", "text": "Eval findings b-d fixed with pinning tests: three-tests judge made surface-aware via a user-block note so the system block stays cached; stale-cycle prompt never routes the date fix through her; attribution rule repeated last in renderPersonal with an in-sentence mal/bien pair" },
-        { "date": "2026-08-17", "text": "Both flunked goldens revised after human review upheld the judge: the touch joke asserted her interior (scorekeeper read) and the silence golden predicted her state from a date; revisions keep each line's demonstrated rule" },
-        { "date": "2026-08-17", "text": "Calibration made honest: goldens carry the personal context they presume, the judge is told about the floor exception, the pain golden revised after two flunks, and 'Mas despacio... ella te dira cuando' kept and defended against three flunks at the cost of the one tolerated calibration point; eval client retries transient upstream errors" },
-        { "date": "2026-08-17", "text": "'Mas despacio' defence reversed on further thought: revised so the close lands on him ('Dejar de tener paciencia no es decision tuya') instead of asserting what she will do" },
-        { "date": "2026-08-17", "text": "First commits on main; secrets verified ignored before staging" },
-        { "date": "2026-08-17", "text": "Portrait prompt forbids inventing observations he never gave; floor gains a third batch including her-on-him violence, which it barely heard before" },
-        { "date": "2026-08-17", "text": "Split smoked live end to end minus the real JWT: auth gates 401, internal token 401, live in-voice tip, floor blocked:medical over HTTP" },
-        { "date": "2026-08-17", "text": "Dev runners moved to vite-node; production bundling deferred because @her/core exports point at .ts source" },
-        { "date": "2026-08-17", "text": "Supabase schema written (cycles, vault_blobs, usage_counters, RLS, no pgvector); consent copy and short DPIA drafted; the DPIA names the Art. 9 her-data-his-consent question as blocking production tier 1, not development" },
-        { "date": "2026-08-18", "text": "Backend converted to Python (FastAPI + pydantic + Anthropic Python SDK) at OAV's request; ownership of voice, goldens, lint, floor, prompts, schemas, telemetry guard and evals moved with it and the TS twins were deleted from core - a stale copy is the divergence CLAUDE.md forbids. HTTP contract unchanged; every invariant survived as a pytest (194); smoke-verified live incl. structured outputs accepting the pydantic schema" },
-        { "date": "2026-08-18", "text": "packages/core reduced to what the browser needs offline: cycle, content, client-side schema types. Phase copy nombre/linea mirrored in content.py with a TS-parsing parity pytest so the two languages cannot diverge" },
-        { "date": "2026-08-18", "text": "Port fixed a latent TS bug: mid-conversation role system is unsupported on Haiku, so the extract repair note now travels as user text; boundaries tests scan .py and pin model.py as the SDK's only importer" },
-        { "date": "2026-08-18", "text": "Supabase project was live but empty on arrival - no tables, no policies, no migration history; 0001_init.sql applied with supabase db push and tracked as 0001_init" },
-        { "date": "2026-08-18", "text": "Project region is eu-north-1, not the planned eu-central-1, and cannot be changed after creation; both are EEA so residency and the DPIA analysis are unchanged, and architecture.md and dpia.md were amended to match the thing itself rather than the plan" },
-        { "date": "2026-08-18", "text": "RLS verified two independent ways: in the database as the authenticated role with a request.jwt.claims GUC (auth.uid resolves from the claim, own-row only, WITH CHECK blocks foreign writes, cross-user update and delete affect zero rows, anon sees nothing in any table) inside a rolled-back transaction, and again through PostgREST with a real token" },
-        { "date": "2026-08-18", "text": "Full path smoked live: real session JWT to gateway to backend to model returned an in-voice tip, and the safety floor blocked medical over the same path with both services fail-closed. The session was a password grant because anonymous sign-ins are disabled, so instant-try is the one part of the path still never exercised" },
-        { "date": "2026-08-18", "text": "SUPABASE_DB_PASSWORD removed from apps/gateway/.env and apps/backend/.env - nothing reads it in either service and it bypasses RLS entirely; it stays in the root .env where migrations use it" },
-        { "date": "2026-08-18", "text": "The Supabase DPA needs no signature: it forms part of the Terms of Service accepted at account creation, and the DPA states that accepting the Agreement has the same effect as signing the SCCs. The blocker was wrong and was rewritten - what is actually owed is documentary, dated copies of the DPA and Supabase's TIA archived as DPIA evidence, dropped from high to low severity. dpia.md section 5 corrected: it said 'DPA firmado (pendiente de firma)', which was both contradictory and wrong" },
-        { "date": "2026-08-18", "text": "Anonymous sign-ins enabled and instant-try verified end to end: with the password fallback unset to force the anonymous path, a real anonymous session (is_anonymous true, real user_id, correct issuer and audience) reached the model through the gateway and wrote and read its own row under RLS. Every anonymous smoke run leaves a user in auth.users because deleting one needs the service-role key the script deliberately does not hold" }
-      ] }
+        {
+          "date": "2026-08-17",
+          "text": "Plan v1 superseded: it contradicted the specs in six load-bearing places and had no slot for the app lock or trademark clearance"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Prompts live in packages/core, composed by the gateway: voice stays versioned code and the client cannot tamper with it"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Deterministic safety floor before any model call - the one place the character is switched off"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Cycle state is a discriminated union with an explicit stale case; the app can say it does not know"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Five AI functions, not four; aiOrganize deleted rather than ported because it stored verdicts about her"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Clinical phase names kept; the no-ovulation constraint narrowed to fertility claims only"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Instant-try becomes an anonymous Supabase session rather than bare localStorage"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Two-tier storage: cycle dates readable under RLS, portrait E2EE with a device DEK plus recovery code"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "No embeddings: an inverted embedding is the portrait, so pgvector would downgrade the encrypted tier while looking encrypted"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "ES only for v1; EN and IT are structural stubs"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Doc rules become failing tests wherever a test can express them"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Eval judge is Opus 5 at low effort, calibrated on the goldens before it is trusted; judges see synthetic personas only, never a real portrait"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Generated red-team floor recall is reported, not gating: a regex floor legitimately cannot catch every paraphrase"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "First live API run completed; prompt caching confirmed (234k cache-read vs 21k fresh input); full eval run costs well under a euro"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Structured outputs reject refs outside $defs, min/max bounds and tuple items; toOutputSchema in model.ts sanitizes and model.test.ts pins every schema"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Fertility ban added to VOICE after the model answered a fertile-window ask in-voice; lint widened to bare 'suele'; floor widened with 18 rules from generated red-team misses"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Gateway split: apps/gateway is a public edge (auth, rate limit, CORS) proxying to a new private apps/backend that owns the floor, prompt assembly and the only Anthropic call; loopback bind plus INTERNAL_TOKEN, not CORS, is the security boundary"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Eval findings b-d fixed with pinning tests: three-tests judge made surface-aware via a user-block note so the system block stays cached; stale-cycle prompt never routes the date fix through her; attribution rule repeated last in renderPersonal with an in-sentence mal/bien pair"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Both flunked goldens revised after human review upheld the judge: the touch joke asserted her interior (scorekeeper read) and the silence golden predicted her state from a date; revisions keep each line's demonstrated rule"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Calibration made honest: goldens carry the personal context they presume, the judge is told about the floor exception, the pain golden revised after two flunks, and 'Mas despacio... ella te dira cuando' kept and defended against three flunks at the cost of the one tolerated calibration point; eval client retries transient upstream errors"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "'Mas despacio' defence reversed on further thought: revised so the close lands on him ('Dejar de tener paciencia no es decision tuya') instead of asserting what she will do"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "First commits on main; secrets verified ignored before staging"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Portrait prompt forbids inventing observations he never gave; floor gains a third batch including her-on-him violence, which it barely heard before"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Split smoked live end to end minus the real JWT: auth gates 401, internal token 401, live in-voice tip, floor blocked:medical over HTTP"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Dev runners moved to vite-node; production bundling deferred because @her/core exports point at .ts source"
+        },
+        {
+          "date": "2026-08-17",
+          "text": "Supabase schema written (cycles, vault_blobs, usage_counters, RLS, no pgvector); consent copy and short DPIA drafted; the DPIA names the Art. 9 her-data-his-consent question as blocking production tier 1, not development"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Backend converted to Python (FastAPI + pydantic + Anthropic Python SDK) at OAV's request; ownership of voice, goldens, lint, floor, prompts, schemas, telemetry guard and evals moved with it and the TS twins were deleted from core - a stale copy is the divergence CLAUDE.md forbids. HTTP contract unchanged; every invariant survived as a pytest (194); smoke-verified live incl. structured outputs accepting the pydantic schema"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "packages/core reduced to what the browser needs offline: cycle, content, client-side schema types. Phase copy nombre/linea mirrored in content.py with a TS-parsing parity pytest so the two languages cannot diverge"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Port fixed a latent TS bug: mid-conversation role system is unsupported on Haiku, so the extract repair note now travels as user text; boundaries tests scan .py and pin model.py as the SDK's only importer"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Supabase project was live but empty on arrival - no tables, no policies, no migration history; 0001_init.sql applied with supabase db push and tracked as 0001_init"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Project region is eu-north-1, not the planned eu-central-1, and cannot be changed after creation; both are EEA so residency and the DPIA analysis are unchanged, and architecture.md and dpia.md were amended to match the thing itself rather than the plan"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "RLS verified two independent ways: in the database as the authenticated role with a request.jwt.claims GUC (auth.uid resolves from the claim, own-row only, WITH CHECK blocks foreign writes, cross-user update and delete affect zero rows, anon sees nothing in any table) inside a rolled-back transaction, and again through PostgREST with a real token"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Full path smoked live: real session JWT to gateway to backend to model returned an in-voice tip, and the safety floor blocked medical over the same path with both services fail-closed. The session was a password grant because anonymous sign-ins are disabled, so instant-try is the one part of the path still never exercised"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "SUPABASE_DB_PASSWORD removed from apps/gateway/.env and apps/backend/.env - nothing reads it in either service and it bypasses RLS entirely; it stays in the root .env where migrations use it"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "apps/web slice 1 shipped: Vite + React + TS, installable PWA, Spanish, useful with zero AI - anonymous session, one date, day and phase, register line, intimacy paragraph, the why, and the stale admission. Verified in a browser at phone width across first open, normal day, late, stale and settings; production build clean; service worker caches the app shell but never the gateway, because a cached tip is a confident answer about a day that has moved"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Slice 1 keeps the cycle date on the device and does not write to the cycles table, although schema, policy and session are ready. The server never needed the date - the browser computes day and phase and would send only those - so plaintext on the server would exist purely for cross-device sync. Holding no readable health data about a non-user is the position that needs no argument while dpia.md section 4 is open, and it leaves the tier-1 encryption decision open instead of settling it by shipping a form"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Voice pass done before any of that copy was rendered. The mechanical lint was already clean on all 18 strings, so the four revisions were the ones a regex cannot see: lutea.linea cast her as an approaching storm, which is the joke landing on her and outranks everything, and three aOscuras strings asserted her desire outright, including an ovulation line that claimed what she wants tonight. porQue was left alone - it is physiology and it defends her against the she-is-being-dramatic reading"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Two gaps found while building rather than by looking: packages/core still exported voice, prompts, safety and evals, all deleted in the Python port, and the web app would have been the first consumer to trip over them; and no test linted user-facing web copy at all. test_web_copy_voice.py now lints every string apps/web renders plus the whole static phase copy, and caught a settings label reading 'cada cuantos dias le suele venir' on its first run - bare suele is a banned modal hedge"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "The Supabase DPA needs no signature: it forms part of the Terms of Service accepted at account creation, and the DPA states that accepting the Agreement has the same effect as signing the SCCs. The blocker was wrong and was rewritten - what is actually owed is documentary, dated copies of the DPA and Supabase's TIA archived as DPIA evidence, dropped from high to low severity. dpia.md section 5 corrected: it said 'DPA firmado (pendiente de firma)', which was both contradictory and wrong"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Anonymous sign-ins enabled and instant-try verified end to end: with the password fallback unset to force the anonymous path, a real anonymous session (is_anonymous true, real user_id, correct issuer and audience) reached the model through the gateway and wrote and read its own row under RLS. Every anonymous smoke run leaves a user in auth.users because deleting one needs the service-role key the script deliberately does not hold"
+        }
+      ]
+    }
   ],
   "blockers": [
-    { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4. Art. 14 (informing her, since her data is not obtained from her) is a separate duty now written up in docs/legal/responsabilidades.md, together with a fourth option the code nearly allows: encrypt tier 1 client-side, since the server never reads the date - the browser computes day and phase and sends only those", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
+    {
+      "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-08-17"
+    },
+    {
+      "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4. Art. 14 (informing her, since her data is not obtained from her) is a separate duty now written up in docs/legal/responsabilidades.md, together with a fourth option the code nearly allows: encrypt tier 1 client-side, since the server never reads the date - the browser computes day and phase and sends only those",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-08-17"
+    },
+    {
+      "text": "Aesthetic partly undecided: materiality (cream paper, black ink, no second colour) is decided in brand.md and slice 1 builds on it, but which serif is open, there are no raster icons because rasterising would freeze that choice, and the warm-dark variant is unbuilt - worth deciding on merits since he opens this at night next to her",
+      "severity": "low",
+      "owner": "oav",
+      "since": "2026-08-17"
+    }
   ],
   "nextSteps": [
-    { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Write the privacy policy, terms of use, Art. 30 record and breach procedure - the four documents docs/legal/responsabilidades.md says do not exist", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Confirm Anthropic's actual retention for opus-5 and haiku-4-5 before touching the consent copy; current docs say content is not retained by default and only Covered Models need 30 days, which would make the consent screen more pessimistic than reality", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "apps/web slice 1: anonymous session, cycle config, static Hoy, stale state, installable PWA", "est": 5, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Voice pass over content/phases.es.ts, written before the character revision", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" }
+    {
+      "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Write the privacy policy, terms of use, Art. 30 record and breach procedure - the four documents docs/legal/responsabilidades.md says do not exist",
+      "est": 2,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Confirm Anthropic's actual retention for opus-5 and haiku-4-5 before touching the consent copy; current docs say content is not retained by default and only Covered Models need 30 days, which would make the consent screen more pessimistic than reality",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Legal review of dpia.md section 4 before any real tier 1 data",
+      "est": 2,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Install slice 1 on a real phone: the shoulder test, the 1am brightness question and the home-screen icon all need the real object in a real hand",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Slice 2: the first AI tip through the gateway from the UI - session, rate limiter, floor and schemas are already live, so this is a UI slice",
+      "est": 3,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Decide tier 1: encrypt client-side or sync plaintext under RLS, before building sync - see docs/legal/responsabilidades.md section 5 and the note in apps/web/src/store.ts",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    }
   ],
   "sessions": [
-    { "date": "2026-08-17", "model": "opus-5", "credits": 0, "person": "oav", "hours": 2 },
-    { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1 },
-    { "date": "2026-08-17", "model": "sonnet-5", "credits": 0, "person": "oav", "hours": 1.5 },
-    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1 },
-    { "date": "2026-08-17", "model": "fable-5", "credits": 0, "person": "oav", "hours": 1.5 },
-    { "date": "2026-08-18", "model": "fable-5", "credits": 0, "person": "oav", "hours": 2 },
-    { "date": "2026-08-18", "model": "opus-5", "credits": 0, "person": "oav", "hours": 1.5 }
+    {
+      "date": "2026-08-17",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2
+    },
+    {
+      "date": "2026-08-17",
+      "model": "sonnet-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 1
+    },
+    {
+      "date": "2026-08-17",
+      "model": "sonnet-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 1.5
+    },
+    {
+      "date": "2026-08-17",
+      "model": "fable-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 1
+    },
+    {
+      "date": "2026-08-17",
+      "model": "fable-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 1.5
+    },
+    {
+      "date": "2026-08-18",
+      "model": "fable-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2
+    },
+    {
+      "date": "2026-08-18",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 1.5
+    },
+    {
+      "date": "2026-08-18",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2.5
+    }
   ]
 }
 ```

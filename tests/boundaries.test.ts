@@ -52,9 +52,32 @@ describe('the browser can never reach the model provider', () => {
     expect(offenders.map(rel)).toEqual([]);
   });
 
-  it('records that apps/web does not exist yet, so the check above is not vacuous', () => {
-    const exists = existsSync(join(ROOT, 'apps', 'web'));
-    expect(webFiles.length === 0 && !exists).toBe(true);
+  it('apps/web exists and has source, so the check above is not vacuous', () => {
+    // Until 2026-08-18 this asserted the opposite — that apps/web did not exist
+    // yet — precisely so the SDK check above could never pass by scanning an
+    // empty list. Slice 1 landed, so the guard flips rather than disappears.
+    expect(existsSync(join(ROOT, 'apps', 'web'))).toBe(true);
+    expect(webFiles.length).toBeGreaterThan(0);
+  });
+
+  it('the browser never reaches Supabase with anything but the publishable key', () => {
+    // The service-role key bypasses RLS completely. In a bundle that ships to
+    // the browser it would hand every row of every user to anyone who opened
+    // devtools, so its name may not appear in this app at all.
+    const offenders = webFiles.filter((f) =>
+      /service_role|SERVICE_ROLE|SUPABASE_DB_PASSWORD/u.test(readFileSync(f, 'utf8')),
+    );
+    expect(offenders.map(rel)).toEqual([]);
+  });
+
+  it('apps/web renders no visualisation of her cycle', () => {
+    // brand.md forbids charts, rings, droplets and hearts outright: a notebook
+    // of notes for him is a man trying, a dashboard of her body is surveillance.
+    // Cheap to enforce now, expensive to retrofit after a component lands.
+    const offenders = webFiles.filter((f) =>
+      /<(svg|canvas)\b|recharts|chart\.js|d3-|progress-ring/iu.test(readFileSync(f, 'utf8')),
+    );
+    expect(offenders.map(rel)).toEqual([]);
   });
 });
 

@@ -26,6 +26,6 @@ PHASE_COPY_ES: dict[str, dict[str, str]] = {
     },
     "lutea": {
         "nombre": "Lútea",
-        "linea": "Se acerca tormenta. Sé el puerto.",
+        "linea": "Todo cuesta un poco más. Quítale peso, no se lo añadas.",
     },
 }

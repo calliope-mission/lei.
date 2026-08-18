@@ -7,10 +7,11 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/gateway"
+    "apps/gateway",
+    "apps/web"
   ],
   "scripts": {
-    "typecheck": "tsc --build --force",
+    "typecheck": "tsc --build --force && tsc -p apps/web --noEmit",
     "test": "vitest run && npm run test:py",
     "test:py": "cd apps/backend && .venv\\Scripts\\python -m pytest -q",
     "test:watch": "vitest",
@@ -18,7 +19,9 @@
     "eval:llm": "cd apps/backend && .venv\\Scripts\\python -m her_backend.eval_llm",
     "lint": "eslint .",
     "dev:gateway": "npm run dev --workspace @her/gateway",
-    "dev:backend": "cd apps/backend && .venv\\Scripts\\python -m her_backend.main"
+    "dev:backend": "cd apps/backend && .venv\\Scripts\\python -m her_backend.main",
+    "dev:web": "npm run dev --workspace @her/web",
+    "build:web": "npm run build --workspace @her/web"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
