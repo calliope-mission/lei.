@@ -295,13 +295,12 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## What is NOT done, stated plainly
 
-- **No DPIA evidence is archived.** The Supabase DPA needs no signature — it
-  forms part of the Terms of Service accepted at account creation, and the DPA
-  itself says accepting the Agreement has the same effect as signing the SCCs.
-  What is missing is documentary: dated copies of the DPA and of Supabase's TIA
-  in `docs/legal/`, as evidence of the terms this DPIA leans on. A countersigned
-  copy naming the customer exists but is only needed if a counterparty demands
-  one.
+- **The Anthropic DPA is not filed yet** — it is the last open item in
+  `dpia.md` §5, and waits on accepting Anthropic's commercial terms. The
+  Supabase side is closed: its DPA needs no signature (it forms part of the
+  accepted Terms of Service, and §12.2 makes acceptance equivalent to signing
+  the SCCs), and dated copies of the DPA, the Terms and the TIA are archived in
+  `docs/legal/` with a README recording provenance.
 - **`apps/web` does not exist**, so nothing has yet exercised the browser side of
   any of this: no client-side encryption, no device DEK, no recovery code.
 - **The eval harness has run live, once, and failed its gates** — which is the
@@ -328,11 +327,11 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
    the background.
-1b. **Archive the DPIA evidence** — dated copies of the Supabase DPA and TIA in
-   `docs/legal/`. Nothing to sign: the DPA is already in force through the
-   accepted Terms of Service. Everything else on the Supabase side is done:
-   project live, migration applied, RLS verified, anonymous sign-ins on,
-   instant-try smoked end to end.
+1b. **Supabase is done.** Project live, migration applied, RLS verified,
+   anonymous sign-ins on, instant-try smoked end to end, and the DPA/Terms/TIA
+   archived in `docs/legal/`. Nothing was signed because nothing needed signing.
+   The only paperwork left on the transfers side is Anthropic's DPA, whenever
+   its commercial terms are accepted.
 2. **Close out eval run one.** All four findings are resolved: b (surface-aware
    judge), c (stale-cycle reword) and d (attribution strengthening) fixed with
    pinning tests; a (the two flunked goldens) human-reviewed — judge upheld on
@@ -406,13 +405,12 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
   ],
   "blockers": [
     { "text": "Trademark clearance unfiled - HER is an established dating app in the same relationship category and can invalidate branding work", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "DPIA evidence not filed: the Supabase DPA is already in force (it forms part of the accepted Terms of Service, and accepting the Agreement equals signing the SCCs, so there is nothing to sign), but no dated copy of the DPA or of Supabase's TIA is archived in docs/legal/ as evidence of the terms this DPIA relies on", "severity": "low", "owner": "oav", "since": "2026-08-18" },
     { "text": "Art. 9 open question (her health data, his consent) blocks production tier 1 pending legal review; development continues on synthetic data - dpia.md section 4", "severity": "high", "owner": "oav", "since": "2026-08-17" },
     { "text": "Aesthetic undecided pending the parallel design session; building against semantic tokens with no committed palette", "severity": "low", "owner": "oav", "since": "2026-08-17" }
   ],
   "nextSteps": [
     { "title": "File trademark clearance (USPTO + EUIPO classes 9 and 42) and confirm knowher.app at a registrar", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
-    { "title": "Archive dated copies of the Supabase DPA and TIA in docs/legal/ as DPIA evidence; no signature needed, the DPA is already in force via the Terms of Service", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
+    { "title": "Archive the Anthropic DPA in docs/legal/ when its commercial terms are accepted; it is the last open item in dpia.md section 5", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Re-run eval:llm to measure floor recall after the third batch (was 38%)", "est": 1, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "Legal review of dpia.md section 4 before any real tier 1 data", "est": 2, "owner": "oav", "phase": "Spine", "plan": "build-v2" },
     { "title": "apps/web slice 1: anonymous session, cycle config, static Hoy, stale state, installable PWA", "est": 5, "owner": "oav", "phase": "Spine", "plan": "build-v2" },

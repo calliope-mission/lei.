@@ -69,22 +69,20 @@ interesada — ver §4.
 
 Supabase: eu-north-1 (Estocolmo, EEE). El DPA **ya está en vigor**: no se firma
 aparte, forma parte de los Términos de Servicio aceptados al crear la cuenta, y
-el propio DPA establece que aceptar el Acuerdo equivale a firmar las SCCs. No
-hay firma pendiente. Lo que sí queda es documental: guardar copia fechada del
-DPA y de la TIA de Supabase como evidencia de los términos vigentes en la fecha
-en que este DPIA se apoya en ellos. Una copia nominativa contrafirmada solo hace
-falta si un tercero la exige; no es el caso.
+su §12.2 establece que aceptar el Acuerdo tiene el mismo efecto que firmar las
+SCCs. No hay firma pendiente. Una copia nominativa contrafirmada sólo hace falta
+si una contraparte la exige; no es el caso.
+
+Evidencia archivada en `docs/legal/` (DPA Version 1 de 1-8-2026, Términos de
+Servicio y TIA de Supabase, todos descargados el 18-8-2026; ver el README de esa
+carpeta para procedencia y salvedades).
 
 La región prevista era eu-central-1; el proyecto se creó en eu-north-1 y la
 región no se puede cambiar. Ambas están en el EEE, así que la residencia del
 dato y el análisis de este DPIA no cambian.
 
 Anthropic: transferencia a EEUU bajo SCCs del DPA de Anthropic; pendiente de
-adjuntar al expediente al aceptar los términos comerciales.
-
-Copias a archivar en `docs/legal/` con la fecha de descarga:
-supabase.com/legal/dpa, la TIA de Supabase, y el DPA de Anthropic cuando se
-acepten sus términos comerciales.
+adjuntar al expediente en `docs/legal/` al aceptar los términos comerciales.
 
 ## 6. Revisión
 
