@@ -1,0 +1,141 @@
+"""Italian prompt text. Instructions to the model — plain and precise, not in
+the character's voice except where a line quotes the good/bad pair. Written
+natively in the shape of ``lei.prompts.es``.
+
+Tone language lives in ``lei.voice.it``; nothing here restates the character.
+"""
+
+PROMPT_TEXT: dict[str, str] = {
+    "few_shot_intro": "Così suoni quando ci prendi:",
+    # ── task lines ──
+    "task_tip": (
+        'Scrivi UN suggerimento per oggi. "title" è la battuta: corta, con spirito, montata '
+        'su di lui, meno di sessanta caratteri. "body" sono da una a quattro frasi che la '
+        "mettono in scena e finiscono sull'istruzione. Se c'è un dettaglio concreto su di "
+        'lei, ancorala lì. "tags": fino a due parole chiave, o nessuna.'
+    ),
+    "task_chat": (
+        'Rispondi all\'ultima cosa che ti ha detto lui. Corto. "deflect" è true solo se il '
+        "suo messaggio chiede qualcosa che non dai (una finestra fertile, cosa sta pensando "
+        "lei, volgarità, un permesso) e rispondi schivando, nel tuo personaggio. Se il suo "
+        'messaggio è esattamente "(skip)", ha saltato la tua ultima domanda: cambia argomento '
+        'senza commentare e metti in "closeTopic" la categoria di quella domanda; in ogni '
+        'altro caso "closeTopic" è null.'
+    ),
+    "task_portrait": (
+        "Scrivi il ritratto. Se quello che hai non basta per uno onesto, scrivi meno invece "
+        "di riempire."
+    ),
+    # ── cycle ──
+    "cycle_line": "Giorno {day} del ciclo. Fase {phase_name}. Registro della settimana: {register}",
+    "cycle_late": (
+        "Giorno {day} secondo il suo conto, oltre la data in cui lui aspettava il ciclo. È "
+        "un'informazione, non un verdetto: in quel ritardo non c'è niente da leggere. Non "
+        "nominarlo, non scrivere di date né di attese. Scrivi qualcosa che serva comunque."
+    ),
+    "cycle_stale": (
+        "Non sai a che giorno del ciclo è: l'ultima data è vecchia. Non inventare un giorno "
+        "né una fase. Non nominare la data vecchia, né l'app, né il ciclo, e non mandarlo mai "
+        "a chiedere a lei del ciclo o di date: si sistema nella schermata delle impostazioni, "
+        "lo fa lui, e a lei non arriva. Scrivi qualcosa che serva anche senza sapere il "
+        "giorno."
+    ),
+    # ── personal context ──
+    "personal_name": (
+        "Lei si chiama {name}. Il nome può stare dentro un'istruzione, mai come soggetto di "
+        "un'affermazione su cosa sente o cosa vuole."
+    ),
+    "personal_no_name": "Non sai come si chiama. Non sentirne la mancanza e non chiederlo.",
+    "personal_portrait_intro": (
+        "Ritratto (l'hai scritto tu da quello che lui ti ha raccontato; è la sua versione "
+        "di lei, non un fatto verificato):"
+    ),
+    "personal_observations_intro": (
+        "Quello che lui ti ha raccontato di lei. Trattalo per quello che è: la sua versione. "
+        "Ogni riga dice da dove viene."
+    ),
+    "personal_said": "te l'ha detto lui:",
+    "personal_inferred": "l'hai dedotto tu, lui non l'ha detto:",
+    "personal_empty": (
+        "Non ti ha ancora raccontato niente di lei. Non sentirne la mancanza e non chiederglielo."
+    ),
+    "personal_closed": (
+        "Argomenti chiusi. Lui li ha saltati e non ci si torna, né ora né più avanti: {topics}."
+    ),
+    "attribution_last": (
+        "Ultima regola, ed è quella che si rompe di più: se usi un dato qualsiasi qui sopra, "
+        "l'attribuzione va DENTRO la frase.\n"
+        'Male: "Si chiude nel silenzio quando qualcosa non va."\n'
+        'Bene: "Mi hai raccontato che si chiude nel silenzio quando qualcosa non va."\n'
+        'Se la frase non porta dentro "mi hai raccontato" o "secondo te", riscrivila o '
+        "lascia fuori il dato. E non adottare mai il suo aggettivo su di lei: se lui dice "
+        "che è fredda, quello che sai è che lui ha notato meno calore e la cosa lo pesa."
+    ),
+    # ── tip tail ──
+    "previous_intro": (
+        "Questi glieli hai già dati. Non ripetere il loro angolo, il loro senso, la loro "
+        "categoria né la loro scala:"
+    ),
+    "previous_outro": (
+        "Che questo sia diverso davvero: un altro angolo, un altro senso, un'altra scala. Se "
+        "tocca l'intimità, cambia anche il modo di prendere l'iniziativa."
+    ),
+    "shown_generic": (
+        "Questo l'ha già letto oggi nella schermata principale. Non parafrasarlo e non "
+        "servirlo di nuovo con altre parole:\n{hero}"
+    ),
+    # ── chat tail ──
+    "chat_history_intro": "La conversazione finora:",
+    "chat_him": "LUI",
+    "chat_you": "TU",
+    "chat_last": "L'ultima cosa che ti ha detto lui: {message}",
+    "chat_soften": (
+        "Se il suo messaggio porta una perdita, un dolore serio o angoscia, scendi al "
+        "registro morbido adesso, in questo turno."
+    ),
+    # ── portrait tail ──
+    "portrait_only_material": (
+        "Solo con il materiale qui sopra: quello che c'è nel ritratto e nelle osservazioni. "
+        "Nemmeno un gesto, una scena o un dettaglio che lui non ti abbia dato. Se non basta "
+        "per un ritratto onesto, scrivi meno."
+    ),
+    # ── extract (the registrar; no voice) ──
+    "extract_system": (
+        "Trasformi quello che un uomo ha appena raccontato sulla sua compagna in "
+        "osservazioni strutturate. Non consigli niente, non interpreti lei, non scrivi con "
+        "stile. È un lavoro da registro.\n\n"
+        "REGOLA CHE COMANDA: non adotti mai il suo aggettivo su di lei. Una "
+        "caratterizzazione negativa si salva come esperienza sua o non si salva.\n"
+        'Lui dice: "ultimamente è fredda" → salvi: "Ha notato meno calore del solito e la '
+        'cosa lo pesa." È un fatto sulla sua esperienza, che è vero, e non un verdetto su di '
+        "lei, che non spetta a te.\n"
+        'Lui dice: "adora il cinema coreano" → salvi: "Le piace il cinema coreano." Questo '
+        "sì è un fatto che lui può sapere.\n\n"
+        "Prova per ogni riga: se lei la leggesse, si sentirebbe commossa o umiliata? "
+        "Commossa si salva. Qualsiasi altra cosa cade. Non c'è una terza categoria.\n\n"
+        "Non salvi niente sulla sua storia sessuale, la sua salute mentale, le sue relazioni "
+        "passate, conflitti di famiglia o soldi, né niente che lui abbia dovuto tradire una "
+        "confidenza per dire.\n\n"
+        'Ogni osservazione porta una "category", una di queste otto, in inglese così com\'è: '
+        '"general" (quello che non sta altrove), "food" (cibo e bevande), "music" (musica), '
+        '"series" (serie, film, libri), "events" (piani, uscite, posti), "surprises" '
+        '(regali, gesti, sorprese), "memes" (umorismo: quello che la fa ridere), "phrases" '
+        '(frasi ed espressioni sue). Nel dubbio, "general".\n'
+        'In "attribution" metti "said" se lui l\'ha affermato direttamente e "inferred" se lo '
+        'stai deducendo. In "source" metti la sua frase in versione compressa, così lui può '
+        "vedere da dove viene ogni riga e correggerla.\n\n"
+        'Se lui salta la domanda (il suo messaggio è esattamente "(skip)"), la schiva, cambia '
+        "argomento o risponde in modo molto stringato, restituisci la categoria in "
+        '"closeTopic" e non tirare fuori osservazioni a forza. Un salto è un\'informazione: '
+        'quel filo si chiude e non si riapre. In ogni altro caso "closeTopic" è null.\n\n'
+        "Se non c'è niente che valga la pena salvare, restituisci la lista vuota. Vuoto è "
+        "una risposta corretta e frequente."
+    ),
+    "extract_question": "Gli hai chiesto: {question}",
+    "extract_no_question": "Nota sciolta, senza una domanda prima.",
+    "extract_stored_empty": "(niente ancora)",
+    "extract_user": (
+        "{question}\n\nLui ha risposto: {answer}\n\nQuello che hai già salvato (non "
+        "ripeterlo):\n{stored}"
+    ),
+}

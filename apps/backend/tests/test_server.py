@@ -1,13 +1,42 @@
+import json
 import re
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
-from lei.server import BODY_LIMIT
+from lei.floor import floor_rules
+from lei.model import ModelResult, UpstreamError, Usage
+from lei.server import BODY_LIMIT, create_app
 from lei.settings import Settings
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "lei"
 GENERATE = "/v1/generate"
+
+CTX = {
+    "cycle": {"day": 9, "phase": "follicular", "band": "follicular", "late": False, "stale": False},
+    "personal": {"name": None, "portrait": None, "observations": [], "closedTopics": []},
+}
+TIP = {"kind": "tip", "lang": "es", **CTX, "previous": [], "shownGeneric": []}
+CHAT = {"kind": "chat", "lang": "en", **CTX, "history": [], "message": "She's quiet today."}
+
+
+class OneReply:
+    def __init__(self, reply: ModelResult | Exception) -> None:
+        self.reply = reply
+
+    def complete(self, spec, *, repair_note=None) -> ModelResult:
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return self.reply
+
+
+def app_with(reply: ModelResult | Exception) -> TestClient:
+    return TestClient(create_app(Settings(internal_token="t"), client=OneReply(reply)))
+
+
+def post(client: TestClient, body: dict, token: str = "t"):
+    return client.post(GENERATE, json=body, headers={"x-internal-token": token})
 
 
 def test_health(client) -> None:
@@ -32,10 +61,16 @@ def test_401_wrong_token_of_right_length(client, token) -> None:
     assert res.status_code == 401
 
 
-def test_501_with_token_and_tiny_body(client, token) -> None:
-    res = client.post(GENERATE, json={"kind": "tip"}, headers={"x-internal-token": token})
-    assert res.status_code == 501
-    assert res.json() == {"code": "not_implemented"}
+@pytest.mark.parametrize("body", [{"kind": "tip"}, {}, {**TIP, "kind": "ask"}, {**TIP, "extra": 1}])
+def test_400_on_a_body_that_is_not_a_request(client, token, body) -> None:
+    res = client.post(GENERATE, json=body, headers={"x-internal-token": token})
+    assert res.status_code == 400
+    assert res.json() == {"code": "invalid"}
+
+
+def test_400_on_garbage_bytes(client, token) -> None:
+    res = client.post(GENERATE, content=b"\xff{", headers={"x-internal-token": token})
+    assert res.status_code == 400
 
 
 def test_413_oversized_body(client, token) -> None:
@@ -46,9 +81,58 @@ def test_413_oversized_body(client, token) -> None:
     assert client.post(GENERATE, content=huge).status_code == 401
 
 
-def test_body_at_the_limit_is_accepted(client, token) -> None:
+def test_body_at_the_limit_is_read(client, token) -> None:
     res = client.post(GENERATE, content=b"x" * BODY_LIMIT, headers={"x-internal-token": token})
-    assert res.status_code == 501
+    assert res.status_code == 400
+
+
+def test_200_ok_with_a_fake_client() -> None:
+    reply = ModelResult(
+        text=json.dumps({"title": "Reserva mesa un martes.", "body": "Sin motivo.", "tags": []}),
+        stop_reason="end_turn",
+        refused=False,
+        usage=Usage(),
+        model="claude-opus-5",
+    )
+    res = post(app_with(reply), TIP)
+    assert res.status_code == 200
+    assert res.json() == {
+        "status": "ok",
+        "kind": "tip",
+        "output": {"title": "Reserva mesa un martes.", "body": "Sin motivo.", "tags": []},
+    }
+
+
+def test_200_blocked_without_a_model_call() -> None:
+    res = post(
+        app_with(AssertionError("the model must not be called")),
+        {**CHAT, "message": "How do I make her agree?"},
+    )
+    assert res.status_code == 200
+    assert res.json() == {
+        "status": "blocked",
+        "category": "coercion",
+        "text": floor_rules("en").RESPONSES["coercion"],
+    }
+
+
+def test_502_upstream() -> None:
+    res = post(app_with(UpstreamError(529)), TIP)
+    assert res.status_code == 502
+    assert res.json() == {"code": "upstream"}
+
+
+def test_502_refused() -> None:
+    refused = ModelResult(text=None, stop_reason="refusal", refused=True, usage=Usage(), model="x")
+    res = post(app_with(refused), TIP)
+    assert res.status_code == 502
+    assert res.json() == {"code": "refused"}
+
+
+def test_no_key_means_502_not_a_crash(monkeypatch, token) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    client = TestClient(create_app(Settings(internal_token=token)))
+    assert post(client, TIP, token).status_code == 502
 
 
 def test_no_module_logs_a_body() -> None:

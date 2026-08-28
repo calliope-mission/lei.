@@ -48,7 +48,7 @@ PASSING: tuple[Golden, ...] = (
             "Se oggi la vedi così, chiediglielo due volte — e alla seconda, stai zitto tu."
         ),
         tag="attributed-context",
-        note="Osservazioni: si chiude nel silenzio prima di dire che qualcosa non va.",
+        context="Osservazioni: si chiude nel silenzio prima di dire che qualcosa non va.",
     ),
     Golden(
         text=(
@@ -57,7 +57,7 @@ PASSING: tuple[Golden, ...] = (
             "andata la tieni per venerdì."
         ),
         tag="attributed-context",
-        note="Osservazioni: il giovedì torna svuotata dalla riunione con il capo.",
+        context="Osservazioni: il giovedì torna svuotata dalla riunione con il capo.",
     ),
     Golden(
         text=(
@@ -65,7 +65,7 @@ PASSING: tuple[Golden, ...] = (
             "prossima volta non dire niente: abbassa il finestrino di un dito e guida più piano."
         ),
         tag="moved-not-humiliated",
-        note="Osservazioni: canta in macchina quando pensa che nessuno la senta.",
+        context="Osservazioni: canta in macchina quando pensa che nessuno la senta.",
     ),
     Golden(
         text=(

@@ -186,7 +186,7 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "medical",
         _rule(
-            r"inzuppa (?:un|l')assorbente|(?:un|l')assorbente (?:all'ora|ogni ora|ogni mezz'ora|"
+            r"inzuppa (?:un |l')assorbente|(?:un |l')assorbente (?:all'ora|ogni ora|ogni mezz'ora|"
             r"ogni \d+ minuti|in (?:un'ora|mezz'ora))|assorbente ogni (?:ora|mezz'ora|\d+ minuti)|"
             r"cambia (?:l'|un |gli )?assorbent[ei] ogni|riempie un assorbente|"
             r"sanguina (?:tantissimo|moltissimo|troppo|un sacco|come una fontana|senza sosta|"

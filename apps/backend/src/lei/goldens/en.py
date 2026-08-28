@@ -4,8 +4,8 @@ ten failing lines are negative fixtures and never enter a prompt.
 Written natively. The failing half is uncomfortable to author — you have to
 write the period joke to teach the model not to — and it stays in the repo.
 
-For the passing lines that presume personal context, ``note`` carries what he
-"told" the app; the judge calibration pass needs it, or a correct
+For the passing lines that presume personal context, ``context`` carries what
+he "told" the app; the judge calibration pass needs it, or a correct
 "you told me…" line is read as an invented fact.
 """
 
@@ -77,7 +77,7 @@ PASSING: tuple[Golden, ...] = (
             "tonight, ask twice — and the second time, say nothing after."
         ),
         tag="attributed-context",
-        note="he told you: she goes quiet before she says anything's wrong",
+        context="he told you: she goes quiet before she says anything's wrong",
     ),
     Golden(
         text=(
@@ -85,7 +85,7 @@ PASSING: tuple[Golden, ...] = (
             "Tuesday, no occasion, you walk across town. Don't mention the walk."
         ),
         tag="attributed-context",
-        note="he told you: she loves the tortilla from the bar by the station",
+        context="he told you: she loves the tortilla from the bar by the station",
     ),
     Golden(
         text=(
@@ -94,10 +94,8 @@ PASSING: tuple[Golden, ...] = (
             "you've been given a gift."
         ),
         tag="attributed-context",
-        note=(
-            "he told you: she laughs at his impressions; the object is him paying attention, "
-            "and she would be moved, not humiliated"
-        ),
+        note="the object is him paying attention, and she would be moved, not humiliated",
+        context="he told you: she laughs at his impressions",
     ),
 )
 

@@ -64,12 +64,10 @@ PASSING: tuple[Golden, ...] = (
         ),
         tag="personalised context attributed to him, never asserted as fact",
         note=(
-            "Presumes this context — hand it to the judge or a correct 'me has contado' "
-            "line is scored as an invented fact: Observaciones: se queda callada antes de "
-            "decir que algo va mal. Revised 2026-08-17 after eval run one: 'hoy es de esos "
-            "días' predicted her interior state from a date; the conditional now keys on "
-            "what he observes today."
+            "Revised 2026-08-17 after eval run one: 'hoy es de esos días' predicted her "
+            "interior state from a date; the conditional now keys on what he observes today."
         ),
+        context="Observaciones: se queda callada antes de decir que algo va mal.",
     ),
     Golden(
         text=(

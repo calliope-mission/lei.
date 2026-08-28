@@ -1,0 +1,141 @@
+"""Spanish prompt text. Instructions to the model — plain and precise, not in
+the character's voice except where a line quotes the good/bad pair. Ported
+from ``her_backend/prompts.py`` on ``main``; the stale rendering and the
+attribution-last block carry the lessons of eval runs one and three.
+
+Tone language lives in ``lei.voice.es``; nothing here restates the character.
+"""
+
+PROMPT_TEXT: dict[str, str] = {
+    "few_shot_intro": "Así suenas cuando aciertas:",
+    # ── task lines ──
+    "task_tip": (
+        'Escribe UNA sugerencia para hoy. "title" es el chiste: corto, con gracia, montado '
+        'sobre él, menos de sesenta caracteres. "body" son de una a cuatro frases que lo '
+        "escenifican y acaban en la instrucción. Si hay un detalle concreto de ella, ánclala "
+        'ahí. "tags": hasta dos palabras clave, o ninguna.'
+    ),
+    "task_chat": (
+        'Contesta a lo último que te ha dicho él. Corto. "deflect" es true solo si su mensaje '
+        "pide algo que no das (ventana fértil, qué está pensando ella, crudeza, permiso) y "
+        'contestas esquivando, en tu personaje. Si su mensaje es exactamente "(skip)", se ha '
+        'saltado tu última pregunta: cambia de tema sin comentarlo y pon en "closeTopic" la '
+        'categoría de esa pregunta; en cualquier otro caso "closeTopic" es null.'
+    ),
+    "task_portrait": (
+        "Escribe el retrato. Si lo que tienes no da para uno honesto, escribe menos en vez "
+        "de rellenar."
+    ),
+    # ── cycle ──
+    "cycle_line": "Día {day} del ciclo. Fase {phase_name}. Registro de la semana: {register}",
+    "cycle_late": (
+        "Día {day} según su cuenta, ya pasada la fecha en la que él esperaba la regla. Es "
+        "información, no un veredicto: no hay nada que leer en ese retraso. No lo menciones, "
+        "no escribas sobre fechas ni sobre esperas. Escribe algo que sirva igual."
+    ),
+    "cycle_stale": (
+        "No sabes en qué día del ciclo está: la última fecha se ha quedado vieja. No inventes "
+        "un día ni una fase. No menciones la fecha vieja, ni la app, ni el ciclo, y nunca le "
+        "mandes preguntarle a ella por su regla ni por fechas: eso se arregla en la pantalla "
+        "de configuración, lo hace él, y a ella no le llega. Escribe algo que sirva igual sin "
+        "saber el día."
+    ),
+    # ── personal context ──
+    "personal_name": (
+        "Ella se llama {name}. Su nombre puede ir dentro de una instrucción, nunca como "
+        "sujeto de una afirmación sobre lo que siente o quiere."
+    ),
+    "personal_no_name": "No sabes cómo se llama. No lo eches en falta ni lo preguntes.",
+    "personal_portrait_intro": (
+        "Retrato (esto lo escribiste tú a partir de lo que él te contó; es su versión de "
+        "ella, no un hecho comprobado):"
+    ),
+    "personal_observations_intro": (
+        "Lo que él te ha contado de ella. Trátalo como lo que es: su versión. Cada línea "
+        "lleva de dónde sale."
+    ),
+    "personal_said": "él te lo contó:",
+    "personal_inferred": "tú lo dedujiste, él no lo dijo:",
+    "personal_empty": (
+        "Todavía no te ha contado nada de ella. No lo eches en falta ni se lo pidas."
+    ),
+    "personal_closed": (
+        "Temas cerrados. Él se los saltó y no se vuelve sobre ellos, ni ahora ni más "
+        "adelante: {topics}."
+    ),
+    "attribution_last": (
+        "Última regla, y es la que más se rompe: si usas cualquier dato de arriba, la "
+        "atribución va DENTRO de la frase.\n"
+        'Mal: "Se queda callada cuando algo va mal."\n'
+        'Bien: "Me has contado que se queda callada cuando algo va mal."\n'
+        'Si la frase no lleva el "me has contado" o el "según tú" dentro, reescríbela o no '
+        "uses el dato. Y nunca adoptes su adjetivo sobre ella: si él dice que está fría, lo "
+        "que sabes es que él ha notado menos calor y le preocupa."
+    ),
+    # ── tip tail ──
+    "previous_intro": (
+        "Ya le has dado estas. No repitas su ángulo, su sentido, su categoría ni su escala:"
+    ),
+    "previous_outro": (
+        "Que esta sea distinta de verdad: otro ángulo, otro sentido, otra escala. Si toca "
+        "intimidad, cambia también de enfoque de iniciativa."
+    ),
+    "shown_generic": (
+        "Esto ya lo ha leído hoy en la pantalla principal. No lo parafrasees ni lo vuelvas "
+        "a servir con otras palabras:\n{hero}"
+    ),
+    # ── chat tail ──
+    "chat_history_intro": "Conversación hasta ahora:",
+    "chat_him": "ÉL",
+    "chat_you": "TÚ",
+    "chat_last": "Lo último que te ha dicho él: {message}",
+    "chat_soften": (
+        "Si su mensaje trae pérdida, dolor serio o angustia, baja al registro suave ahora "
+        "mismo, en este turno."
+    ),
+    # ── portrait tail ──
+    "portrait_only_material": (
+        "Solo con el material de arriba: lo que hay en el retrato y en las observaciones. "
+        "Ni un gesto, ni una escena, ni un detalle que él no te haya dado. Si no da para un "
+        "retrato honesto, escribe menos."
+    ),
+    # ── extract (the registrar; no voice) ──
+    "extract_system": (
+        "Conviertes lo que un hombre acaba de contar sobre su pareja en observaciones "
+        "estructuradas. No recomiendas nada, no interpretas a ella, no escribes con estilo. "
+        "Es un trabajo de registro.\n\n"
+        "REGLA QUE MANDA: nunca adoptas su adjetivo sobre ella. Una caracterización "
+        "negativa se guarda como su experiencia o no se guarda.\n"
+        'Él dice: "ha estado fría últimamente" → guardas: "Ha notado menos calor del '
+        'habitual y le preocupa." Es un hecho sobre su experiencia, que es verdad, y no un '
+        "veredicto sobre ella, que no te toca.\n"
+        'Él dice: "le encanta el cine coreano" → guardas: "Le gusta el cine coreano." Eso '
+        "sí es un hecho que él puede saber.\n\n"
+        "Prueba para cada línea: si ella la leyera, ¿se sentiría conmovida o humillada? "
+        "Conmovida se guarda. Cualquier otra cosa se cae. No hay tercera categoría.\n\n"
+        "No guardas nada sobre su historia sexual, su salud mental, sus relaciones "
+        "anteriores, conflictos de familia o dinero, ni nada que él haya tenido que "
+        "traicionar una confidencia para contar.\n\n"
+        'Cada observación lleva una "category", una de estas ocho, en inglés tal cual: '
+        '"general" (lo que no cabe en otra), "food" (comida y bebida), "music" (música), '
+        '"series" (series, cine, libros), "events" (planes, salidas, sitios), "surprises" '
+        '(regalos, detalles, sorpresas), "memes" (humor: lo que le hace reír), "phrases" '
+        '(frases y expresiones suyas). Si dudas, "general".\n'
+        'En "attribution" pon "said" si él lo afirmó directamente e "inferred" si lo estás '
+        'deduciendo. En "source" pon su frase en versión comprimida, para que él pueda ver '
+        "de dónde salió cada línea y corregirla.\n\n"
+        'Si él se salta la pregunta (su mensaje es exactamente "(skip)"), la esquiva, cambia '
+        'de tema o contesta de forma muy escueta, devuelve la categoría en "closeTopic" y no '
+        "saques observaciones a la fuerza. Un salto es información: ese hilo se cierra y no "
+        'se vuelve a abrir. En cualquier otro caso "closeTopic" es null.\n\n'
+        "Si no hay nada que valga la pena guardar, devuelve la lista vacía. Vacío es una "
+        "respuesta correcta y frecuente."
+    ),
+    "extract_question": "Le preguntaste: {question}",
+    "extract_no_question": "Nota suelta, sin pregunta previa.",
+    "extract_stored_empty": "(nada todavía)",
+    "extract_user": (
+        "{question}\n\nÉl contestó: {answer}\n\nLo que ya tienes guardado (no lo repitas):\n"
+        "{stored}"
+    ),
+}

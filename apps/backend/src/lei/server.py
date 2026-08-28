@@ -10,18 +10,34 @@ line is method, path and status (see ``main.LOG_CONFIG``).
 
 import hmac
 import json
+import os
 
 from fastapi import FastAPI, Request, Response
+from starlette.concurrency import run_in_threadpool
 
+from .model import AnthropicClient, ModelClient, ModelResult, UpstreamError
+from .pipeline import Failure, run_pipeline
+from .prompts import PromptSpec
+from .schemas import parse_request
 from .settings import Settings
+from .telemetry import emit_stdout
 
 # Bounds the portrait plus history. Generous, not unbounded.
 BODY_LIMIT = 64 * 1024
 
 
-def create_app(settings: Settings) -> FastAPI:
+class _Unconfigured:
+    """No key at startup: every call is a 502, never a crash and never a stub answer."""
+
+    def complete(self, spec: PromptSpec, *, repair_note: str | None = None) -> ModelResult:
+        raise UpstreamError(None)
+
+
+def create_app(settings: Settings, client: ModelClient | None = None) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     token = settings.internal_token.encode()
+    if client is None:
+        client = AnthropicClient() if os.environ.get("ANTHROPIC_API_KEY") else _Unconfigured()
 
     @app.get("/health")
     def health() -> dict[str, bool]:
@@ -35,7 +51,18 @@ def create_app(settings: Settings) -> FastAPI:
         body = await _read_capped(request)
         if body is None:
             return _json(413, "too_large")
-        return _json(501, "not_implemented")
+        req = parse_request(body)
+        if req is None:
+            return _json(400, "invalid")
+        # The model call blocks; off the event loop so /health keeps answering.
+        res = await run_in_threadpool(
+            run_pipeline, req, client=client, ui_lang=req.lang, emit=emit_stdout
+        )
+        if isinstance(res, Failure):
+            return _json(502, res.code)
+        return Response(
+            content=res.model_dump_json(), status_code=200, media_type="application/json"
+        )
 
     return app
 

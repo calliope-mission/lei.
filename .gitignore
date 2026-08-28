@@ -12,3 +12,4 @@ coverage/
 .history/
 *.tsbuildinfo
 .DS_Store
+.eval-cache/
