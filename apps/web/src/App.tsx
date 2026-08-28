@@ -8,7 +8,8 @@ import { Disclosure, isDisclosed } from './screens/Disclosure';
 import { KnowHer } from './screens/KnowHer';
 import { Lock } from './screens/Lock';
 import { Settings } from './screens/Settings';
-import { cycleStateOf, useVault } from './store';
+import { cycleStateOf, store, useVault } from './store';
+import { startSync } from './vault/sync';
 import { Sheet } from './ui/Sheet';
 import { Tabs } from './ui/Tabs';
 import { Today } from './screens/Today';
@@ -74,6 +75,11 @@ export function App() {
   }, []);
 
   useEffect(() => watchIdle(idleMinutes, () => lockEnabled() && setLocked(true)), [idleMinutes]);
+
+  // Pull on open and whenever the tab comes back, push 2 s after a local write.
+  // It is a no-op until this device holds an account's key, so it costs an
+  // anonymous user nothing.
+  useEffect(() => startSync(store), []);
 
   const saveIdle = (n: number) => {
     setIdleMinutes(n);

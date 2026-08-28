@@ -1,29 +1,19 @@
 import { useEffect, useState } from 'react';
 import pkg from '../../package.json';
-import { LANGS, setLang, t, type Lang } from '../i18n';
+import { deleteAccount, isUpgraded, linkGoogle, signOut, startEmailUpgrade, verifyEmailCode } from '../account';
+import { LANGS, setLang, t, type Lang, type UiKey } from '../i18n';
 import { disableLock, enrollLock, lockEnabled, lockSupported } from '../lock';
-import { useVault } from '../store';
-import type { Vault } from '../vault/vault';
+import { getUser, onAuthChange, type User } from '../session';
+import { store, useVault } from '../store';
+import { downloadExport } from '../vault/export';
+import { issueCode, type Issued } from '../vault/recovery';
+import { useSync, writeVersion } from '../vault/sync';
 import { Arc } from '../ui/Arc';
 import { Pill } from '../ui/Pill';
+import { Recovery } from './Recovery';
+import { Restore } from './Restore';
 
 const LANG_KEY = 'lei.lang';
-
-/** Art. 20: the decrypted vault as a file. Generated items carry `ai: true`. */
-function exportJson(vault: Vault): void {
-  const data = {
-    ...vault,
-    portrait: vault.portrait === null ? null : { text: vault.portrait, ai: true },
-    chat: vault.chat.map((turn) => (turn.role === 'her' ? { ...turn, ai: true } : turn)),
-    exportedAt: new Date().toISOString(),
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'lei-export.json';
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 /** Everything of ours in localStorage except the language, which is his, not hers. */
 function clearLocal(): void {
@@ -36,6 +26,15 @@ function clearLocal(): void {
   }
 }
 
+/** The sync line. `offline` is not a state of the account, so it borrows the error copy. */
+const SYNC_KEY = {
+  off: 'account.syncOff',
+  syncing: 'account.syncing',
+  synced: 'account.synced',
+  conflict: 'account.conflict',
+  offline: 'errors.offline',
+} as const satisfies Record<string, UiKey>;
+
 export interface SettingsProps {
   lang: Lang;
   idleMinutes: number;
@@ -44,10 +43,27 @@ export interface SettingsProps {
 
 export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
   const { vault, wipe } = useVault();
+  const sync = useSync();
   const [supported, setSupported] = useState(false);
   const [enabled, setEnabled] = useState(lockEnabled);
   const [confirming, setConfirming] = useState(false);
   const [deleted, setDeleted] = useState(false);
+
+  // Account. `user` is null until the session answers, and again after sign-out.
+  const [user, setUser] = useState<User | null>(null);
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [issued, setIssued] = useState<Issued | null>(null);
+  const [restoring, setRestoring] = useState(false);
+  const [warning, setWarning] = useState(false);
+
+  useEffect(() => {
+    void getUser().then(setUser);
+    return onAuthChange(setUser);
+  }, []);
 
   useEffect(() => {
     void lockSupported().then(setSupported);
@@ -63,17 +79,65 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
   };
 
   const deleteAll = () => {
-    wipe();
-    disableLock();
-    clearLocal();
-    setEnabled(false);
-    setConfirming(false);
-    setDeleted(true);
+    setBusy(true);
+    // The server first: once the local key is gone there is no undoing the
+    // row anyway, and `delete_own_account` is what makes "nothing is left" true.
+    void deleteAccount()
+      .catch(() => {})
+      .finally(() => {
+        wipe();
+        disableLock();
+        clearLocal();
+        setEnabled(false);
+        setConfirming(false);
+        setDeleted(true);
+        setBusy(false);
+      });
+  };
+
+  /** After an upgrade, and again for "new code": rekey, write the row, show the code once. */
+  const issue = () => {
+    setBusy(true);
+    setFailed(false);
+    setWarning(false);
+    void issueCode(store)
+      .then((next) => (next ? setIssued(next) : setFailed(true)))
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(false));
+  };
+
+  const sendCode = () => {
+    setBusy(true);
+    setFailed(false);
+    void startEmailUpgrade(email.trim())
+      .then((outcome) => {
+        if (outcome === 'code') setSent(true);
+        else if (outcome === 'done') issue();
+        else setFailed(true);
+      })
+      .finally(() => setBusy(false));
+  };
+
+  const verify = () => {
+    setBusy(true);
+    setFailed(false);
+    void verifyEmailCode(email.trim(), code)
+      .then((ok) => {
+        if (!ok) {
+          setFailed(true);
+          return;
+        }
+        setSent(false);
+        setCode('');
+        issue();
+      })
+      .finally(() => setBusy(false));
   };
 
   // "Lock after {n} min idle": the input sits where the placeholder is.
   const [idleBefore, idleAfter] = t(lang, 'settings.lockIdle').split('{n}');
   const links = ['settings.privacy', 'settings.terms', 'settings.forHer', 'settings.subprocessors'] as const;
+  const upgraded = isUpgraded(user);
 
   return (
     <div className="settings">
@@ -92,10 +156,114 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
 
       <section>
         <h3 className="label mono">{t(lang, 'settings.account')}</h3>
-        <p className="plain">{t(lang, 'settings.accountAnon')}</p>
-        <Pill variant="secondary" disabled>
-          {t(lang, 'settings.accountUpgrade')}
-        </Pill>
+
+        {issued ? (
+          <Recovery
+            lang={lang}
+            code={issued.code}
+            onSaved={() => {
+              // Only now does this device call itself synced: the code is out of the app.
+              writeVersion(issued.version);
+              setIssued(null);
+            }}
+          />
+        ) : (
+          <>
+            {upgraded ? (
+              <>
+                <p className="plain">{user?.email ?? t(lang, 'account.email')}</p>
+                <p className="plain muted small" data-testid="sync-status">
+                  {t(lang, SYNC_KEY[sync.status])}
+                </p>
+                <div className="row">
+                  <Pill variant="secondary" disabled={busy} testId="recovery-new" onClick={() => setWarning(true)}>
+                    {t(lang, 'recovery.newCode')}
+                  </Pill>
+                  <Pill variant="ghost" onClick={() => setRestoring((r) => !r)}>
+                    {t(lang, 'account.restore')}
+                  </Pill>
+                  <Pill
+                    variant="ghost"
+                    testId="account-signout"
+                    onClick={() => {
+                      void signOut().then(() => setUser(null));
+                    }}
+                  >
+                    {t(lang, 'account.signOut')}
+                  </Pill>
+                </div>
+                {warning && (
+                  <div className="confirm">
+                    <p className="plain">{t(lang, 'recovery.newCodeWarning')}</p>
+                    <div className="row">
+                      <Pill disabled={busy} onClick={issue}>
+                        {t(lang, 'recovery.newCode')}
+                      </Pill>
+                      <Pill variant="ghost" onClick={() => setWarning(false)}>
+                        {t(lang, 'knowHer.cancelItem')}
+                      </Pill>
+                    </div>
+                  </div>
+                )}
+                {restoring && <Restore lang={lang} onRestored={() => setRestoring(false)} />}
+              </>
+            ) : (
+              <>
+                <p className="plain">{t(lang, 'settings.accountAnon')}</p>
+                <p className="plain muted small">{t(lang, 'account.upgradeBody')}</p>
+                {sent ? (
+                  <div className="row">
+                    <input
+                      type="text"
+                      name="code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      data-testid="account-code"
+                      placeholder={t(lang, 'account.codePlaceholder')}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                    />
+                    <Pill disabled={busy || code.trim().length === 0} testId="account-verify" onClick={verify}>
+                      {t(lang, 'account.verify')}
+                    </Pill>
+                  </div>
+                ) : (
+                  <div className="row">
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      data-testid="account-email"
+                      placeholder={t(lang, 'account.emailPlaceholder')}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                    <Pill disabled={busy || !email.includes('@')} testId="account-send-code" onClick={sendCode}>
+                      {t(lang, 'account.sendCode')}
+                    </Pill>
+                  </div>
+                )}
+                <div className="row">
+                  <Pill
+                    variant="secondary"
+                    disabled={busy}
+                    testId="account-google"
+                    onClick={() => {
+                      void linkGoogle();
+                    }}
+                  >
+                    {t(lang, 'account.google')}
+                  </Pill>
+                </div>
+              </>
+            )}
+            {failed && (
+              <p className="plain" role="status" data-testid="account-failed">
+                {t(lang, 'errors.generic')}
+              </p>
+            )}
+          </>
+        )}
       </section>
 
       <Arc />
@@ -130,11 +298,11 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
 
       <section>
         <div className="row">
-          <Pill variant="secondary" onClick={() => exportJson(vault)}>
+          <Pill variant="secondary" onClick={() => downloadExport(vault)}>
             {t(lang, 'settings.export')}
           </Pill>
           {!confirming && !deleted && (
-            <Pill variant="ghost" onClick={() => setConfirming(true)}>
+            <Pill variant="ghost" testId="delete-all" onClick={() => setConfirming(true)}>
               {t(lang, 'settings.deleteAll')}
             </Pill>
           )}
@@ -143,7 +311,9 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
           <div className="confirm">
             <p className="plain">{t(lang, 'settings.deleteConfirm')}</p>
             <div className="row">
-              <Pill onClick={deleteAll}>{t(lang, 'settings.deleteAll')}</Pill>
+              <Pill disabled={busy} testId="delete-confirm" onClick={deleteAll}>
+                {t(lang, 'settings.deleteAll')}
+              </Pill>
               <Pill variant="ghost" onClick={() => setConfirming(false)}>
                 {t(lang, 'knowHer.cancelItem')}
               </Pill>

@@ -102,7 +102,20 @@ const uniq = <T>(xs: readonly T[]) => [...new Set(xs)];
  * Symmetric where it can be, so two devices converge on the same result.
  */
 export function merge(local: Vault, remote: Vault): Vault {
-  const pick = (key: keyof Vault & string) => (remoteNewer(local, remote, key) ? remote : local);
+  /**
+   * Last write wins by the field's own stamp. When neither side stamped it —
+   * a vault written by an older build, or the empty vault of a phone that has
+   * never touched that field — a value beats the absence of one: a null is
+   * not a decision, and preferring local blindly is how a restore onto a
+   * fresh phone silently drops the name it has just decrypted.
+   */
+  const pick = (key: keyof Vault & string): Vault => {
+    const mine = local.updatedAt[key] ?? '';
+    const theirs = remote.updatedAt[key] ?? '';
+    if (theirs > mine) return remote;
+    if (mine > theirs) return local;
+    return (local as unknown as Record<string, unknown>)[key] == null ? remote : local;
+  };
   const deleted = new Set([...local.deleted, ...remote.deleted]);
 
   const byId = <T extends { readonly id: string; readonly at: string }>(mine: readonly T[], theirs: readonly T[], stamp: string) => {
