@@ -126,7 +126,7 @@ Rules, decided:
 
 ## Components
 
-- **Pill** (`--radius-pill: 999px`): primary = ember fill, cream text
+- **Pill** (`--radius-pill: 999px`): primary = ember fill, ink text (as the guide draws "Ask lei."; cream on ember is 3.25:1 and fails contrast)
   ("Ask lei."); secondary = gold outline. Every tap target ≥ 44 px.
 - **Chip**: pill-shaped tag, cream-tinted ground, clay text, lowercase
   (`patience`, `rest`, `check-in`). The `AI` chip is the same shape in mono.

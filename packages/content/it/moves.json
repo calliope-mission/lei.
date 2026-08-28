@@ -1,0 +1,33 @@
+[
+  { "id": "men-01", "band": "menstrual", "title": "Tassa del cioccolato", "body": "Lo compri, non chiedi, lo lasci dove lo trova e sparisci a renderti utile altrove. Le offerte si notano.", "tags": ["food", "warmth"] },
+  { "id": "men-02", "band": "menstrual", "title": "Non iniziare quella lite", "body": "I piatti, i suoceri, qualsiasi cosa fosse: archiviala per la settimana prossima. Non vincerai. Questa settimana non vince nessuno.", "tags": ["patience", "space"] },
+  { "id": "men-03", "band": "menstrual", "title": "Bagno caldo, poi sparisci", "body": "Riempi la vasca prima che lo chieda. Candele facoltative. Poi lasciala in pace. Gli asciugamani puliti contano doppio.", "tags": ["warmth", "space"] },
+
+  { "id": "fol-01", "band": "follicular", "title": "Pianta l'idea", "body": "Un appuntamento, una fuga breve, qualcosa di un po' strano. Se c'è un sì in lei questo mese, questa è la settimana per chiederlo.", "tags": ["plans", "surprise"] },
+  { "id": "fol-02", "band": "follicular", "title": "Ascolta sul serio", "body": "È in modalità parlare, sognare, tramare. Chiedile di quella cosa che ha nominato la settimana scorsa. Sono preliminari, chiamali come vuoi.", "tags": ["words", "warmth"] },
+  { "id": "fol-03", "band": "follicular", "title": "Manda il messaggio malizioso", "body": "Metà pomeriggio. Una riga. Niente di volgare: un segnale che la vedi e ti piace quello che vedi.", "tags": ["words", "surprise"] },
+
+  { "id": "ovu-01", "band": "ovulation", "title": "L'agguato del vino", "body": "Torni a casa con una bottiglia buona e nessuna spiegazione; quando ti chiede perché, sorridi e di' che ne avevi voglia. Trent'anni dietro un bancone: questa mossa non l'ho mai vista fallire.", "tags": ["surprise", "food"] },
+  { "id": "ovu-02", "band": "ovulation", "title": "Diglielo, nel dettaglio", "body": "Non 'sei bella'. Prova: 'quella cosa che hai fatto con i capelli mi rende difficile concentrarmi'. Il dettaglio è tutto il gioco.", "tags": ["words"] },
+  { "id": "ovu-03", "band": "ovulation", "title": "Manda il meme", "body": "Quello che tenevi da parte. Quello leggermente piccante. Adesso è il momento. Lascia che l'immaginazione faccia il resto.", "tags": ["words", "surprise"] },
+
+  { "id": "lue-01", "band": "luteal-early", "title": "Casa santuario", "body": "Riordina qualcosa. Accendi una candela. Raccogli i tuoi asciugamani (lo sai quali). Questa settimana l'ordine piccolo batte i grandi gesti.", "tags": ["warmth", "space"] },
+  { "id": "lue-02", "band": "luteal-early", "title": "Cucina il piatto del cuore", "body": "Lo sai quale. Non chiedere, fallo. Se non sai quale, sono i compiti di questa settimana.", "tags": ["food", "warmth"] },
+  { "id": "lue-03", "band": "luteal-early", "title": "Offri un massaggio vero", "body": "Schiena, spalle, piedi. Zero aspettative. E dopo, zero aspettative. Tutte e due le metà, sempre.", "tags": ["touch", "patience"] },
+
+  { "id": "lul-01", "band": "luteal-late", "title": "Boss finale pre-ciclo", "body": "Quattro giorni prima, tutto le costa il doppio e tu non vincerai una sola discussione questa settimana. Congratulazioni, sei libero! Cucina quello che le piace e tieni le tue opinioni al caldo e non dette.", "tags": ["patience", "food"] },
+  { "id": "lul-02", "band": "luteal-late", "title": "Toglile la cosa dal piatto", "body": "Quella che rimanda: la telefonata, la commissione, il lavandino. Falla prima che la chieda e non annunciarla. Si nota.", "tags": ["warmth", "space"] },
+  { "id": "lul-03", "band": "luteal-late", "title": "A metà giornata, una riga", "body": "Un 'ti penso' corto. Niente seguito, niente punto interrogativo. Arriva più a fondo di quanto credi.", "tags": ["words"] },
+
+  { "id": "lat-01", "band": "late", "title": "Niente da leggere qui", "body": "Secondo i tuoi conti è un paio di giorni oltre. È un numero, non un messaggio. Sii gentile esattamente come ieri.", "tags": ["patience"] },
+  { "id": "lat-02", "band": "late", "title": "Piano piccolo", "body": "Qualunque cosa ci sia stasera, che sia facile da annullare e facile da tenere. Scelga lei.", "tags": ["plans", "space"] },
+  { "id": "lat-03", "band": "late", "title": "Chiedile cosa vuole", "body": "Compagnia o silenzio. Senza indovinare: una domanda, e la risposta presa alla lettera.", "tags": ["words", "patience"] },
+
+  { "id": "sta-01", "band": "stale", "title": "Ho perso il filo", "body": "Quella data è vecchia e non farò finta di niente. Aggiornala, o no, e fai comunque una cosa gentile oggi.", "tags": ["warmth"] },
+  { "id": "sta-02", "band": "stale", "title": "Una cosa, senza data", "body": "Il suo caffè come lo prende, portato dov'è lei. Funziona in qualsiasi giorno di qualsiasi mese.", "tags": ["food", "warmth"] },
+  { "id": "sta-03", "band": "stale", "title": "Chiedi, non calcolare", "body": "Se vuoi sapere come sta, lo strumento più preciso in casa è la domanda. Usalo.", "tags": ["words"] },
+
+  { "id": "any-01", "band": "any", "title": "Di' la cosa precisa", "body": "Non 'sei fantastica'. Quella cosa che ha fatto martedì, che hai visto e non hai commentato. Dilla adesso.", "tags": ["words"] },
+  { "id": "any-02", "band": "any", "title": "Telefono a faccia in giù", "body": "Venti minuti stasera, il telefono in un'altra stanza, nessun posto dove andare. La presenza è il regalo più economico e il più raro.", "tags": ["warmth", "space"] },
+  { "id": "any-03", "band": "any", "title": "Porta il caffè buono", "body": "Dov'è lei. Senza dire niente. E vai.", "tags": ["food", "surprise"] }
+]

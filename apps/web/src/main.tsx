@@ -11,6 +11,7 @@ import './styles/app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { getSession } from './session';
 
 const host = document.getElementById('root');
 if (host === null) throw new Error('Missing #root');
@@ -21,9 +22,14 @@ createRoot(host).render(
   </StrictMode>,
 );
 
-// Offline is the normal case. Registered after load so it never delays first paint.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js');
-  });
-}
+// The app-switcher card: blurred while hidden, so a glance at the phone shows nothing of hers.
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('away', document.hidden);
+});
+
+// Offline is the normal case. Both registered after load so neither delays first paint;
+// the anonymous session is identity for the gateway and nothing waits on it.
+addEventListener('load', () => {
+  if ('serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('/sw.js');
+  void getSession();
+});

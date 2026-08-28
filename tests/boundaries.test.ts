@@ -238,6 +238,7 @@ describe('the vault is never written from a snapshot', () => {
     if (!existsSync(join(src, 'vault'))) return;
     const files = walk(WEB, CODE);
     notVacuous(WEB, files);
-    expect(offenders(files, /\b(updateVault|onVault)\(\s*\{/u)).toEqual([]);
+    // The writer is `update` — useVault().update, store.update, writer().
+    expect(offenders(files, /\bupdate\(\s*\{/u)).toEqual([]);
   });
 });

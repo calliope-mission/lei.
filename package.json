@@ -15,12 +15,13 @@
     "dev:web": "npm run dev --workspace @lei/web",
     "dev:gateway": "npm run dev --workspace @lei/gateway",
     "dev:backend": "cd apps/backend && uv run python -m lei.main",
-    "test": "vitest run && npm run test --workspace @lei/gateway && npm run test:py",
+    "test": "vitest run && npm run test --workspace @lei/web && npm run test --workspace @lei/gateway && npm run test:py",
     "test:py": "cd apps/backend && uv run pytest -q",
-    "typecheck": "tsc -b && tsc -p apps/web --noEmit && tsc -p apps/gateway --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "typecheck": "tsc -b && tsc -p apps/web --noEmit && tsc -p apps/gateway --noEmit && tsc -p tsconfig.tools.json --noEmit && tsc -p apps/web/e2e --noEmit",
     "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && uv run pytest -q",
     "build:web": "npm run build --workspace @lei/web",
-    "lint:py": "cd apps/backend && uv run ruff check ."
+    "lint:py": "cd apps/backend && uv run ruff check .",
+    "e2e": "npm run e2e --workspace @lei/web"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

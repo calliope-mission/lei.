@@ -5,6 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./cycle": "./src/cycle/index.ts",
     "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
   }
 }

@@ -1,0 +1,33 @@
+[
+  { "id": "men-01", "band": "menstrual", "title": "Chocolate tax", "body": "Buy it. Don't ask. Leave it where she'll find it, like an offering, and go be useful somewhere else. Offerings get noticed.", "tags": ["food", "warmth"] },
+  { "id": "men-02", "band": "menstrual", "title": "Don't start that fight", "body": "The dishes, the in-laws, whatever it was: file it for next week. You won't win. Nobody wins this week.", "tags": ["patience", "space"] },
+  { "id": "men-03", "band": "menstrual", "title": "Hot bath, then disappear", "body": "Run it before she asks. Candles optional. Then leave her alone with it. Clean towels count double.", "tags": ["warmth", "space"] },
+
+  { "id": "fol-01", "band": "follicular", "title": "Plant the idea", "body": "A date, a small trip, something a little unusual. If there's a yes in her this month, this is the week to ask for it.", "tags": ["plans", "surprise"] },
+  { "id": "fol-02", "band": "follicular", "title": "Listen like you mean it", "body": "She's in a talking, dreaming, plotting mood. Ask about the thing she mentioned last week. This is foreplay, whatever you call it.", "tags": ["words", "warmth"] },
+  { "id": "fol-03", "band": "follicular", "title": "Send the cheeky text", "body": "Mid-afternoon. One line. Nothing crude: a note that you see her and like what you see.", "tags": ["words", "surprise"] },
+
+  { "id": "ovu-01", "band": "ovulation", "title": "The wine ambush", "body": "Come home with a good bottle and no explanation. When she asks why, smile: 'I felt like it.' Thirty years behind a bar and I have never seen it fail.", "tags": ["surprise", "food"] },
+  { "id": "ovu-02", "band": "ovulation", "title": "Tell her, specifically", "body": "Not 'you look nice.' Try: 'that thing you did with your hair is making it hard to concentrate.' Detail is the whole game.", "tags": ["words"] },
+  { "id": "ovu-03", "band": "ovulation", "title": "Send the meme", "body": "The one you've been holding back. The slightly spicy one. Now is the time. Let imagination handle the rest.", "tags": ["words", "surprise"] },
+
+  { "id": "lue-01", "band": "luteal-early", "title": "Home as sanctuary", "body": "Tidy something. Light a candle. Pick up your towels (you know which ones). Small order beats grand gestures this week.", "tags": ["warmth", "space"] },
+  { "id": "lue-02", "band": "luteal-early", "title": "Cook the comfort meal", "body": "You know which one. Don't ask, make it. If you don't know which one, that's this week's homework.", "tags": ["food", "warmth"] },
+  { "id": "lue-03", "band": "luteal-early", "title": "Offer a real massage", "body": "Back, shoulders, feet. With zero expectations. Then have zero expectations. Both halves, every time.", "tags": ["touch", "patience"] },
+
+  { "id": "lul-01", "band": "luteal-late", "title": "Pre-period boss battle", "body": "Four days out, everything costs her double, and you are not going to win a single argument this week. Congratulations, you're free! Cook the thing she likes and keep your opinions warm and unspoken.", "tags": ["patience", "food"] },
+  { "id": "lul-02", "band": "luteal-late", "title": "Take the thing off her plate", "body": "Whatever she's dreading: the call, the errand, the sink. Do it before she asks and don't announce it. She'll notice.", "tags": ["warmth", "space"] },
+  { "id": "lul-03", "band": "luteal-late", "title": "Midday, one line", "body": "A short 'thinking of you'. No follow-up, no question mark. It lands deeper than you think.", "tags": ["words"] },
+
+  { "id": "lat-01", "band": "late", "title": "Nothing to read here", "body": "By your count she's a couple of days past. That's a number, not a message. Be exactly as kind as yesterday.", "tags": ["patience"] },
+  { "id": "lat-02", "band": "late", "title": "Keep the plan small", "body": "Whatever's on for tonight, make it easy to cancel and easy to keep. Let her pick.", "tags": ["plans", "space"] },
+  { "id": "lat-03", "band": "late", "title": "Ask what she wants", "body": "Company or quiet. Not a guess: a question, and then the answer, taken at its word.", "tags": ["words", "patience"] },
+
+  { "id": "sta-01", "band": "stale", "title": "I've lost the thread", "body": "That date is old and I won't pretend otherwise. Update it, or don't, and do one kind thing today anyway.", "tags": ["warmth"] },
+  { "id": "sta-02", "band": "stale", "title": "One thing, no date needed", "body": "Her coffee the way she takes it, brought to wherever she is. Works on any day of any month.", "tags": ["food", "warmth"] },
+  { "id": "sta-03", "band": "stale", "title": "Ask, don't calculate", "body": "If you want to know how she's doing, the most accurate instrument in the house is the question. Use it.", "tags": ["words"] },
+
+  { "id": "any-01", "band": "any", "title": "Say the specific thing", "body": "Not 'you're great.' The thing she did on Tuesday that you noticed and said nothing about. Say it now.", "tags": ["words"] },
+  { "id": "any-02", "band": "any", "title": "Phone face down", "body": "Twenty minutes tonight, phone in another room, nowhere to be. Presence is the cheapest gift and the rarest.", "tags": ["warmth", "space"] },
+  { "id": "any-03", "band": "any", "title": "Bring the good coffee", "body": "To wherever she is. Say nothing about it. Leave.", "tags": ["food", "surprise"] }
+]

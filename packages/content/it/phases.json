@@ -1,0 +1,58 @@
+{
+  "register": {
+    "menstrual": [
+      "L'energia scende — conforto prima dei piani.",
+      "Settimana bassa — porta calore, non domande."
+    ],
+    "follicular": [
+      "Sta risalendo — fai un piano.",
+      "Si aprono porte — attraversane una."
+    ],
+    "ovulation": [
+      "È a tutto volume — fatti trovare.",
+      "Settimana alta — il preciso batte il dolce."
+    ],
+    "luteal-early": [
+      "Acque calme — il piano è casa.",
+      "Giorni quieti — tienili così."
+    ],
+    "luteal-late": [
+      "Tutto le costa il doppio — prendi un peso tu.",
+      "Settimana da boss finale — sii quello calmo."
+    ],
+    "late": [
+      "Oltre la data — secondo i tuoi conti, non i suoi.",
+      "Niente da leggere — aggiorna quando inizia."
+    ],
+    "stale": [
+      "Ho perso il filo — quella data è vecchia.",
+      "Dammi una data nuova — e torno utile."
+    ],
+    "any": [
+      "Nessuna data, ancora — la cura non ne ha bisogno.",
+      "Un giorno vale l'altro — inizia da una cosa."
+    ]
+  },
+  "phases": {
+    "menstrual": {
+      "name": "Mestruale",
+      "desc": "Ormoni al minimo. Stanca, rivolta all'interno, sensibile. Porta calore, non richieste.",
+      "more": "Estrogeni e progesterone toccano il punto più basso. L'endometrio si sfalda, le prostaglandine portano i crampi, il ferro cala e la stanchezza è reale: fisiologia, non umore. Luci forti, rumore e impegni sociali le costano il doppio. Cosa aiuta: calore letterale (la borsa dell'acqua calda, un bagno caldo, la coperta buona), cibo ricco di magnesio (il cioccolato fondente non è un meme, funziona), tempo tranquillo insieme. Cosa no: risolverle le emozioni, pianificare qualcosa di intenso, aspettarsi che renda. Il tuo lavoro questa settimana è dare calore e non volere niente."
+    },
+    "follicular": {
+      "name": "Follicolare",
+      "desc": "Gli estrogeni salgono. Tornano energia e voglia di mondo. Piani, novità e flirt leggero atterrano adesso.",
+      "more": "Gli estrogeni salgono in modo costante e si portano dietro serotonina e dopamina. Pensa più in fretta, impara più in fretta, osa di più; la fluidità verbale è al massimo, quindi sarà più divertente, più affilata e più pronta a discutere, e a vincere. Il sonno migliora, l'energia si stabilizza. Le conversazioni grandi atterrano meglio adesso e il nuovo viene accolto invece che sopportato. Non spendere questi giorni in routine: proponi qualcosa, sorprendila, fai le domande grandi."
+    },
+    "ovulation": {
+      "name": "Ovulazione",
+      "desc": "Ormoni al picco, e lei pure. Sicura, rapida, selettiva. Presentati, guardala, sul serio.",
+      "more": "L'LH si impenna, gli estrogeni toccano il picco, il testosterone sale per un momento. Fiducia ed energia vanno al massimo e lei è al suo punto più selettivo: il complimento generico cade, l'attenzione precisa colpisce a fondo. Quello che noti di lei, diglielo nel dettaglio. È la settimana peggiore del mese per fissare una chiamata tardi e la migliore per stare nella stanza con il telefono a faccia in giù."
+    },
+    "luteal": {
+      "name": "Luteale",
+      "desc": "Il progesterone sale, poi scende. Prima il nido, poi i giorni duri. Calma e conforto valgono di più.",
+      "more": "Il progesterone sale forte dopo l'ovulazione, tocca il picco verso il giorno 21 e poi scende insieme agli estrogeni. I primi giorni luteali di solito fanno bene: un'energia più calma, da nido. Poi, per la maggior parte, gli ultimi tre-sette giorni portano irritabilità, gonfiore, voglia di sale, carboidrati e cioccolato, sonno rotto e la miccia corta, perché cala la serotonina. Non è difficile; va avanti con meno. Cosa funziona: toglierle peso (cucina, riordina, sbriga le commissioni) e non discutere quello che percepisce sul momento. Quello che la infastidisce è reale; il ciclo spiega perché le costa di più, mai che non conti. Toglile la cosa dal piatto prima che la chieda."
+    }
+  }
+}

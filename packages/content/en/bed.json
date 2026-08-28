@@ -1,0 +1,25 @@
+[
+  { "id": "bed-men-01", "band": "menstrual", "text": "Don't initiate. Be a warm body nearby. If she reaches for you, follow her tempo: hand on her back, lips on her forehead, that's the register today." },
+  { "id": "bed-men-02", "band": "menstrual", "text": "Period sex is a conversation, not an assumption, in either direction. Ask, and take the answer as the whole answer." },
+
+  { "id": "bed-fol-01", "band": "follicular", "text": "Flirt during the day and build the slow burn. Tonight, less plan, more presence: make her feel chosen, not scheduled." },
+  { "id": "bed-fol-02", "band": "follicular", "text": "If she starts something, don't narrate it. If she doesn't, the flirting was still the point." },
+
+  { "id": "bed-ovu-01", "band": "ovulation", "text": "If she's going to reach for you this month, it's around now. Be in the room, phone face down, and let her be the one who starts something for once." },
+  { "id": "bed-ovu-02", "band": "ovulation", "text": "Say the thing out loud, the specific one, and then be patient. If she's leaning in, slow down; then slower than that." },
+
+  { "id": "bed-lue-01", "band": "luteal-early", "text": "Closeness over performance. Long hugs, slow kisses, a hand on her thigh during the film, and no agenda behind any of it." },
+  { "id": "bed-lue-02", "band": "luteal-early", "text": "Twenty minutes tonight after she's in bed, no agenda. If it turns into something, follow; if it doesn't, it was still twenty good minutes." },
+
+  { "id": "bed-lul-01", "band": "luteal-late", "text": "Drop ambition entirely and be a soft place. If she wants you close, she'll say so; your job is to be easy to say it to." },
+  { "id": "bed-lul-02", "band": "luteal-late", "text": "Touch that asks for nothing: her feet, her shoulders, the back of her neck. Every time you only touch her when you want something, she notices." },
+
+  { "id": "bed-lat-01", "band": "late", "text": "A late date changes nothing in here. Same rule as any night: ask, mean it, and take the answer at its word." },
+  { "id": "bed-lat-02", "band": "late", "text": "Warmth, not appetite, until she says otherwise. A hand that stays is worth more than a hand that wanders tonight." },
+
+  { "id": "bed-sta-01", "band": "stale", "text": "I don't know where she is this month, and neither does a calendar. Ask her what she's in the mood for; it's the most reliable instrument you own." },
+  { "id": "bed-sta-02", "band": "stale", "text": "Without a date I'll say what's true on any day: slower than you think, then slower than that. She'll tell you when to stop being patient." },
+
+  { "id": "bed-any-01", "band": "any", "text": "'Do you want to, or do you want to be left alone?' is a complete sentence. Use it before you guess." },
+  { "id": "bed-any-02", "band": "any", "text": "Start somewhere that isn't the obvious place and stay there long enough that it stops being a detour." }
+]

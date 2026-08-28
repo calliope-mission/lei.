@@ -1,0 +1,25 @@
+[
+  { "id": "bed-men-01", "band": "menstrual", "text": "No inicies. Sé un cuerpo cálido cerca. Si ella te busca, sigue su ritmo: mano en la espalda, beso en la frente, ese es el registro de hoy." },
+  { "id": "bed-men-02", "band": "menstrual", "text": "El sexo con la regla es una conversación, no una suposición, en las dos direcciones. Pregunta, y tómate la respuesta como toda la respuesta." },
+
+  { "id": "bed-fol-01", "band": "follicular", "text": "Coquetea durante el día y construye el fuego lento. Esta noche menos plan y más presencia: haz que se sienta elegida, no programada." },
+  { "id": "bed-fol-02", "band": "follicular", "text": "Si ella empieza algo, no lo narres. Si no empieza nada, el coqueteo seguía siendo el objetivo." },
+
+  { "id": "bed-ovu-01", "band": "ovulation", "text": "Si este mes va a buscarte, es más o menos ahora. Estate en la habitación, el móvil boca abajo, y deja que por una vez sea ella quien empiece algo." },
+  { "id": "bed-ovu-02", "band": "ovulation", "text": "Di la cosa en voz alta, la concreta, y luego ten paciencia. Si se acerca, ve despacio; y luego más despacio que eso." },
+
+  { "id": "bed-lue-01", "band": "luteal-early", "text": "Cercanía antes que actuación. Abrazos largos, besos lentos, la mano en su muslo durante la peli, y ninguna agenda detrás." },
+  { "id": "bed-lue-02", "band": "luteal-early", "text": "Veinte minutos esta noche, cuando ya esté en la cama, sin agenda. Si se convierte en algo, sigue; si no, fueron veinte minutos buenos igual." },
+
+  { "id": "bed-lul-01", "band": "luteal-late", "text": "Suelta toda ambición y sé un sitio blando. Si te quiere cerca, lo dirá; tu trabajo es que sea fácil decírtelo." },
+  { "id": "bed-lul-02", "band": "luteal-late", "text": "Caricias que no piden nada: los pies, los hombros, la nuca. Si la tocas nada más cuando quieres algo, ella lo nota." },
+
+  { "id": "bed-lat-01", "band": "late", "text": "Una fecha pasada no cambia nada aquí dentro. La misma regla que cualquier noche: pregunta, en serio, y toma la respuesta al pie de la letra." },
+  { "id": "bed-lat-02", "band": "late", "text": "Calor, no apetito, hasta que ella diga otra cosa. Esta noche una mano que se queda vale más que una mano que explora." },
+
+  { "id": "bed-sta-01", "band": "stale", "text": "No sé dónde está este mes, y un calendario tampoco. Pregúntale qué le apetece; es el instrumento más fiable que tienes." },
+  { "id": "bed-sta-02", "band": "stale", "text": "Sin fecha te digo lo que vale cualquier día: más despacio de lo que crees, y luego más despacio. Ella te dirá cuándo dejar de ser paciente." },
+
+  { "id": "bed-any-01", "band": "any", "text": "'¿Te apetece, o prefieres que te deje en paz?' es una frase completa. Úsala antes de adivinar." },
+  { "id": "bed-any-02", "band": "any", "text": "Empieza por un sitio que no sea el obvio y quédate ahí hasta que deje de ser un desvío." }
+]

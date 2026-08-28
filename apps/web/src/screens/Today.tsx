@@ -1,0 +1,184 @@
+import { useEffect, useState } from 'react';
+import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
+import { markShown, pick } from '@lei/core/rotation';
+import { corpus, t, type Lang } from '../i18n';
+import { cycleStateOf, useVault } from '../store';
+import { Arc } from '../ui/Arc';
+import { Card } from '../ui/Card';
+import { Dial } from '../ui/Dial';
+import { Pill } from '../ui/Pill';
+import { Ring } from '../ui/Ring';
+
+/**
+ * What was shown today, kept outside the vault until the day turns. The
+ * rotation marks ids as seen only on day change (marking them at once would
+ * shrink the unseen set and move today's hero mid-day), so the ids wait here
+ * — corpus ids and a date, nothing of hers.
+ */
+const SHOWN_KEY = 'lei.shown';
+interface Shown {
+  day: string;
+  band: Band;
+  ids: string[];
+}
+
+function readShown(): Shown | null {
+  try {
+    const raw = localStorage.getItem(SHOWN_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Partial<Shown>;
+    if (typeof s.day !== 'string' || !(BANDS as readonly unknown[]).includes(s.band) || !Array.isArray(s.ids)) return null;
+    return s as Shown;
+  } catch {
+    return null;
+  }
+}
+
+function writeShown(s: Shown | null): void {
+  try {
+    if (s) localStorage.setItem(SHOWN_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SHOWN_KEY);
+  } catch {
+    // storage blocked: the rotation forgets today, which only risks a repeat
+  }
+}
+
+const moveIds = (lang: Lang, band: Band) => corpus[lang].moves.filter((m) => m.band === band).map((m) => m.id);
+
+/** "Energy's dipping — comfort over plans": the clause after the dash is gold. */
+function RegisterLine({ text }: { text: string }) {
+  const i = text.indexOf(' — ');
+  if (i < 0) return <h1 className="register voice" data-testid="register">{text}</h1>;
+  return (
+    <h1 className="register voice" data-testid="register">
+      {text.slice(0, i)}
+      <span className="gold"> — {text.slice(i + 3)}</span>
+    </h1>
+  );
+}
+
+export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
+  const { vault, ready, update } = useVault();
+  const state = cycleStateOf(vault, today);
+  const band = bandFor(state);
+  const c = corpus[lang];
+
+  // Yesterday's ids go into the rotation the first time we render a new day (or a new band).
+  useEffect(() => {
+    if (!ready) return;
+    const stored = readShown();
+    if (!stored || (stored.day === today && stored.band === band)) return;
+    writeShown(null);
+    update((prev) => ({ ...prev, rotation: markShown(prev.rotation, stored.band, stored.ids, moveIds(lang, stored.band)) }));
+  }, [ready, today, band]);
+
+  const { hero, order } = pick({ ids: moveIds(lang, band), band, todayIso: today, state: vault.rotation });
+  const [offset, setOffset] = useState(0);
+  useEffect(() => setOffset(0), [today, band]);
+  const shownId = order.length ? order[(Math.max(0, order.indexOf(hero)) + offset) % order.length] : undefined;
+  const move = c.moves.find((m) => m.id === shownId);
+
+  useEffect(() => {
+    if (!ready || !shownId) return;
+    const stored = readShown();
+    const ids = stored && stored.day === today && stored.band === band ? stored.ids : [];
+    if (!ids.includes(shownId)) writeShown({ day: today, band, ids: [...ids, shownId] });
+  }, [ready, today, band, shownId]);
+
+  if (!ready) {
+    return (
+      <div className="centre">
+        <Ring />
+      </div>
+    );
+  }
+
+  const parity = (toEpochDay(today) ?? 0) % 2;
+  const register = c.phases.register[band]?.[parity] ?? '';
+  const bed = pick({ ids: c.bed.filter((b) => b.band === band).map((b) => b.id), band, todayIso: today, state: vault.rotation });
+  const bedLine = c.bed.find((b) => b.id === bed.hero)?.text;
+  const phaseLabel = state.status === 'confident' || state.status === 'late' ? c.phases.phases[state.phase].name : '';
+
+  if (state.status === 'invalid') {
+    return (
+      <div className="screen">
+        <p className="plain lead">{t(lang, 'today.invalidCopy')}</p>
+        <Pill href="#cycle">{t(lang, 'today.toCycle')}</Pill>
+      </div>
+    );
+  }
+
+  return (
+    <div className="screen">
+      {state.status === 'confident' && (
+        <p className="label mono">
+          {vault.name ? t(lang, 'today.header', { name: vault.name, day: state.day }) : t(lang, 'today.headerNoName', { day: state.day })}
+        </p>
+      )}
+
+      <Dial
+        cycleLen={vault.cycleLen}
+        periodLen={vault.periodLen}
+        day={state.status === 'confident' || state.status === 'late' ? state.day : null}
+        phaseLabel={phaseLabel}
+        dim={state.status === 'unset' || state.status === 'stale'}
+      />
+
+      {state.status === 'late' && (
+        <>
+          <p className="mono late">{t(lang, 'today.lateLine', { day: state.day, n: state.daysLate })}</p>
+          <p className="plain muted">{t(lang, 'today.lateCopy')}</p>
+        </>
+      )}
+      {state.status === 'stale' && (
+        <>
+          <h2 className="voice title">{t(lang, 'today.staleTitle')}</h2>
+          <p className="plain muted">{t(lang, 'today.staleCopy')}</p>
+          <Pill href="#cycle">{t(lang, 'today.toCycle')}</Pill>
+        </>
+      )}
+      {state.status === 'unset' && (
+        <>
+          <h2 className="voice title">{t(lang, 'today.unsetTitle')}</h2>
+          <p className="plain muted">{t(lang, 'today.unsetCopy')}</p>
+          <Pill href="#cycle">{t(lang, 'today.toCycle')}</Pill>
+        </>
+      )}
+
+      <RegisterLine text={register} />
+
+      {move && (
+        <>
+          <Card gradient label={t(lang, 'today.moveLabel')} title={move.title}>
+            <p className="card-body">{move.body}</p>
+          </Card>
+          {order.length > 1 && (
+            <div className="row-end">
+              <Pill variant="ghost" onClick={() => setOffset((o) => o + 1)}>
+                {t(lang, 'actions.another')}
+              </Pill>
+            </div>
+          )}
+        </>
+      )}
+
+      {(state.status === 'confident' || state.status === 'late') && bedLine && (
+        <>
+          <Arc />
+          <p className="label mono">{t(lang, 'today.bedLabel')}</p>
+          <p className="voice bed">{bedLine}</p>
+        </>
+      )}
+
+      {state.status !== 'unset' && (
+        <>
+          <Arc />
+          <p className="label mono">{t(lang, 'today.forHerLabel')}</p>
+          <p className="plain">{t(lang, vault.portrait ? 'today.forHerIdleWithPortrait' : 'today.forHerIdle')}</p>
+          <Pill disabled>{t(lang, 'actions.askLei')}</Pill>
+          <p className="plain muted small">{t(lang, 'today.forHerHint')}</p>
+        </>
+      )}
+    </div>
+  );
+}

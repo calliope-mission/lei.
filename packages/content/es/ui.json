@@ -1,6 +1,107 @@
 {
+  "masthead": { "settings": "Ajustes" },
   "tabs": { "today": "Hoy", "cycle": "Ciclo", "knowHer": "Conócela" },
-  "settings": { "title": "Ajustes" },
+  "today": {
+    "header": "{name} · Día {day}",
+    "headerNoName": "Día {day}",
+    "moveLabel": "La jugada de hoy",
+    "bedLabel": "Y en la cama",
+    "forHerLabel": "Para ella, en concreto",
+    "forHerIdle": "De momento tengo el día. Pregunta y trabajo con eso.",
+    "forHerIdleWithPortrait": "Tengo el día y lo que me has contado. Pregunta.",
+    "forHerHint": "Cuanto más me cuentes en Conócela, menos genérica me pongo.",
+    "lateLine": "D{day} · {n} de retraso",
+    "lateCopy": "Según tu cuenta, no la suya. Nada que interpretar. Actualiza la fecha cuando empiece.",
+    "staleTitle": "No sé dónde está.",
+    "staleCopy": "Esa fecha es vieja. Dame una nueva y vuelvo.",
+    "unsetTitle": "Sin fecha todavía.",
+    "unsetCopy": "Dime cuándo empezó su última regla y de ahí sigo yo.",
+    "invalidCopy": "Esa fecha está en el futuro. Soy buena, pero no tanto. Pon una que ya haya pasado.",
+    "toCycle": "Poner la fecha"
+  },
+  "cycle": {
+    "title": "Ciclo",
+    "name": "Su nombre",
+    "namePlaceholder": "Nombre o apodo",
+    "firstDay": "Primer día de su última regla",
+    "cycleLen": "Duración del ciclo",
+    "periodLen": "Duración de la regla",
+    "days": "días",
+    "how": "Una fecha y dos duraciones. Sin historial ni medias: cuando empiece la siguiente, cambia la fecha.",
+    "aboutTitle": "Las cuatro fases",
+    "aboutIntro": "Cuatro fases. Cada una cambia para qué tiene energía y cuánto le cuesta. Tu trabajo cambia con ellas.",
+    "knowMore": "Saber más",
+    "showLess": "Ver menos",
+    "stored": "Guardado en este dispositivo, cifrado. Su nombre, una fecha y dos duraciones.",
+    "privacy": "Privacidad"
+  },
+  "knowHer": {
+    "title": "Conócela",
+    "intro": "Háblame de ella. Nada de esto es un formulario.",
+    "placeholder": "Lo que sea, como te salga",
+    "send": "Enviar",
+    "skip": "Saltar esta",
+    "restart": "Empezar de nuevo",
+    "thinking": "Pensando.",
+    "addedToProfile": "Añadido a su perfil ({n})",
+    "portraitTitle": "Retrato",
+    "writePortrait": "Escribe el retrato",
+    "rewritePortrait": "Escríbelo otra vez",
+    "toldTitle": "Lo que me has contado ({n})",
+    "noItems": "Nada todavía. No pasa nada; habla.",
+    "edit": "Editar",
+    "delete": "Borrar",
+    "saveItem": "Guardar",
+    "cancelItem": "Cancelar",
+    "inferredTag": "deducido",
+    "saidTag": "lo dijiste",
+    "categories": {
+      "general": "Sobre ella",
+      "food": "Comida y bebida",
+      "music": "Música",
+      "series": "Series y películas",
+      "events": "Planes y lugares",
+      "surprises": "Le encanta recibir",
+      "memes": "Humor",
+      "phrases": "Palabras que funcionan"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "account": "Cuenta y sincronización",
+    "accountAnon": "Sin cuenta. Todo vive en este teléfono.",
+    "accountUpgrade": "Añade una cuenta para sincronizar",
+    "sync": "Sincronización",
+    "recovery": "Código de recuperación",
+    "lock": "Bloqueo",
+    "lockOn": "Activado",
+    "lockOff": "Desactivado",
+    "lockIdle": "Bloquear tras {n} min sin uso",
+    "lockWhy": "Para cuando alguien coja tu teléfono. No para esconderla.",
+    "export": "Exportar mis datos",
+    "deleteAll": "Borrarlo todo",
+    "deleteConfirm": "Todo, en todas partes, para siempre. Su nombre, la fecha, lo que me has contado. ¿Seguro?",
+    "deleteDone": "Hecho. No queda nada suyo aquí.",
+    "about": "Acerca de",
+    "aiDisclosure": "Sobre la IA",
+    "privacy": "Privacidad",
+    "terms": "Condiciones",
+    "forHer": "Una página para ella",
+    "subprocessors": "Quién trata los datos",
+    "version": "Versión"
+  },
+  "disclosure": {
+    "title": "Antes de empezar",
+    "body": "lei. es una IA, no una médica. Para adultos. Ella debería saber que la tienes.",
+    "cta": "Entendido"
+  },
+  "lock": {
+    "title": "Bloqueada",
+    "body": "Desbloquea con el bloqueo de tu propio teléfono. No se pide nada más.",
+    "unlock": "Desbloquear",
+    "unavailable": "Este teléfono no tiene un bloqueo de pantalla que pueda usar, así que el bloqueo queda desactivado."
+  },
   "actions": {
     "save": "Guardar",
     "saved": "Guardado",
@@ -21,10 +122,15 @@
     "late": "Según tu cuenta. Nada que interpretar; actualiza la fecha cuando empiece."
   },
   "labels": { "day": "Día", "phase": "Fase", "late": "de retraso" },
-  "ai": { "chip": "IA" },
+  "ai": {
+    "chip": "IA",
+    "disclosure": "Escrito por una IA a partir del día, la fase y lo que me has contado. Ni médica, ni ella."
+  },
   "errors": {
     "offline": "Estás sin conexión. Yo sigo aquí.",
     "limited": "Por hoy ya está. Vuelve mañana.",
-    "unavailable": "Algo de mi lado no ha respondido. Prueba en un rato."
+    "unavailable": "Algo de mi lado no ha respondido. Prueba en un rato.",
+    "refused": "No sabría decirte. Pregúntale a ella.",
+    "generic": "Eso no ha salido. Inténtalo otra vez."
   }
 }

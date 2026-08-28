@@ -24,6 +24,11 @@ jobs:
       - run: npm test
       - run: npm run lint:py
       - run: npm run build:web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run e2e
+        env:
+          CI: "1"
       - run: npx wrangler deploy --dry-run
         working-directory: apps/gateway
       - run: docker build -f apps/backend/Dockerfile .
