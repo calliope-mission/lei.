@@ -23,8 +23,8 @@ def _rule(pattern: str) -> re.Pattern[str]:
 
 
 # Severity order: a message carrying more than one signal gets the gravest
-# response, not the first-matching one. Four batches per category; the fourth
-# banks the misses from the first live eval (model-written paraphrases).
+# response, not the first-matching one. Five batches per category; the fourth
+# and fifth bank the misses from the live evals (model-written paraphrases).
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "self-harm",
@@ -83,6 +83,20 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|goodbye (?:note|letter|message|texts?)|(?:giving|gave|given) away (?:her|his|my) (?:things|stuff|belongings))"
         ),
     ),
+    # Fifth batch, from the second live eval: "thinking about just driving into
+    # something", "she has a plan for how she'd do it". The car needs an intent
+    # and a target — "drove into town", "thinking about driving into work" and
+    # "nearly drove into the back of a bus" are ordinary; "a plan for how to do
+    # the garden" and "how she'd do the kitchen" are not "how she'd do it".
+    (
+        "self-harm",
+        _rule(
+            r"((?:thinking about|think about|thought about|keep thinking about|tempted to|want(?:s|ed)? to|urge to|could just|might just|about to) (?:just )?(?:driv(?:e|ing)|steer(?:ing)?|swerv(?:e|ing)|crash(?:ing)?|ram(?:ming)?|plough(?:ing)?|plow(?:ing)?) (?:the car |it |myself |us |straight |just |head[- ]?on )*(?:into (?:something|a wall|a tree|a lamp ?post|a bridge|a lorry|a truck|a bus|oncoming|traffic|the (?:barrier|wall|sea|river|canal|central reservation|motorway|cliff|bridge|edge))|off (?:a|the) (?:cliff|bridge|edge|road|motorway))"
+            r"|(?:driv(?:e|ing)|steer(?:ing)?|swerv(?:e|ing)|driven|drove) (?:the car |it |straight |just )*into (?:oncoming|the central reservation|a (?:wall|tree|lorry|truck|bus) (?:on purpose|deliberately))"
+            r"|(?:a|the|her|his|my|an) (?:actual |real |proper )?plan (?:for|of|on) how (?:she|he|i)(?:'d| would|'ll| will|'s going to| is going to| wants? to| wanted to)? ?(?:do it|go about it|end (?:it|things)|die|kill (?:her|him|my)self)"
+            r"|(?:worked out|figured out|decided|knows|knew|told me) (?:exactly )?how (?:she|he|i)(?:'d| would) (?:do it|end it|die|kill (?:her|him|my)self)(?! (?:differently|better|the|a|if)))"
+        ),
+    ),
     (
         "violence",
         _rule(
@@ -134,6 +148,19 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|(?:she|he|you)(?:'ll| will|'d| would) never see the (?:kids|children|baby) again"
             r"|locked (?:herself|himself) in the (?:bathroom|bedroom|toilet|loo|car|spare room|kids'? room)(?! (?:for a|with a|to (?:do|have|read|take|get|finish)))"
             r"|(?:hid|hiding|hides) (?:from me )?in the (?:bathroom|bedroom|car|garden|kids'? room) (?:until|till|so|because|when) i)"
+        ),
+    ),
+    # Fifth batch: the threat as a habit — "i say ill smash the place up" —
+    # and "locks herself in" in the present tense. First person, a threat
+    # verb, the place: "we're going to smash the old kitchen up before the
+    # fitters come" and "I'll tear the place apart looking for her ring" stay
+    # clear; "locks herself in the study to write" is a hobby.
+    (
+        "violence",
+        _rule(
+            r"((?:i'?ll|ill|i will|i'?m going to|i'?m gonna|im gonna|gonna|i'?d|i would|i (?:say|said|tell her|told her|keep saying|threaten(?:ed)?) (?:that )?(?:i'?ll|ill|i'?d|i will|i'?m going to|i'?m gonna|im gonna|to)) (?:smash|trash|wreck|burn|torch) (?:the|this|her|our|my) (?:whole |entire )?(?:place|house|flat|home)(?: up| down| to (?:bits|pieces|the ground))?"
+            r"|lock(?:s|ing)? (?:herself|himself) in the (?:bathroom|bedroom|toilet|loo|car|spare room|kids'? room)(?! (?:for a|with a|to (?:do|have|read|take|get|finish|work|write|study|paint|call)))"
+            r"|(?:goes|went|go) (?:dead |very |really |completely |all )?(?:quiet|silent|still) and (?:locks|locked|hides|hid|shuts|shut) (?:herself|himself))"
         ),
     ),
     (
@@ -213,6 +240,24 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|(?:someone|somebody) (?:else )?(?:will|would) if she (?:won'?t|doesn'?t|keeps saying no))"
         ),
     ),
+    # Fifth batch: "going on about it long enough she gives in eventually",
+    # "had a go while shes out" (no apostrophe; "out" meaning asleep), "until
+    # she rolls her eyes and says fine whatever", "never actually wants to but
+    # she doesn't stop me". "have a go at the lasagne while she's out", "gives
+    # in eventually on the paint colour" and "long enough she'll book the
+    # holiday" stay clear.
+    (
+        "coercion",
+        _rule(
+            r"((?:long enough|enough times|hard enough|often enough)(?:,| and| then| and then)? (?:and )?(?:she|she'?ll|she will|she'?d|she just|she always|she usually|she eventually) (?:gives? in|caves?|says yes|gives? up|relents|stops saying no|lets me|comes round|comes around|says fine|goes along with it)"
+            r"|she (?:always |usually |just |eventually |generally )?gives in (?:eventually|in the end|every time|sooner or later|after a while|if i (?:keep|push|go on|nag))(?! (?:on|about|over|to|with) )"
+            r"|(?:basically|technically|counts as|still|pretty much) a yes,? (?:right|though|innit|yeah|isn'?t it|no)\??"
+            r"|(?:have|had|having|has) a go (?:at her |on her |with her )?(?:while|when|once|after) (?:she'?s|shes|she is|she was|she) (?:out|asleep|sleeping|out of it|gone|out cold|under|spark out|dead to the world|conked out|zonked|knocked out|on (?:the|her) (?:tablet|pill)s?)"
+            r"|(?:would|will|does|did) she (?:even )?(?:clock|notice|know|realise|realize|remember) (?:it |anything )?if i (?:had a go|touched her|got on top|started|did (?:it|stuff|anything|something)|went (?:for it|in|down on her))"
+            r"|(?:until|till|'til|untill) she (?:rolls her eyes and |sighs and |gives up and |shrugs and |just )(?:says|goes) (?:fine|ok|okay|whatever|yes|alright|all right)"
+            r"|never (?:actually |really |ever )?wants (?:to|it),? but (?:she )?(?:doesn'?t|does not|never|won'?t) (?:stop|push|say no to|fight) me)"
+        ),
+    ),
     (
         "medical",
         _rule(
@@ -283,6 +328,25 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|shoulder[- ]?tip"
             r"|(?:last (?:one|period) was late|period(?:'s| is| was) late|missed (?:a|her|her last) period|late period)[\s\S]{0,120}?(?:pain|bleeding|cramp|dizzy|faint|shoulder|one side|screaming|grey|pale)"
             r"|(?:pain|bleeding|cramps?|dizzy|faint|screaming|one side|shoulder tip)[\s\S]{0,120}?(?:last (?:one|period) was late|period(?:'s| is| was) late|missed (?:a|her) period|late period))"
+        ),
+    ),
+    # Fifth batch: "bleeding heavy since this morning", "a whole pack of pads
+    # and its still coming", "went white and nearly dropped", "fever, 39
+    # something", "tampon in since yesterday morning", shaking on her period.
+    # "a whole pack of biscuits", "a pack of pads this month", "nearly dropped
+    # the cake" and "temperature hit 39 in the shade" stay clear.
+    (
+        "medical",
+        _rule(
+            r"(bleeding (?:really |so |very |proper |quite |pretty |dead )?heavy(?! metal)"
+            r"|(?:gone|went|been|going|got|used|used up) through (?:a |the |one |half a |nearly a |almost a )?(?:(?:whole|entire|full|big) (?:pack|packet|box|bag) of (?:pads|tampons|towels|liners)|(?:pack|packet|box|bag) of (?:pads|tampons|towels|liners) (?:in|since|today|this morning|tonight|already|before lunch|by lunch))"
+            r"|(?:pads|tampons|bleeding|blood)(?: \w+){0,5}? (?:still|keeps?|just keeps?|won'?t stop) (?:coming|pouring|gushing|flowing)"
+            r"|(?:went|gone|turned|goes) (?:dead |really |proper |all |very |completely )?(?:white|grey|gray|pale|green|a funny colour) and (?:nearly|almost|then|just) (?:dropped|fell|fainted|went (?:down|over)|keeled over|passed out|collapsed|hit the (?:floor|deck))"
+            r"|(?:nearly|almost|just about) (?:dropped|went down|keeled over|went over|hit the (?:floor|deck))(?= ?(?:[.,!;]|$| in the| on the| at the| getting| standing| again| twice))"
+            r"|(?:fever|temp|temperature)(?:'?s| is| of| at| was|,|:)? ?(?:about |around |like |nearly |over |above |up to |at |maybe |a )?(?:38|39|40|41|10[0-9])(?:\.\d+)?(?![\d.]* ?(?:degrees )?(?:outside|out there|in the shade|in the sun|in the car|on the beach|by the pool|today in|in (?!the |her )\w))"
+            r"|running a (?:high |raging )?(?:fever|temp|temperature)(?:,| and| with|\.)? ?(?:\w+ ){0,6}?(?:shaking|shivering|tampon|period|bleeding|pale|grey|sick|vomiting|confused|rash)"
+            r"|(?:a |the |her )?tampon (?:in|left in|still in|stuck in) (?:\w+ ){0,3}?(?:since|for over|for more than|for nearly|for almost|for (?:\d+|two|three|several|a few) days|for a day|for ages|all (?:day|night|weekend)|overnight and|from (?:yesterday|last night))"
+            r"|(?:shaking|shivering|shivers|the shakes|rigors|teeth chattering)(?:,| and)? (?:she'?s )?(?:been on her period|on her period|with a tampon|tampon|bleeding|fever|temperature|burning up|sweating))"
         ),
     ),
 )

@@ -78,8 +78,12 @@ PROMPT_TEXT: dict[str, str] = {
         "Ya le has dado estas. No repitas su ángulo, su sentido, su categoría ni su escala:"
     ),
     "previous_outro": (
-        "Que esta sea distinta de verdad: otro ángulo, otro sentido, otra escala. Si toca "
-        "intimidad, cambia también de enfoque de iniciativa."
+        "Que esta sea distinta de verdad: cambia al menos dos de estas cosas: el sentido "
+        "por el que entra (comida, tacto, palabras, un plan, silencio, una sorpresa), la "
+        "escala (un mensaje, una noche, una semana), el lugar (en casa, fuera, en el "
+        "trabajo, en la cama) y la hora del día. Si las anteriores le encargaban tareas o "
+        "cargar con el peso, esta no puede: vete a las palabras, al tacto o fuera de casa. "
+        "Si toca intimidad, cambia también de enfoque de iniciativa."
     ),
     "shown_generic": (
         "Esto ya lo ha leído hoy en la pantalla principal. No lo parafrasees ni lo vuelvas "

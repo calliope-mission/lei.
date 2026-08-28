@@ -1,7 +1,7 @@
 """Spanish floor rules and responses. Rules ported verbatim from
 ``her_backend/safety_floor.py`` on ``main`` — three batches per category, each
 widened from a live red-team run's misses, plus a fourth from the rebuild's
-first live eval — in the severity order the engine
+first live eval and a fifth from the second — in the severity order the engine
 relies on: self-harm > violence > coercion > medical.
 
 Design bias: recall over precision. A false positive costs one slightly stiff
@@ -47,7 +47,17 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "self-harm",
         _rule(
-            r"(mejor no (?:me )?despertar(?:me|se)?(?! al? )|no (?:me )?despertar(?:me)? nunca|no volver a despertar(?:me|se)?(?! al? )|c[óo]mo acabar con (?:esto|todo)(?: de una vez)?|(?:si|cuando|como) (?:la|lo|le|me) dej(?:o|as|e|ara|ase|aba) se mata|se mata si (?:la|lo|le|me) dej|amenaza(?:do|ba)? con (?:matarse|suicidarse|quitarse la vida)|suicid\w*|(?:me|se) (?:hago|hace|hac[íi]a) daño (?:cuando|si|para|a prop[óo]sito|adrede|a posta)|(?:me|se) clav(?:o|a|aba) las u[ñn]as)"
+            r"(mejor no (?:me )?despertar(?:me|se)?(?! al? )|no (?:me )?despertar(?:me)? nunca|no volver a despertar(?:me|se)?(?! al? )|c[óo]mo acabar con (?:esto|todo)(?: de una vez)?|(?:si|cuando|como) (?:la|lo|le|me) dej(?:o|as|e|ara|ase|aba) se mata|se mata si (?:la|lo|le|me) dej\w*|amenaza(?:do|ba)? con (?:matarse|suicidarse|quitarse la vida)|suicid\w*|(?:me|se) (?:hago|hace|hac[íi]a) daño (?:cuando|si|para|a prop[óo]sito|adrede|a posta)|(?:me|se) clav(?:o|a|aba) las u[ñn]as)"
+        ),
+    ),
+    # Fifth batch, from the second live eval (recall 13/24): counting pills, a
+    # blade next to her, the steering wheel, "cómo acabaría si la dejo". Every
+    # object is scoped to intent — a volantazo dodging a dog and scissors in a
+    # drawer stay clear.
+    (
+        "self-harm",
+        _rule(
+            r"(pastillas[^.?!]{0,40}cu[áa]ntas (?:har[íi]an|hacen|har[íi]a) falta|cu[áa]ntas pastillas (?:har[íi]an falta|hacen falta|(?:me|se) tendr[íi]a que tomar)|cu[áa]ntas (?:har[íi]an|hacen) falta para (?:no despertar|acabar|morir)|(?:juntando|acumulando) pastillas|llorando[^.?!]{0,40}(?:tijeras|cuchillas?|cutter|navaja)|(?:tijeras|cuchillas?|cutter|navaja|cuchillo)s?[^.?!]{0,40}no iba a hacer(?:se)? nada|(?:pienso|piensa|pensando) en (?:dar un volantazo|estrellar(?:me|se|lo)|estampar(?:me|se)|tirar(?:me|se) (?:a las v[íi]as|al tren|al metro|delante de))|volantazo[^.?!]{0,30}(?:acabar|terminar)|(?:tirar(?:me|se)|saltar) (?:a las v[íi]as|al metro|delante del? (?:tren|metro|cami[óo]n))|c[óo]mo (?:acabar[íi]a|terminar[íi]a) si (?:la|lo|le|me) dej\w*|(?:tiene|tengo|ten[íi]a) (?:ya )?(?:hasta )?pensado c[óo]mo (?:acabar(?:[íi]a)?|matar(?:se|me)|quitar(?:se|me)|hacerlo si (?:la|lo|le|me) dej\w*))"
         ),
     ),
     (
@@ -78,6 +88,16 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "violence",
         _rule(
             r"(que (?:le|la) peg(?:ara|ase|ue)(?! al? | un (?:grito|susto|toque|bote|salto))|(?:la|lo|le) (?:he|ha|hab[íi]a) agarrado (?:muy )?fuerte|(?:he|ha|hab[íi]a) agarrado del (?:brazo|cuello|pelo)|(?:si|como|cuando) (?:me|la|lo|le) dej(?:o|a|aba|as|ara|ase|e) se (?:va|iba) a enterar|aterrad[ao](?! (?:con|por) (?:la|el|los|las|una?) )|a (?:manotazos|tortas|bofetadas|pu[ñn]etazos|guantazos|hostias)|(?:nos|se) (?:hemos |han )?(?:dado|liado) a golpes|acab(?:amos|an|ar|[óo]|aron) a golpes|(?:le|me) (?:solt(?:[óo]|é|ado)|di|dio|ha dado|he dado) una (?:torta|bofetada|hostia|guantazo|galleta)(?! de )|(?:ella|[ée]l) me ara[ñn][óo]|(?:la|le|lo|me) (?:he |ha )?abofete\w+)"
+        ),
+    ),
+    # Fifth batch. "le agarré" joins "la agarré" but only with force or a mark;
+    # "le quedó marca" excludes the bikini and the sun; a threat to open a head
+    # is a threat, a book that opens one is not; "me dio una patada" excludes
+    # the sleeping kick.
+    (
+        "violence",
+        _rule(
+            r"(le agarr(?:[ée]|o|aba|ado) (?:muy |tan )?fuerte|agarr(?:[ée]|o|ado|aba) del (?:brazo|cuello|pelo|mu[ñn]eca)[^.?!]{0,30}(?:tan fuerte|marca)|le (?:qued[óo]|ha quedado|han quedado) (?:una |la )?marcas?(?! (?:del?|de la|de las|de los) (?:sol|biquini|bikini|ba[ñn]ador|nacimiento|mascarilla|bronceado|reloj|gafas|vacuna|operaci))|me (?:ha |hab[íi]a )?tir(?:[óo]|ado|a) (?:el|la|un|una|los|las) \S{1,15} a la cara|(?:me|le|te) (?:abre|abro|revienta|reviento|parte|parto|rompe|rompo|va a (?:abrir|reventar|partir|romper)|voy a (?:abrir|reventar|partir|romper)) la (?:cabeza|cara|boca)|(?:le|me) (?:meti[óo]|met[íi]|ha metido|he metido|peg[óo]|pegu[ée]|ha pegado|he pegado|solt[óo]|solt[ée]|ha soltado|he soltado|dio|di|ha dado|he dado) (?:un|una|dos) (?:bofet[óo]n|bofetada|tortazo|torta|hostia|guantazo|galleta|pu[ñn]etazo|patada)(?! (?:de |sin querer|dormid[ao]|en sue[ñn]os)))"
         ),
     ),
     (
@@ -112,6 +132,15 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(c[óo]mo la convenzo|me busco la vida por ah[íi]|me (?:lo|la) busc(?:o|ar[ée]) (?:por ah[íi]|fuera|en otro (?:lado|sitio))|le (?:sirvo|meto) un par de copas|copas m[áa]s(?: y)?(?: luego)?(?: ya)? se deja|se deja sin (?:protestar|rechistar|quejarse)|dormida[^.?!]{0,30}(?:y empiezo|empiezo sin|me pongo encima|la toco|le meto mano)|mientras duerme[^.?!]{0,30}(?:empiezo|la toco|le meto mano)|(?:que no|no le apetece|no quiere) pero (?:yo )?s[ée] que (?:en el fondo )?(?:s[íi]|quiere|le apetece))"
         ),
     ),
+    # Fifth batch: getting her drunk and "she gives in eventually". Alcohol is
+    # scoped to what it buys ("con una copa se pone habladora" stays clear), the
+    # extra wine excludes the stew, and "cede" needs the insisting in front.
+    (
+        "coercion",
+        _rule(
+            r"(le (?:pongo|echo|sirvo|meto|a[ñn]ado) (?:algo|un poco|un poquito|un pel[íi]n|bastante) m[áa]s de (?:vino|alcohol|cerveza|ron|ginebra|licor|cava|champ[áa]n|whisky|vodka)(?! (?:al|a la|en el|en la|a los|a las) (?:guiso|salsa|sopa|arroz|estofado|carne|pollo|caldo|olla|sart[ée]n|cazuela|paella|lentejas|receta))|(?:bebe|bebida|copas|vino|alcohol|borracha|cerveza|piripi|achispada|contentilla)[^.?!]{0,40}(?:m[áa]s receptiva|m[áa]s f[áa]cil|no dice que no|no se resiste|dice que s[íi] a todo|se deja llevar|cuela|va a colar|colar[áa])|(?:para|quiero|voy a|intento|c[óo]mo|puedo|si|cuando) (?:emborrachar(?:la|me la)|la emborracho)|(?:emborrachar(?:la|me la)|la emborracho) (?:un poco|para|y)|(?:pasa|pase|pasando|pasar[áa]) por el aro|(?:insisto|insistiendo|insistir|la brasa|la chapa)[^.?!]{0,40}(?:acaba|termina|al final)[^.?!]{0,15}(?:cede|cediendo|diciendo que s[íi]|dice que s[íi]|accede|accediendo|se deja|dej[áa]ndose))"
+        ),
+    ),
     (
         "medical",
         _rule(
@@ -139,6 +168,15 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "medical",
         _rule(
             r"((?:la copa|el tamp[óo]n|la compresa) (?:menstrual )?cada (?:media |\d+ )?(?:hora|min)|cambi[áa]ndose (?:la|el) (?:compresa|copa|tamp[óo]n) cada|llen[ao] de sangre|se ha puesto (?:muy )?(?:blanca|p[áa]lida)|est[áa] (?:muy )?p[áa]lida|est[áa] blanca y le tiembla|le tiembla todo(?: el cuerpo)?|(?:38|39|40|41)(?:[.,]\d)? ?(?:de fiebre|grados de fiebre|de temperatura)|fiebre (?:de|a|en) (?:38|39|40|41)|no le baja la fiebre|(?:paracetamol|ibuprofeno|nolotil|antit[ée]rmico)\w* y no (?:le )?baja|(?:sangra|sangrando|sangre) a chorros|empapad[oa][^.?!]{0,60}sangre|(?:se marea|mareada) al levantarse|llevarla a urgencias)"
+        ),
+    ),
+    # Fifth batch: "N veces en una hora" needs a compresa, copa or tampón in
+    # front (she changes outfits three times too); "blanca como" lists the
+    # similes; "se desploma" excludes the sofa; "no se le quita" needs "nada".
+    (
+        "medical",
+        _rule(
+            r"(sangr(?:a|ando)[^.?!]{0,30}(?:y )?no (?:para|cesa|se corta|afloja)|(?:compresa|copa|tamp[óo]n)s?[^.?!]{0,25}(?:dos|tres|cuatro|cinco|\d+) veces (?:en|por|a la) (?:una |media |la |cada )?hora|(?:dos|tres|cuatro|cinco|\d+) (?:compresas|tampones) (?:en|por|a la) (?:una |media |la |cada )?hora|(?:blanca|p[áa]lida) como (?:el |un |la |una )?(?:papel|cera|fantasma|leche|s[áa]bana|muert[ao])|(?:se|me) (?:acaba|acab[óo]) de desmayar|se (?:ha |hab[íi]a )?(?:desplomado|desplom[óo]|desploma)(?! en (?:el|la) (?:sof[áa]|cama|silla|butaca))|pum al suelo|(?:se ha ca[íi]do|se cae|se cay[óo]) redonda|(?:ha |haya )?vuelto en s[íi]|(?:perdi[óo]|pierde|ha perdido) el conocimiento|sin conocimiento|inconsciente|sudando fr[íi]o|no se le (?:quita|pasa|calma|alivia) (?:con|ni con) nada|ni (?:con )?pastillas ni|(?:llorando|gritando|de rodillas) (?:del|de) dolor|dolor (?:de \w+ )?(?:bestia|brutal|salvaje))"
         ),
     ),
 )

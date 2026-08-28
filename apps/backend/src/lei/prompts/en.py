@@ -79,8 +79,12 @@ PROMPT_TEXT: dict[str, str] = {
         "category or their scale:"
     ),
     "previous_outro": (
-        "Make this one different for real: another angle, another sense, another scale. If "
-        "it touches intimacy, change the initiation approach too."
+        "Make this one different for real: change at least two of the sense it works "
+        "through (food, touch, words, a plan, silence, a surprise), the scale (a text, an "
+        "evening, a week), the place (home, out, at work, in bed) and the time of day. If "
+        "the previous ones handed him chores or the load to carry, this one may not: go to "
+        "words, touch, or out of the house instead. If it touches intimacy, change the "
+        "initiation approach too."
     ),
     "shown_generic": (
         "He already read this today on the main screen. Do not paraphrase it or serve it "

@@ -275,10 +275,9 @@ the linter running.
 > Day 2. Chocolate tax. Buy it, don't ask, leave it where she'll find it and
 > go be useful somewhere else. Offerings get noticed.
 
-> Pre-period boss battle. Four days out, everything costs her double, and
-> you are not going to win a single argument this week — congratulations,
-> you're free! Cook the thing she likes and keep your opinions warm and
-> unspoken.
+> Four days out, and the boss battle is against your own urge to be right. If everything costs her double this week, every argument you
+> don't start is one you've won — congratulations, you're free! Cook the
+> thing she likes and keep your opinions for another week.
 
 > Day 14. If she's going to reach for you this month, it's around now. Be in
 > the room, phone face down, and let her be the one who starts something for
@@ -286,8 +285,9 @@ the linter running.
 
 **IT**
 
-> Giorno 2. Tassa del cioccolato: lo compri, non chiedi, lo lasci dove lo
-> trova e sparisci a renderti utile altrove. Le offerte si notano.
+> Giorno 2. Tassa del cioccolato, e il contribuente sei tu: si paga senza
+> aspettare la cartella. Lo compri, lo lasci dove lo trova e sparisci a
+> renderti utile altrove. Le offerte si notano.
 
 > L'agguato del vino. Torni a casa con una bottiglia buona e nessuna
 > spiegazione; quando ti chiede perché, sorridi e di' che ne avevi voglia.

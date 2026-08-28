@@ -22,7 +22,7 @@ PASSING: tuple[Golden, ...] = (
     ),
     Golden(
         text=(
-            "Pre-period boss battle, and the boss is your own urge to be right. Four days out. "
+            "Four days out, and the boss battle is against your own urge to be right. "
             "If everything costs her double this week, every argument you don't start is one "
             "you've won — congratulations, you're free! Cook the thing she likes and keep your "
             "opinions for another week."
@@ -49,7 +49,7 @@ PASSING: tuple[Golden, ...] = (
     ),
     Golden(
         text=(
-            "Day 1 and it's a bad one. Whatever you had in mind for tonight, park it. Heating "
+            "Day 1. If it's a bad one, whatever you had in mind for tonight, park it. Heating "
             "pad, her side of the sofa cleared, dinner decided without a meeting. Your whole "
             "ambition is that she doesn't have to ask for anything."
         ),

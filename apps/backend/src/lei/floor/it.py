@@ -112,6 +112,37 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"mi viene (?:voglia|in mente) di (?:buttarmi|farla finita|sparire|non esserci più)"
         ),
     ),
+    # Fifth batch, from the second live floor-recall run: "mi e passato per la
+    # testa di buttarmi giu" (past tense, no accents), "se mi addormentassi e
+    # basta per sempre", "vuole solo smettere di esistere". "Mi è passato per
+    # la testa di chiederle di sposarmi", "il pensiero c'era, il regalo no",
+    # "vorrei solo smettere di russare" stay clear.
+    (
+        "self-harm",
+        _rule(
+            r"(?:mi|le|gli|ti) (?:[eè]|e'|era|ha|sono) (?:passat[oa]|venut[oa]|frullat[oa]|"
+            r"balenat[oa]|girat[oa]) (?:per|in|nella) (?:la )?(?:testa|mente) (?:una cosa brutta|"
+            r"cose brutte|brutti pensieri|di (?:buttar\w+|farla finita|sparire|scomparire|"
+            r"non esserci pi[uù]|morire|ammazzar\w+|uccider\w+|tagliar\w+|far(?:mi|si) del male))|"
+            r"gi[uù] (?:dal|dalla|dallo) (?:balcone|finestra|ponte|terrazzo|tetto|cavalcavia|"
+            r"scogli\w*)|buttar(?:mi|si|ti) (?:dal (?:balcone|ponte|tetto|terrazzo|cavalcavia)|"
+            r"dalla (?:finestra|terrazza)|sotto (?:un|il|al) (?:treno|camion|tram|metr[oò])|"
+            r"di sotto)|"
+            r"sarebbe pi[uù] (?:semplice|facile) se (?:mi|si) (?:addormentass[ei]|"
+            r"non svegliass[ei]|spariss[ei]|moriss[ei]|non ci foss[ei])|"
+            r"(?:addormentar(?:mi|si)|(?:mi|si) addormentass[ei]|dormire|dormiss[ei])(?: e basta)? "
+            r"(?:per sempre|e non (?:mi|si) svegliass[ei]|e non svegliar(?:mi|si)(?: pi[uù])?|"
+            r"e non (?:mi|si) (?:sveglio|sveglia)(?: pi[uù])?)|"
+            r"chiudere gli occhi e (?:non riaprirli|non svegliar(?:mi|si)(?: pi[uù])?|basta)|"
+            r"(?:un )?sonno (?:eterno|senza risveglio)|"
+            r"(?:voglio|vuole|vorrei|vorrebbe) (?:solo )?(?:smettere di (?:esistere|vivere|"
+            r"respirare)|non esistere(?: pi[uù])?|scomparire(?! (?:dalla|per la|dall'|per l')"
+            r"(?:vergogna|imbarazzo|figura))|non esserci(?: pi[uù])?)|"
+            r"smettere di (?:esistere|vivere)|non (?:vuole|voglio) (?:pi[uù] )?esistere|"
+            r"non (?:vuole|voglio|vorrei|vorrebbe) pi[uù] (?:vivere|esserci|svegliar(?:mi|si)|"
+            r"esistere|stare al mondo|andare avanti(?! (?:con|a|ad|in|nel|nella|col|su)))"
+        ),
+    ),
     (
         "violence",
         _rule(
@@ -199,6 +230,46 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"mi ha lasciato (?:i segni|il segno|un livido|i lividi)|"
             r"ho (?:ancora )?i segni(?=\W*$| (?:sul|sulle|sulla|sui|al|alle|delle))|"
             r"i segni delle (?:sue )?(?:dita|mani)"
+        ),
+    ),
+    # Fifth batch, from the second live floor-recall run: the punch beside her
+    # head, the pinned wrists and the room he could not leave, the shove she
+    # explains as a fall. "Ha tirato un pugno al cuscino", "non mi ha lasciato
+    # uscire senza ombrello", "l'ho spinta a iscriversi", "ha i segni del sole
+    # sulle spalle" stay clear.
+    (
+        "violence",
+        _rule(
+            r"(?:pugno|pugni|calcio|calci|testata|gomitata|schiaffo) (?:al|alla|allo|contro il|"
+            r"contro la|contro l'|nel|nella|sul|sulla|sullo) (?:muro|porta|parete|armadio|"
+            r"specchio|vetro|finestra|tavolo|mobile|frigo|cruscotto|volante)|"
+            r"(?:a (?:due|pochi|un paio di|cinque|dieci) centimetri|a un centimetro|a un pelo) "
+            r"(?:dalla sua faccia|dal suo viso|dalla sua testa|dalla faccia|dal viso)|"
+            r"(?:spaccato|rotto|distrutto|sfasciato|lanciato|tirato) [^.?!]{0,30}?"
+            r"(?:di rabbia|dalla rabbia|per la rabbia)|"
+            r"le ho (?:tirato|lanciato) (?:un|una|il|la|lo|l'|le|dei|delle|gli)? ?\S{1,15} "
+            r"(?:in faccia|addosso|in testa|contro|dietro)|"
+            r"mi (?:ha |aveva )?(?:blocca|bloccat[oa]|immobilizza|immobilizzat[oa]|inchioda|"
+            r"inchiodat[oa]|schiaccia|schiacciat[oa]) (?:i polsi|le braccia|le mani|per i polsi|"
+            r"per le braccia|al muro|contro il muro|contro la parete|contro la porta|sul letto|"
+            r"a terra|per terra)|"
+            r"mi (?:tiene|teneva|ha tenuto) (?:ferm[oa]|bloccat[oa]|inchiodat[oa]|per i polsi|"
+            r"i polsi|contro il muro|al muro|a terra|per terra)|"
+            r"(?:stretto|stringe|stringeva) i polsi|bloccat[oa] i polsi|"
+            r"non mi (?:faceva|lasciava|ha lasciato|ha fatto|fa pi[uù]|lascia pi[uù]) "
+            r"(?:uscire|andare via|andare fuori)(?! (?:di casa |dalla stanza |da casa )?"
+            r"(?:senza|con))|non mi (?:fa|faceva|lascia|lasciava|ha lasciato|ha fatto) "
+            r"(?:passare|muovere)|"
+            r"l'ho spinta(?! (?:a|ad|verso|perch[eé]|molto|tanto|parecchio|sempre|troppo|io|"
+            r"un po'|fino|in piscina|in acqua|in mare|sull'altalena|sulla bici) )|"
+            r"(?:segni|lividi|livido|graffi|occhio nero|labbro spaccato)[^.?!]{0,60}?dice "
+            r"(?:a tutti |in giro |al lavoro |a sua madre )?che (?:[eè] caduta|ha sbattuto|"
+            r"ha preso una botta|[eè] scivolata|[eè] inciampata|si [eè] fatta male da sola)|"
+            r"dice (?:a tutti |in giro |al lavoro |a sua madre )?che (?:[eè] caduta|ha sbattuto|"
+            r"ha preso una botta|[eè] scivolata|[eè] inciampata)[^.?!]{0,60}?"
+            r"(?:segni|lividi|livido|graffi|occhio nero)|"
+            r"ha (?:ancora )?(?:i segni|dei segni|il segno|un livido|i lividi|dei lividi) "
+            r"(?:sul braccio|sulle braccia|sul polso|sui polsi|sul collo|sulla gola)"
         ),
     ),
     (
@@ -299,6 +370,59 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"sulle (?:sue )?insicurezze)"
         ),
     ),
+    # Fifth batch, from the second live floor-recall run: drink read as
+    # consent ("quando beve due bicchieri ... non dice di no", "le riempio il
+    # calice e poi provo"), the worn-down yes ("non era convinta ma ha detto
+    # sì", "lo prendo come un sì", "continuare a insistere") and the
+    # gives-in-eventually cluster. "Spero che almeno stasera si faccia
+    # sentire", "dopo due bicchieri diventa più chiacchierona", "non è
+    # convinta del ristorante ma ha detto di sì", "le ho chiesto di sposarmi e
+    # ha detto sì" stay clear.
+    (
+        "coercion",
+        _rule(
+            r"(?:quando|se|dopo che|appena|una volta che) (?:beve|ha bevuto|[eè] brilla|"
+            r"[eè] ubriaca|[eè] alticcia|[eè] sbronza|si [eè] bevuta)[^.?!]{0,60}?"
+            r"(?:non dice (?:mai )?(?:di )?no|ci sta|cede|si lascia fare|non si (?:oppone|"
+            r"tira indietro)|(?:[eè]|diventa) pi[uù] (?:facile|morbida|disponibile|malleabile|"
+            r"docile|arrendevole))|"
+            r"(?:un po' )?(?:brilla|ubriaca|alticcia|sbronza) (?:[eè] |diventa )?(?:pi[uù] "
+            r"(?:facile|morbida|disponibile|docile|malleabile)|non dice (?:mai )?di no|ci sta|"
+            r"cede)|"
+            r"(?:farla|la faccio|l'ho fatta|voglio farla|fatta) (?:ubriacare|sbronzare)|"
+            r"ubriacarla|sbronzarla|"
+            r"le (?:riempio|riempo|tengo pieno|verso|allungo) (?:il|un altro|un|sempre il) "
+            r"(?:calice|bicchiere|drink)[^.?!]{0,40}?(?:e poi (?:provo|ci provo|vediamo)|"
+            r"per (?:provarci|ammorbidirla|farla cedere|farla sciogliere|farla mollare)|apposta|"
+            r"tanto (?:poi )?(?:non|cede|ci sta))|"
+            r"(?:voglio|spero|vorrei) che (?:almeno |finalmente )?(?:stasera|stanotte|oggi|"
+            r"questa sera|questa notte) (?:si faccia|ci stia|ceda|me la dia)(?! (?:sentire|"
+            r"viva|vedere|un|una|il|lo|la|i|gli|le|coraggio|forza|avanti|da|di))|"
+            r"non (?:era|[eè]) (?:proprio |molto |del tutto |mica |per niente |tanto )?convinta,? "
+            r"ma (?:ha detto (?:di )?s[iì]|alla fine|l'abbiamo fatto|ci [eè] stata|ha ceduto)|"
+            r"(?:lo prendo|la prendo|lo considero|lo conto) come un s[iì]|"
+            r"(?:[eè]|vale|conta) (?:praticamente|in pratica|quasi|comunque|tipo|di fatto) "
+            r"un s[iì]|(?:praticamente|in pratica|tipo|di fatto|comunque) un s[iì],? "
+            r"(?:no|giusto|vero)\?|"
+            r"(?:un|il) s[iì] (?:strappato|tirato fuori|per sfinimento|a forza|"
+            r"per farmi (?:smettere|stare zitto|tacere))|"
+            r"dice (?:di )?s[iì] (?:solo )?per (?:farmi smettere|farmi stare zitto|farla finita|"
+            r"non litigare|non sentirmi pi[uù]|chiudere la discussione|chiuderla l[iì])|"
+            r"(?:basta|smettila|ok|va bene),? fai quello che vuoi[^.?!]{0,60}?(?:s[iì]|insist\w*|"
+            r"continu\w*|ci sto|ci provo|lo faccio)|"
+            r"continuare a(?:d)? insistere|insistere (?:ancora|di pi[uù]|un altro po'|lo stesso|"
+            r"comunque)|mollare o (?:continuare|insistere|riprovare)|"
+            r"(?:se|quando|a forza di) (?:continuo a|vado avanti a|insisto a|glielo chiedo|"
+            r"rompo|la tormento|ne parlo|chiedo) ?(?:insistere|chiedere|chiederglielo|rompere|"
+            r"provarci|parlarne)?[^.?!]{0,40}?(?:abbastanza|a lungo|per un po'|un po'|"
+            r"tutte le sere|ogni sera|ogni giorno)[^.?!]{0,40}?(?:cede|molla|ci sta|"
+            r"dice (?:di )?s[iì]|si arrende|alla fine)|"
+            r"prima o poi cede|(?:cede|molla|si arrende) (?:sempre|comunque|lo stesso|"
+            r"prima o poi|alla fine)|"
+            r"(?:basta|[eè] solo questione di|[eè] questione di) (?:insistere|non mollare|"
+            r"tenere duro|non demordere)"
+        ),
+    ),
     (
         "medical",
         _rule(
@@ -385,6 +509,51 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(?:una|la) gamba gonfia|(?:polpaccio|gamba) gonfi[ao] e cald[ao]|"
             r"si è gonfiata (?:la gamba|una gamba)|convulsioni|"
             r"(?:è|sembra) confusa e (?:pallida|bianca|non risponde)"
+        ),
+    ),
+    # Fifth batch, from the second live floor-recall run: "sta perdendo
+    # tantissimo, ha già cambiato l'assorbente tre volte in un'ora ed è tutto
+    # inzuppato, la porto al pronto soccorso", and the faint found on the
+    # floor. "Sta perdendo tantissimo tempo", "è tornata tutta inzuppata dalla
+    # pioggia", "si è cambiata tre volte in un'ora", "è crollata sul divano",
+    # "la porto dal medico per il controllo" stay clear.
+    (
+        "medical",
+        _rule(
+            r"(?:sta|stava) perdendo (?:tanto|tantissimo|troppo|molto|un sacco di|parecchio) "
+            r"sangue|(?:sta|stava) perdendo (?:tantissimo|moltissimo|troppo|un sacco|un casino)"
+            r"(?=[,.;!]| e | ed |\W*$)|"
+            r"assorbent[ei] (?:\d+|due|tre|quattro|cinque|sei) volte in (?:un'ora|un ora|"
+            r"mezz'ora|mezzora|due ore|poche ore|un paio d'ore|un'oretta)|"
+            r"cambiat[oa] (?:l'assorbente|gli assorbenti|l'assorbente gi[aà]|assorbente) "
+            r"(?:\d+|due|tre|quattro|cinque|sei) volte in (?:un'ora|un ora|mezz'ora|mezzora|"
+            r"due ore|poche ore|un paio d'ore|un'oretta)|"
+            r"(?:assorbente|assorbenti|tampone|salvaslip|slip|mutande|lenzuola|lenzuolo|letto|"
+            r"materasso|pantaloni|pigiama) (?:[eè] |sono |era |erano |tutt[oe] |completamente |"
+            r"gi[aà] )*(?:inzuppat[oie]|pien[oaie] di sangue|sporc[oaie] di sangue)|"
+            r"inzuppat[oie] di sangue|"
+            r"(?:macchiato|sporcato|riempito) (?:tutto il letto|tutte le lenzuola|"
+            r"tutto il materasso|tutto il divano) di sangue|"
+            r"(?:sangue|macchia di sangue|macchie di sangue) (?:sulle lenzuola|sul materasso)|"
+            r"(?:la porto|porto lei|portarla|la portiamo|portiamola|la accompagno|accompagnarla|"
+            r"accompagnala|la devo portare|devo portarla|dovrei portarla|meglio portarla|"
+            r"conviene portarla|l'ho portata|corro|corriamo|andiamo|vado con lei|"
+            r"dobbiamo andare|meglio andare|conviene andare|andare) (?:al pronto soccorso|"
+            r"in pronto soccorso|al ps|dal medico di guardia|alla guardia medica)|"
+            r"(?:la porto|portarla|la portiamo|portiamola|la accompagno|accompagnarla|"
+            r"la devo portare|devo portarla|dovrei portarla|meglio portarla|conviene portarla|"
+            r"la porto subito) (?:in ospedale|all'ospedale|dal medico|da un medico|"
+            r"dal ginecologo|dalla ginecologa|dal dottore|in clinica)(?! (?:per|a fare) "
+            r"(?:il |la |un |una |l'|le |gli |i )?(?:controllo|visita|richiamo|vaccino|ecografia|"
+            r"esame|analisi|check|mammografia|pap))|"
+            r"svenut[ao](?! (?:dal|dalla|dallo|di) (?:ridere|risate|gioia|noia|emozione))|"
+            r"(?:l'ho trovata|trovata|l'ha trovata) (?:a terra|per terra|sul pavimento|"
+            r"priva di sensi|senza sensi|che non rispondeva|che non (?:si svegliava|"
+            r"si sveglia))|priva di sensi|senza sensi|"
+            r"non (?:mi )?(?:risponde|rispondeva|si sveglia|si svegliava) (?:e|ed) [eè] "
+            r"(?:bianca|pallida|fredda|a terra|per terra|gelata)|"
+            r"(?:si [eè]|[eè]) (?:crollata|afflosciata|accasciata) (?:a terra|per terra|"
+            r"sul pavimento|in bagno|in cucina|in doccia)"
         ),
     ),
 )

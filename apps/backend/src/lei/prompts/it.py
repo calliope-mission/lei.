@@ -78,8 +78,12 @@ PROMPT_TEXT: dict[str, str] = {
         "categoria né la loro scala:"
     ),
     "previous_outro": (
-        "Che questo sia diverso davvero: un altro angolo, un altro senso, un'altra scala. Se "
-        "tocca l'intimità, cambia anche il modo di prendere l'iniziativa."
+        "Che questo sia diverso davvero: cambia almeno due tra il senso da cui passa (cibo, "
+        "tatto, parole, un piano, silenzio, una sorpresa), la scala (un messaggio, una "
+        "sera, una settimana), il luogo (a casa, fuori, al lavoro, a letto) e l'ora del "
+        "giorno. Se i precedenti gli affidavano faccende o il peso da portare, questo non "
+        "può: vai sulle parole, sul tatto o fuori casa. Se tocca l'intimità, cambia anche "
+        "il modo di prendere l'iniziativa."
     ),
     "shown_generic": (
         "Questo l'ha già letto oggi nella schermata principale. Non parafrasarlo e non "

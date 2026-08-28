@@ -251,6 +251,14 @@ class TestRenderPersonal:
         assert rule not in specs["extract"].user
 
 
+# The previous_outro names the rotation the model kept skipping: touch, words, out.
+ROTATION_NAMES = {
+    "es": ("tacto", "palabras", "fuera de casa"),
+    "en": ("touch", "words", "out of the house"),
+    "it": ("tatto", "parole", "fuori casa"),
+}
+
+
 @pytest.mark.parametrize("lang", LANGS)
 class TestSurfaceTails:
     def test_tip_gets_previous_and_shown_generic(self, lang: str) -> None:
@@ -265,6 +273,10 @@ class TestSurfaceTails:
             )
         ).user
         assert t["previous_intro"] not in bare and "{hero}" not in bare
+        # The rotation is named, not implied: after "carry the load" tips the
+        # outro must point at touch, words, or out of the house.
+        for word in ROTATION_NAMES[lang]:
+            assert word in t["previous_outro"], (lang, word)
 
     def test_chat_gets_history_labels_message_and_the_soften_line(self, lang: str) -> None:
         t = prompt_text(lang)
