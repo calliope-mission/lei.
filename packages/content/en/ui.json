@@ -94,6 +94,36 @@
     "subprocessors": "Who handles the data",
     "version": "Version"
   },
+  "account": {
+    "signedOut": "Signed out. Everything stays on this phone.",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "sendCode": "Send a code",
+    "codePlaceholder": "The code from the email",
+    "verify": "Confirm",
+    "google": "Continue with Google",
+    "signOut": "Sign out",
+    "upgradeBody": "With an account, what you tell me follows you from one phone to the next, encrypted before it leaves this one.",
+    "syncOff": "Not syncing. Everything lives on this phone.",
+    "syncing": "Syncing.",
+    "synced": "Up to date on all your phones.",
+    "conflict": "Another phone wrote first. Trying again.",
+    "restoreTitle": "Your code",
+    "restoreBody": "This phone has no key. Type the code I gave you on the other one and I bring it all over.",
+    "restoreCode": "Recovery code",
+    "restore": "Restore",
+    "restoreFailed": "That code opens nothing. Check it again."
+  },
+  "recovery": {
+    "title": "Write this down",
+    "body": "This code is the only key to what you have told me. I can't recover it. A new phone without it starts blank.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "saved": "I've saved it",
+    "newCode": "New recovery code",
+    "newCodeWarning": "The old code stops working. Your other phones will ask for this one.",
+    "lostBody": "Lose the code and the phone and it is all gone. There is no back door."
+  },
   "disclosure": {
     "title": "Before we start",
     "body": "lei. is an AI, not a doctor. For adults. She should know you keep it.",

@@ -1,0 +1,127 @@
+/*
+ * Styles for the public /for-her pages. A same-origin stylesheet rather than
+ * an inline <style> because public/_headers sets style-src 'self', which
+ * blocks inline styles. public/ is exempt from the one-hex-file rule (see
+ * public/README.md); these values must equal src/styles/tokens.css.
+ */
+
+:root {
+  --ink: #170D0F;
+  --ink-deep: #0F0809;
+  --cream: #FBEFE4;
+  --ember: #E4572E;
+  --gold: #F2C879;
+  --clay: #B98B76;
+  --cream-25: rgba(251, 239, 228, 0.25);
+}
+
+html {
+  background: var(--ink);
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.wordmark {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1;
+  margin: 0 0 0.5rem;
+}
+
+.wordmark span {
+  color: var(--ember);
+}
+
+.langs {
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clay);
+  margin: 0 0 2.5rem;
+}
+
+.langs a {
+  color: var(--clay);
+  text-decoration: none;
+}
+
+.langs a:hover,
+.langs a:focus {
+  color: var(--gold);
+}
+
+h1 {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  margin: 0 0 1.25rem;
+}
+
+h2 {
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 2.25rem 0 0.6rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+li {
+  margin: 0 0 0.4rem;
+}
+
+a {
+  color: var(--gold);
+}
+
+.rule {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ember), var(--gold), transparent);
+  margin: 2.5rem 0;
+}
+
+.card {
+  background: var(--ink-deep);
+  border-radius: 22px;
+  padding: 1.25rem 1.25rem 0.25rem;
+  margin: 0 0 1rem;
+}
+
+.muted {
+  color: var(--clay);
+  font-size: 0.875rem;
+}
+
+.muted a {
+  color: var(--clay);
+}

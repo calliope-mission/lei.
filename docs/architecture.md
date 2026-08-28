@@ -23,9 +23,9 @@ names); if they disagree, the test is right and this page is amended.
         │ JWT + typed intent      │ auth (anon/OTP/Google), vault rows (ciphertext), consents
         ▼                         ▼
  Cloudflare Worker (gateway)   Supabase eu-north-1
-   JWT via JWKS (3-valued)       auth.users · vault · consents (RLS)
+   JWT via JWKS (3-valued)       auth.users · vault · consents (RLS, authenticated only)
    Quota DO: per-user + global   delete_own_account() RPC (security definer)
-   CORS · 64 KB cap · no body logs
+   CORS · 64 KB cap · no body logs   pg_cron: anonymous sweep, 30 days
         │ x-internal-token (TLS)
         ▼
  Fly.io ams — FastAPI container (Docker)
@@ -80,8 +80,8 @@ apps/backend/                uv, FastAPI; Dockerfile (context = repo root); fly.
   src/lei/{schemas,prompts,model,pipeline,server,main,content,telemetry}.py
   src/lei/voice/{es,en,it}.py goldens/{es,en,it}.py lint/{engine,es,en,it}.py floor/{engine,es,en,it,responses}.py
   src/lei/evals/{deterministic,judges,personas,redteam,run_live}.py   tests/
-supabase/config.toml (Phase 4)  migrations/{0001_init.sql (applied, verbatim), 0002_vault_only.sql}
-scripts/{smoke.py,rls_check.py}
+supabase/config.toml  seed.sql (empty)  migrations/{0001_init.sql (applied, verbatim), 0002_vault_only.sql}
+scripts/{smoke.py,rls_check.py,icons.py}
 docs/  .github/workflows/{ci,deploy,eval-llm}.yml  CLAUDE.md handoff.md product-status.md
 ```
 
@@ -209,8 +209,23 @@ chat and `seen` unioned by id; `deleted` tombstones beat re-adds. No CRDT.
 version, wrapped_dek, kdf_salt) and `consents` (kind, text_version, lang,
 accepted_at — Art. 7(1) proof, no content), both RLS own-row `to authenticated`;
 `delete_own_account()` security definer, executable by `authenticated` only.
-For anonymous users the consent receipt lives in the blob and is written to
-`consents` at upgrade.
+Grants are explicit: `authenticated` gets select/insert/update on `vault` and
+select/insert on `consents`; `anon` gets nothing, truncate included (truncate
+ignores RLS); no client can delete a row — deletion is the `auth.users`
+cascade. For anonymous users the consent receipt lives in the blob and is
+written to `consents` at upgrade. `scripts/rls_check.py` proves all of it as
+the `authenticated` and `anon` roles inside one rolled-back transaction.
+
+**The anonymous sweep.** Anonymous sessions never sync, so an anonymous
+`auth.users` row is only ever an id the gateway can count against — and a
+phone that stopped opening the app leaves one behind forever. A `pg_cron` job
+(`lei-anon-sweep`, daily at 03:17 UTC, scheduled by `0002` itself) deletes
+anonymous users created more than 30 days ago that hold no vault row. The
+vault guard is belt and braces: an upgraded user is no longer anonymous, but a
+row with a vault is never swept regardless. The migration creates the
+extension only if the server offers it, so a Postgres without `pg_cron` still
+migrates and `rls_check.py` says so instead of failing. Nothing about her is
+in the swept row: the sweep is housekeeping on ids, not data retention.
 
 **Lock** (`lock.ts`): WebAuthn platform authenticator, registered on the first
 vault write, on by default, gating render on open and after idle. A gate, not
@@ -267,7 +282,7 @@ Rollback: Pages "rollback to deployment", `wrangler rollback`,
 `fly deploy --image <prev>`; migrations forward-only with a CI `db dump` first.
 `INTERNAL_TOKEN` rotates Fly first, then the Worker.
 
-Local: `supabase start` (:54321), `vite` (:5173), `wrangler dev --local`
+Local: `supabase start` (:55321), `vite` (:5173), `wrangler dev --local`
 (:8787), `uvicorn --reload` (:8081), via `concurrently`. Scripts use `uv run`
 and `npx`; never a `.venv\Scripts` path.
 
@@ -278,8 +293,10 @@ Written down rather than discovered later.
 - **Nothing runs yet.** Phase 0 is layout, tokens, configs, the boundary tests
   and these docs. Every boundary rule has been seen to fail once on a planted
   violation; nothing else has been seen to work.
-- **`0002_vault_only.sql` is unapplied.** The live project still has the three
-  `her.` tables with smoke rows; Phase 5 dumps, then pushes.
+- **`0002_vault_only.sql` is applied locally, not live.** `supabase db reset`
+  applies both and `rls_check.py` is green against the local stack; the live
+  project still has the three `her.` tables with smoke rows until the push,
+  after a `supabase db dump` artifact.
 - **Sync is single-device-first.** Compare-and-set plus field-level merge, no
   CRDT. Correct for one phone and a laptop; a third concurrent writer is the
   upgrade trigger.

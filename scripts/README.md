@@ -5,6 +5,7 @@ Stdlib Python, run from the repo root.
 | Script | What it does | Needs |
 |---|---|---|
 | `smoke.py` | Anonymous session -> gateway -> backend -> model, end to end: 401 without a token, one tip per language, a floor hit with zero model calls, an extract, the burst 429, `/health` on both services. Exit 1 on any unexpected status. Writes nothing. | `supabase start`, `wrangler dev` in `apps/gateway`, backend on :8081 |
+| `rls_check.py` | The vault-only schema as Postgres evaluates it: as `authenticated` with JWT claims set and as `anon`. Own-row only, the compare-and-set update, consent receipts, `delete_own_account()` cascading, anon holding no privilege at all, and the `pg_cron` anonymous sweep run verbatim (skipped where pg_cron is absent). One transaction, rolled back; the DSN from `HER_DSN`/`LEI_DSN`, default the local stack. Exit 1 on any failure. | `supabase start`; `uv run --with "psycopg[binary]"` |
 | `icons.py` | Rasterises the mark from `tokens.css` into `apps/web/public/icons`. | `uv run --with pillow` |
 
 ## smoke.py

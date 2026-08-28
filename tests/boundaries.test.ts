@@ -238,7 +238,13 @@ describe('the vault is never written from a snapshot', () => {
     if (!existsSync(join(src, 'vault'))) return;
     const files = walk(WEB, CODE);
     notVacuous(WEB, files);
-    // The writer is `update` — useVault().update, store.update, writer().
-    expect(offenders(files, /\bupdate\(\s*\{/u)).toEqual([]);
+    // The writer is `update` — useVault().update, store.update, writer(). A
+    // `.update({...})` chained off a PostgREST query builder is a different
+    // verb: it writes a row of ciphertext the server already cannot read, and
+    // what it takes is columns, not the vault. So the bare call is caught by a
+    // lookbehind, and the two receivers that can hold a vault store are named.
+    expect(
+      offenders(files, /(?<![.\w])update\(\s*\{|\b(?:store|vault)\.update\(\s*\{/u),
+    ).toEqual([]);
   });
 });

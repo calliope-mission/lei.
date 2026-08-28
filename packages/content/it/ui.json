@@ -94,6 +94,36 @@
     "subprocessors": "Chi tratta i dati",
     "version": "Versione"
   },
+  "account": {
+    "signedOut": "Sessione chiusa. Resta tutto su questo telefono.",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "sendCode": "Invia un codice",
+    "codePlaceholder": "Il codice dell'email",
+    "verify": "Conferma",
+    "google": "Continua con Google",
+    "signOut": "Esci",
+    "upgradeBody": "Con un account, quello che mi racconti ti segue da un telefono all'altro, cifrato prima di uscire da questo.",
+    "syncOff": "Nessuna sincronizzazione. Vive tutto su questo telefono.",
+    "syncing": "Sincronizzo.",
+    "synced": "Aggiornato su tutti i tuoi telefoni.",
+    "conflict": "Un altro telefono ha scritto prima. Riprovo.",
+    "restoreTitle": "Il tuo codice",
+    "restoreBody": "Questo telefono non ha la chiave. Scrivi il codice che ti ho dato sull'altro e porto qui tutto.",
+    "restoreCode": "Codice di recupero",
+    "restore": "Recupera",
+    "restoreFailed": "Quel codice non apre niente. Guardalo di nuovo."
+  },
+  "recovery": {
+    "title": "Scrivilo",
+    "body": "Questo codice è l'unica chiave di quello che mi hai raccontato. Non posso recuperarlo. Un telefono nuovo senza codice parte vuoto.",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "saved": "L'ho salvato",
+    "newCode": "Nuovo codice di recupero",
+    "newCodeWarning": "Il codice vecchio smette di valere. Gli altri telefoni chiederanno questo.",
+    "lostBody": "Perdi il codice e il telefono, e perdi tutto. Non c'è una porta sul retro."
+  },
   "disclosure": {
     "title": "Prima di iniziare",
     "body": "lei. è un'IA, non una dottoressa. Per adulti. Lei dovrebbe sapere che ce l'hai.",

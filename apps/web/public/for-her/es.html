@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>lei. — una página para ella</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/for-her/for-her.css" />
+    <link rel="alternate" hreflang="en" href="/for-her/en.html" />
+    <link rel="alternate" hreflang="it" href="/for-her/it.html" />
+  </head>
+  <body>
+    <main>
+      <p class="wordmark">lei<span>.</span></p>
+      <nav class="langs" aria-label="Idioma">
+        Español · <a href="/for-her/en.html" hreflang="en">English</a> ·
+        <a href="/for-her/it.html" hreflang="it">Italiano</a>
+      </nav>
+
+      <h1>Si estás leyendo esto, probablemente él te ha enseñado esta página. O la has encontrado tú. Las dos cosas están bien.</h1>
+
+      <p>
+        Esta página es para ti. Cuenta qué es lei., qué guarda sobre ti, qué no hace y cómo se borra.
+        Está escrita en llano y no oculta nada, porque la app habla de ti y tienes derecho a saber exactamente qué hay dentro.
+      </p>
+
+      <h2>Qué es</h2>
+      <p>
+        lei. es una aplicación que usa él. Le dice en qué día de tu ciclo estás, según la fecha que él anotó,
+        y le sugiere formas de estar más atento contigo ese día: qué hacer, qué no decir, cuándo dejar espacio.
+        Parte de eso está escrito de antemano; parte lo escribe una inteligencia artificial.
+      </p>
+      <p>
+        No es una app para ti. Es una app para él, y su regla principal es que todo lo que hay en ella son notas
+        <em>para él</em>, nunca un registro <em>de ti</em>. La app le pide como condición de uso que tú sepas que la tiene.
+      </p>
+
+      <h2>Qué guarda sobre ti</h2>
+      <div class="card">
+        <ul>
+          <li>Tu nombre de pila o el apodo que él use. Sin apellidos, sin teléfono, sin correo: no los pide.</li>
+          <li>El primer día de tu última regla, y cuánto suelen durar tu ciclo y tu regla. Una fecha y dos números, sin historial.</li>
+          <li>Las notas que él escribe cuando la app le pregunta qué nota en ti, qué te gusta, qué te alegra. Cada una queda marcada como algo que él dijo o algo que la app dedujo, y él puede verlas, corregirlas o borrarlas una a una.</li>
+        </ul>
+      </div>
+      <p>
+        Todo eso se cifra en su teléfono con una clave que no sale de él. Si él ha añadido una cuenta para tener
+        una copia, lo que llega a nuestro servidor es texto cifrado: lo guardamos sin poder leerlo, y la clave
+        para abrirlo la tiene solo él.
+      </p>
+
+      <h2>Qué no hace</h2>
+      <ul>
+        <li>No lleva un registro de tu cuerpo. No hay gráficas, ni medias, ni historial.</li>
+        <li>No predice fertilidad ni embarazo, no diagnostica y no da consejo médico. No es una herramienta médica.</li>
+        <li>No dice lo que tú quieres ni lo que sientes. Cuando habla de ti, lo hace como "él te ha contado que...", nunca como un hecho.</li>
+        <li>No responde a nada que sirva para presionarte ni convencerte de nada. Ante eso se para, y muestra teléfonos de ayuda.</li>
+      </ul>
+
+      <h2>Qué sale de su teléfono</h2>
+      <p>
+        Cada vez que él pide una sugerencia, su teléfono envía el día del ciclo, la fase, tu nombre de pila y sus
+        notas a un proveedor de inteligencia artificial, una vez, para que escriba la respuesta. La fecha de tu regla
+        no viaja: viaja el día que se calcula a partir de ella. Nosotros no guardamos lo que se envía. El proveedor
+        no lo conserva más allá de su plazo de retención y no lo usa para entrenar sus modelos.
+      </p>
+      <p>
+        No te vamos a decir que es invisible. Te decimos exactamente esto, que es lo que se puede prometer de verdad.
+      </p>
+
+      <h2>Qué puede hacer él, y qué puedes pedirle</h2>
+      <p>
+        Puede enseñarte todo lo que hay guardado: cada nota es visible. Puede exportarlo. Y puede borrarlo todo,
+        en su teléfono y en nuestro servidor, con un botón: es un borrado real, inmediato, sin papelera.
+      </p>
+      <p>
+        Si no te parece bien que tenga esta app, díselo. Está hecha para que borrarla sea tan fácil como instalarla.
+      </p>
+
+      <hr class="rule" />
+
+      <h2>Si quieres hablar con nosotros</h2>
+      <p>
+        Escríbenos a {{CONTROLLER_EMAIL}}. Te diremos la verdad: lo que hay sobre ti está bajo su cuenta,
+        cifrado con una clave que no tenemos, y no podemos saber qué cuenta es. Si nos das el correo de esa cuenta,
+        o él la identifica, la borramos entera y te lo confirmamos. Tienes además derecho a reclamar ante la
+        Agencia Española de Protección de Datos (www.aepd.es).
+      </p>
+      <p class="muted">
+        Responsable del tratamiento: Oscar Arroyo Vega ("ai safe earth"), {{CONTROLLER_ADDRESS}}.
+        Quién más interviene, siempre bajo contrato: Supabase (servidores en Suecia; guarda el texto cifrado),
+        Fly.io (Ámsterdam; procesa cada petición durante un instante, sin guardarla), Anthropic (Estados Unidos;
+        escribe la respuesta), Cloudflare (sirve la web y pasa las peticiones) y Resend (solo el correo de él, para su
+        código de acceso).
+      </p>
+      <p class="muted">Para mayores de 18 años. lei. no es un producto sanitario.</p>
+    </main>
+  </body>
+</html>

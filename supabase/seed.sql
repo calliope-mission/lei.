@@ -1,0 +1,3 @@
+-- lei. — no seed data. Every row about a user is written by that user's
+-- device, as ciphertext; there is nothing truthful to plant. The file exists
+-- so the CLI stops warning that [db.seed] points at nothing.

@@ -94,6 +94,36 @@
     "subprocessors": "Quién trata los datos",
     "version": "Versión"
   },
+  "account": {
+    "signedOut": "Sesión cerrada. Todo sigue en este teléfono.",
+    "email": "Correo",
+    "emailPlaceholder": "tu@correo.com",
+    "sendCode": "Enviar un código",
+    "codePlaceholder": "El código del correo",
+    "verify": "Confirmar",
+    "google": "Continuar con Google",
+    "signOut": "Cerrar sesión",
+    "upgradeBody": "Con una cuenta, lo que me cuentes te sigue de un teléfono a otro, cifrado antes de salir de este.",
+    "syncOff": "Sin sincronizar. Todo vive en este teléfono.",
+    "syncing": "Sincronizando.",
+    "synced": "Al día en todos tus teléfonos.",
+    "conflict": "Otro teléfono escribió antes. Vuelvo a intentarlo.",
+    "restoreTitle": "Tu código",
+    "restoreBody": "Este teléfono no tiene la llave. Escribe el código que te di en el otro y lo traigo todo.",
+    "restoreCode": "Código de recuperación",
+    "restore": "Recuperar",
+    "restoreFailed": "Ese código no abre nada. Míralo otra vez."
+  },
+  "recovery": {
+    "title": "Apúntalo",
+    "body": "Este código es la única llave de lo que me has contado. Yo no puedo recuperarlo. Un teléfono nuevo sin él empieza en blanco.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "saved": "Lo tengo guardado",
+    "newCode": "Nuevo código de recuperación",
+    "newCodeWarning": "El código anterior deja de valer. Los otros teléfonos pedirán este.",
+    "lostBody": "Si pierdes el código y el teléfono, se pierde todo. No hay puerta de atrás."
+  },
   "disclosure": {
     "title": "Antes de empezar",
     "body": "lei. es una IA, no una médica. Para adultos. Ella debería saber que la tienes.",

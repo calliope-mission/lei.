@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User as AuthUser } from '@supabase/supabase-js';
 
 /**
  * The anonymous session — instant-try, made real.
@@ -30,11 +30,56 @@ let clientPromise: Promise<SupabaseClient> | null = null;
 
 /** `null` when the app was built without Supabase configuration. Loads the SDK on first call. */
 export function getClient(): Promise<SupabaseClient> | null {
+  if (clientPromise) return clientPromise;
   if (!url || !anonKey) return null;
-  clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
+  clientPromise = import('@supabase/supabase-js').then(({ createClient }) =>
     createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } }),
   );
   return clientPromise;
+}
+
+/** Tests hand in a fake; nothing else calls this. */
+export function injectClient(client: SupabaseClient | null): void {
+  clientPromise = client && Promise.resolve(client);
+}
+
+/** Who this device is signed in as, from the cached session. Anonymous until he upgrades in Settings. */
+export interface User {
+  readonly id: string;
+  readonly anonymous: boolean;
+  readonly email: string | null;
+}
+
+const userOf = (u: AuthUser): User => ({ id: u.id, anonymous: u.is_anonymous ?? true, email: u.email || null });
+
+/** `null` without a session (disabled build, offline before the first sign-in, signed out). */
+export async function getUser(): Promise<User | null> {
+  const pending = getClient();
+  if (pending === null) return null;
+  try {
+    const session = (await (await pending).auth.getSession()).data.session;
+    return session ? userOf(session.user) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sign-in, upgrade, sign-out and token refresh all land here. Returns the unsubscribe. */
+export function onAuthChange(cb: (user: User | null) => void): () => void {
+  const pending = getClient();
+  if (pending === null) return () => {};
+  let sub: { unsubscribe(): void } | null = null;
+  let stopped = false;
+  pending
+    .then((supabase) => {
+      if (stopped) return;
+      sub = supabase.auth.onAuthStateChange((_event, session) => cb(session ? userOf(session.user) : null)).data.subscription;
+    })
+    .catch(() => {});
+  return () => {
+    stopped = true;
+    sub?.unsubscribe();
+  };
 }
 
 /** Restore the session or start an anonymous one. Call after first paint; never await it before. */
