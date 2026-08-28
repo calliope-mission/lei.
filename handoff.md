@@ -1,6 +1,97 @@
 # Handoff — `her.`
 
-Last session: 2026-08-18 (fourth that day). **Slice 2: the UI now generates.**
+Last session: 2026-08-28. **A review session, not a building session.** No new
+surfaces. The conversation screen shipped on 18 Aug went through `/simplify` and
+then a full `/code-review`, and the second one found that the encrypted vault had
+four separate ways to lose her portrait silently. Those are fixed at the root.
+Everything else the review found is written down below rather than patched.
+
+**The toolchain had been broken for ten days and nothing said so.** The repo
+directory was renamed `HER` to `LEI` at some point after the 18th. npm's
+workspace symlinks (`node_modules/@her/*`) and the backend venv's editable-install
+`.pth` both still pointed at the old path, so `npm run typecheck` and `pytest`
+failed on module resolution rather than on code. Anyone reading those failures
+would have concluded the slice-2 work did not compile. It did. Re-linked, and
+both suites are green: 42 vitest, 216 pytest.
+
+**The vault group — one root cause, four symptoms.** `updateElla` took a finished
+`Ella` object, so every screen built its write by spreading the `ella` it had
+captured *before* an AI call that takes seconds. Anything written in that window
+was reverted on arrival, in React state and then in the encrypted blob, with no
+recovery path. It now takes `(prev) => next`. Alongside it: writes issued while
+the vault was still decrypting are queued rather than encrypted over an unread
+store; `deviceKey()` memoises its promise, because get-then-generate-then-put
+spanned three transactions and two saves in the same tick could mint two
+different AES keys with the loser's ciphertext unreadable for good; and `wipe()`
+now bumps a generation counter, so a request already in flight when he pressed
+Borrar cannot write the vault back a second after he was told nothing was left.
+`tests/boundaries.test.ts` gains the rule so it cannot come back.
+
+**Two of the `/simplify` "cleanups" were regressions, and the review caught
+both.** `findLast` is ES2023 while `vite.config.ts` builds to `es2022` — esbuild
+lowers syntax but never polyfills a prototype method, so on an older iOS
+extraction would have thrown *after* the reply was already on screen and stopped
+storing anything, invisibly. And a comment claiming blocked text never enters the
+transcript was false: his message is written optimistically before the verdict is
+known, so refused input would have shipped as `historial` on the next turn, where
+only `mensaje` is screened. Both fixed. The lesson is cheap and worth keeping:
+`/simplify` shortens code, it does not verify it.
+
+**`npm run lint` is gone.** It ran `eslint .` and there has never been an
+`eslint.config.js` or `.eslintrc*` in git history, so the script had never once
+executed. Dropped along with `eslint` and `typescript-eslint`; 42 fewer packages.
+Nothing referenced it — no CI, no docs.
+
+Still open from the review, in severity order, all of them invisible to the test
+suite: `personalContext` in `apps/web/src/api.ts` does `.slice(0, 40)` on an
+append-ordered array, so it keeps the **oldest** forty observations and
+personalization silently freezes after roughly seven turns while `Ajustes` keeps
+listing new ones as stored; the same line strips `atribucion`, so an `inferido`
+guess reaches the prompt as his testimony, which `CLAUDE.md` forbids in as many
+words. Both are one-line fixes and both are stated product rules being violated
+in code, which is why status moves to amber. Below those: the gateway classifies
+`alg:none` and HS256 tokens as infrastructure failure and answers 503 instead of
+401; `idb()` resolves on request success without listening for `tx.onabort`, so a
+quota-exceeded write reports itself as saved; and `post()` renders any
+intermediary's JSON body to the user as the character speaking.
+
+Previous session: 2026-08-18 (fifth that day). **The question queue became a
+conversation.** OAV used slice 2 and called it: one question at a time read as an
+interview, which is the exact failure `spec-personalization.md` §1 warns about by
+name — he can feel the difference between curiosity and harvesting even when he
+cannot name it. `Retrato` is gone; `Quién es ella` is a free chat where he writes
+what he likes and she answers, asking at most one thing per turn out of what he
+just wrote. That is `chatStep`, the fifth AI function and the last one without a
+UI, so all five now run from the browser.
+
+The opener is fixed copy rather than generated (`packages/core/src/content/chat.es.ts`):
+the screen should say something the instant he opens it, an empty box is the most
+intimidating thing in software, and a first line that costs an API call is a first
+line that can fail. All five openers ask what he **notices**, and most are the
+*generous* kind that collect almost nothing — a portrait built mostly from those
+can only read as affectionate, which is what makes the moved-not-humiliated test
+survivable.
+
+Extraction now runs **silently** after each exchange. Nothing about the portrait
+or the stored lines appears on the conversation screen: a screen that showed its
+own note-taking mid-sentence would be a log of her wearing a conversation's
+clothes. The portrait, the stored observations and "rehacer el retrato" moved to
+`Ajustes`, which is where he goes to inspect and correct rather than to talk —
+and §6 is the reason they are visible at all.
+
+Styling follows `brand.md`'s unused idea rather than chat convention: **ink is
+the app talking, pencil is his own marks.** Her turns are voice serif at full
+density, his sit lighter behind a rule, like a margin note beside print. No
+bubbles, no avatars, no alternating alignment. The composer is deliberately not
+sticky — pinned, it covered the last thing she said, which is the one line he is
+there to read.
+
+One flagged, not fixed: **`askPersonalization` now has no caller.** `chatStep`
+already produces the one responsive question it existed for. The backend still
+implements it and `test_prompts.py` still pins the count at five. Deleting an AI
+function is a spec change, not a cleanup, so it is written down rather than done.
+
+Previous session: 2026-08-18 (fourth that day). **Slice 2: the UI now generates.**
 Both surfaces OAV found missing are in. `Hoy` has a suggestion asked for by
 button — never on load, because a tip that appears by itself every morning is a
 notification habit and this is a notebook. `Retrato` is the personalization
@@ -258,7 +349,8 @@ apps/web/                     TS — Vite + React, installable PWA, ES only
   src/App.tsx                 view switch, cycle state, session kickoff
   src/store.ts                the date, on the device only — read the note in it
   src/session.ts              anonymous Supabase session, best-effort by design
-  src/screens/                Primera (first open), Hoy, Ajustes
+  src/screens/                Primera, Hoy, QuienEsElla (the chat), Ajustes
+  src/api.ts                  the only way out: typed intents to the gateway
   src/styles/tokens.css       the ONLY place a colour or size value may live
   public/sw.js                app-shell cache; never caches the gateway
   .env.example                VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
@@ -340,6 +432,19 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## Gotchas that cost time last session
 
+-1. **If a whole suite fails on module resolution, check the paths before the
+   code (2026-08-28).** The repo directory was renamed `HER` to `LEI` and neither
+   toolchain noticed: `node_modules/@her/*` are npm workspace symlinks written at
+   install time with absolute paths, and `apps/backend/.venv/Lib/site-packages/
+   __editable__.her_backend-0.0.0.pth` is a single line holding an absolute path
+   to `src`. Both survived the rename pointing at nothing. Symptoms were
+   `TS2307: Cannot find module '@her/core/cycle'` across every file that imports
+   core, and `ModuleNotFoundError: No module named 'her_backend'` at collection.
+   Neither is a code error. Fix: `rm -rf node_modules/@her && npm install`, and
+   rewrite that one `.pth` line. The venv itself was fine — `pyvenv.cfg` points
+   at the uv-managed interpreter, not at the repo — so it did not need
+   recreating. If the directory is ever renamed again, do both immediately.
+
 0. **Python-era notes (2026-08-18).** The venv is uv-managed at
    `apps/backend/.venv` (Windows: `.venv/Scripts/python`). Windows consoles are
    cp1252 — `eval_llm.py` reconfigures stdout to UTF-8 or the ✓/─ characters
@@ -391,10 +496,15 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
   substitute for it: anything running in the app's own context can use the key,
   so the vault is exactly as private as his lock screen. This is now the
   highest-value unbuilt thing.
-- **`chatStep` is still unbuilt** — the fifth AI function and the only one with
-  no UI. `Retrato` asks one question at a time rather than holding a
-  conversation, which is a defensible reading of "questions follow the
-  conversation" but not the chat surface the specs describe.
+- **`askPersonalization` has no caller.** All five AI functions now run from the
+  browser except this one, which `chatStep` made redundant — see the note in
+  `api.ts`. Someone has to decide whether it earns its place or whether the
+  count drops to four.
+- **The conversation has no length management.** Turns accumulate in the vault
+  forever and the prompt window takes the last eight. Layer 3 of the memory
+  architecture says the portrait ages out oldest and least-referenced
+  observations when it exceeds its cap; nothing does that yet, and nothing
+  prunes the transcript either.
 - **Slice 1 has no sync and no consent gate.** Both are deliberate.
   The Art. 9 screen in `docs/consent-es.md` is still a draft and belongs with
   the first server write, which has not happened; the "úsalo solo si ella sabe
@@ -445,6 +555,28 @@ A fresh agent will be tempted by several of these. Each has a test that will fai
 
 ## Next, in order
 
+0. **Close the two `api.ts` violations first — they are one line each and both
+   are stated rules being broken (2026-08-28).** `personalContext` keeps the
+   oldest forty observations (`.slice(0, 40)` on an append-ordered array; every
+   sibling cap in the file keeps the newest) so personalization silently stops
+   growing after about seven turns, and it strips `atribucion`, so an `inferido`
+   line reaches the prompt labelled as his testimony — `CLAUDE.md` says
+   personalized context is always attributed to him and never asserted as fact.
+   `PersonalContext.observaciones` is `list[str]`, so the attribution fix needs
+   either the string carrying it or the schema widened. Add the boundary test
+   with them, next to the vault-write rule.
+0b. **Then the three remaining review findings, in this order:** `auth.ts`
+   classifies `alg:none` and HS256 as infrastructure and answers 503 instead of
+   401 (the token-error list is open-ended and the infrastructure list is closed;
+   invert the polarity); `idb()` resolves on request success and never listens to
+   `tx.onabort`, so a quota-exceeded write reports itself as saved and `clearElla`
+   reports a wipe that did not happen — about three lines, same silent-loss class
+   as the vault group just fixed; and `post()` forwards any server `message`
+   unvalidated, so a 404 from a misconfigured gateway renders as the character
+   speaking English framework internals, and a non-string body unmounts the app.
+   The review output was not archived; re-run `/code-review` if the
+   reproduction detail is needed again.
+
 1. **File trademark clearance** (USPTO + EUIPO, classes 9 and 42) and confirm
    `knowher.app` at a registrar. Slow, cheap, blocking, unstarted — and it can
    invalidate branding work that has not begun. Do this first because it runs in
@@ -483,8 +615,8 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
 {
   "project": "her.",
   "org": "ai safe earth",
-  "status": "green",
-  "updated": "2026-08-18",
+  "status": "amber",
+  "updated": "2026-08-28",
   "deadline": null,
   "people": [
     "oav"
@@ -679,6 +811,58 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
         {
           "date": "2026-08-18",
           "text": "extractObservations had never run against the real API. It is the only function routed to Haiku 4.5, which rejects thinking adaptive, output_config.effort and fallbacks - three separate 400s discovered one restart at a time. Every test passed throughout because every test hands the pipeline a model double, and the live eval only covers the four generative functions. request_extras now gates all three on the model and test_model_request.py pins which parameters reach which model, without a key or a network"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "The question queue became a conversation after OAV used it: one question at a time read as an interview, which is the failure spec-personalization.md section 1 names outright. Quien es ella is now a free chat - he writes what he likes, she answers and asks at most one thing per turn out of what he just wrote. That is chatStep, the fifth AI function and the last without a UI, so all five now run from the browser"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "The chat opener is fixed copy, not generated: the screen should say something the instant he opens it, an empty box is intimidating, and a first line that costs an API call is a first line that can fail. Every opener asks what he notices rather than for an assessment of her, and most are the generous kind that collect almost nothing - a portrait built mostly from those can only read as affectionate"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Extraction runs silently after each exchange, and the portrait, the stored observations and rehacer el retrato all moved to Ajustes. A screen that showed its own note-taking while he was mid-sentence would be a log of her wearing a conversation's clothes; Ajustes is where he goes to inspect and correct, which is what spec-personalization.md section 6 asks the visibility to be for"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "Chat styling uses brand.md's unused ink-and-pencil split instead of chat convention: she is voice serif at full density, his lines sit lighter behind a rule like a margin note beside print. No bubbles, no avatars, no alternating alignment, and the composer is deliberately not sticky - pinned, it covered the last thing she said"
+        },
+        {
+          "date": "2026-08-18",
+          "text": "askPersonalization now has no caller: chatStep already produces the one responsive question it existed for. Flagged rather than deleted - the backend still implements it and test_prompts.py still pins the count at five, and removing an AI function is a spec change rather than a cleanup"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Every write to the encrypted vault takes an updater (prev) => next, never a finished object. A screen building its write by spreading the ella it captured before an AI call reverts anything written during that call, in state and then in the blob, with no recovery path. Enforced by tests/boundaries.test.ts rather than remembered"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Writes made while the vault is still decrypting are queued and replayed onto the loaded value, never saved. Encrypting an empty object over a vault nobody has read is unrecoverable, and loadElla's blanket catch makes a transient decrypt failure look identical to an empty store"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "deviceKey memoises its promise: get-then-generate-then-put spans three transactions, so two saves in the same tick could mint two AES keys and leave the loser's ciphertext permanently unreadable. It cannot be one transaction because generateKey is async and IndexedDB transactions close at the end of the tick. Per-tab only; a Web Lock is the fix if two tabs ever matter"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "wipe bumps a generation counter and screens get a writer carrying their render's generation, so a request in flight when he pressed Borrar is dropped instead of re-creating the key and writing the vault back. No queda nada has to stay true a second after he is told it"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "A safety-floor reply never enters the transcript: his triggering line is rolled back out of the stored conversation, because only mensaje is screened and history is rendered verbatim into the next prompt. The floor string renders in .plain like every other surface, never as a turn in her voice"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "apps/web is written against the vite build target (es2022), not against the tsconfig lib (ES2023). esbuild lowers syntax but never polyfills a prototype method, so Array.prototype.findLast typechecks and throws on an older iOS - in this case after the reply was already on screen, so extraction would have stopped silently"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "npm run lint deleted along with eslint and typescript-eslint: eslint . had never executed, since no eslint.config.js or .eslintrc has ever existed in git history. A script that cannot run is worse than no script, because it reads as coverage"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "The vault writer prop is named onElla on every screen; onChange means the settings writer only. Two different meanings for onChange made the boundary rule unstatable, which is how the collision was found"
         }
       ]
     }
@@ -707,9 +891,43 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
       "severity": "low",
       "owner": "oav",
       "since": "2026-08-17"
+    },
+    {
+      "text": "personalContext in apps/web/src/api.ts violates two stated rules at once: .slice(0, 40) on an append-ordered array keeps the oldest forty observations, so personalization silently freezes after roughly seven turns while Ajustes keeps listing new ones as stored; and map(o => o.texto) strips atribucion, so an inferido guess reaches the prompt as his testimony, which CLAUDE.md forbids. Both one-line fixes, neither visible to any test",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-08-28"
     }
   ],
   "nextSteps": [
+    {
+      "title": "Fix personalContext: keep the newest forty observations, not the oldest, and carry atribucion through to the prompt - PersonalContext.observaciones is list[str], so either the string carries it or the schema widens. Add the boundary test alongside",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Invert the auth.ts error polarity: default to invalid and denylist the transient cases, so alg:none and HS256 tokens get 401 instead of a retryable 503 that hides forgery in the outage bucket",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Make idb() listen to tx.onabort/onerror: a quota-exceeded write currently reports itself as saved and clearElla reports a wipe that did not happen. Same silent-loss class as the vault group",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
+    {
+      "title": "Stop post() forwarding an unvalidated server message to the user as the character speaking; trust wording only from a response matching the gateway's own code enum, and add an error boundary in main.tsx",
+      "est": 1,
+      "owner": "oav",
+      "phase": "Spine",
+      "plan": "build-v2"
+    },
     {
       "title": "Build the app lock: biometric or device passcode on open, on by default. The over-the-shoulder case is the whole product's premise and the portrait screen now has something to protect",
       "est": 3,
@@ -837,6 +1055,20 @@ code, passkey app lock. Nothing from v4's `Ella` survives.
       "credits": 0,
       "person": "oav",
       "hours": 2
+    },
+    {
+      "date": "2026-08-18",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 1.5
+    },
+    {
+      "date": "2026-08-28",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 3
     }
   ]
 }
