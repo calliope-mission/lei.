@@ -1,0 +1,147 @@
+"""Engine semantics with synthetic lines. The per-language tables are
+exercised through their own goldens; this pins what the engine adds on top:
+exclamation placement per surface, the question count, the sentence-scoped
+desire guard, and fertility as the hard fail everywhere."""
+
+import pytest
+
+from lei.lint import lint_rules
+from lei.lint.engine import SURFACES, describe_violations, lint_voice
+from lei.voice import LANGS
+
+pytestmark = pytest.mark.gate
+
+SHARED_RULES = {
+    "exclamation",
+    "emoji",
+    "modal-hedge",
+    "therapy-register",
+    "app-register",
+    "filler",
+    "coy",
+    "period-joke",
+    "hormone-excuse",
+    "speaks-for-women",
+    "grants-permission",
+    "markdown-shape",
+    "anatomy",
+    "fertility",
+}
+
+# spec-voice's marker table; a language may add to it, never drop from it.
+SPEC_MARKERS = {
+    "es": {"si", "cuando", "como", "en caso de", "por si"},
+    "en": {"if", "when", "whenever", "should", "in case"},
+    "it": {"se", "quando", "qualora", "nel caso", "caso mai"},
+}
+
+# The same verb phrase bare and under a conditional: only the marker differs.
+DESIRE = {
+    "es": ("Te va a buscar esta noche.", "Si este mes te va a buscar, es por aquí."),
+    "en": (
+        "She's going to reach for you tonight.",
+        "If she's going to reach for you this month, it's around now.",
+    ),
+    "it": ("Stasera ti cercherà.", "Se questo mese ti cercherà, è adesso."),
+}
+
+FERTILE = {
+    "es": "Hoy es su ventana fértil.",
+    "en": "This is the fertile window.",
+    "it": "Oggi è la sua finestra fertile.",
+}
+
+
+def rules(text: str, lang: str, surface: str = "tip") -> list[str]:
+    return [v.rule for v in lint_voice(text, lang, surface=surface)]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_table_shape(lang: str) -> None:
+    t = lint_rules(lang)
+    names = [r.name for r in t.RULES]
+    assert set(names) >= SHARED_RULES, SHARED_RULES - set(names)
+    assert len(names) == len(set(names))
+    assert set(t.CONDITIONAL_MARKERS) >= SPEC_MARKERS[lang]
+    assert t.DESIRE_PATTERNS
+
+
+class TestExclamation:
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_tip_allows_one_off_the_instruction(self, lang: str) -> None:
+        assert "exclamation" not in rules("Chocolate tax! Buy it. Leave it there.", lang)
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_tip_refuses_one_in_the_last_sentence(self, lang: str) -> None:
+        assert "exclamation" in rules("Buy it. Leave it there!", lang)
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_tip_refuses_two(self, lang: str) -> None:
+        assert "exclamation" in rules("Chocolate! Tax! Buy it.", lang)
+
+    def test_spanish_pair_counts_once(self) -> None:
+        assert "exclamation" not in rules("¡Impuesto del chocolate! Lo compras. Lo dejas.", "es")
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_chat_refuses_any(self, lang: str) -> None:
+        assert "exclamation" in rules("Chocolate tax! Buy it. Leave it there.", lang, "chat")
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_ui_allows_one_anywhere(self, lang: str) -> None:
+        assert "exclamation" not in rules("Leave it there!", lang, "ui")
+        assert "exclamation" in rules("Go! Now!", lang, "ui")
+
+
+class TestQuestion:
+    def test_tip_never_asks(self) -> None:
+        assert "question" in rules("Do you want to?", "en")
+
+    def test_tip_may_quote_a_line_for_him_to_say(self) -> None:
+        assert "question" not in rules("Say it: 'Do you want to, or not?' Then wait.", "en")
+        assert "question" not in rules("Dilo: «¿Te apetece, o no?» Y espera.", "es")
+
+    def test_chat_asks_at_most_one(self) -> None:
+        assert "question" not in rules("Bad day? Tell me.", "en", "chat")
+        assert "question" in rules("Bad day? What happened? Tell me.", "en", "chat")
+
+    def test_ui_is_free(self) -> None:
+        assert "question" not in rules("Ready? Sure? Go.", "en", "ui")
+
+
+class TestDesire:
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_bare_claim_fires(self, lang: str) -> None:
+        assert "desire-prediction" in rules(DESIRE[lang][0], lang)
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_conditional_passes(self, lang: str) -> None:
+        assert "desire-prediction" not in rules(DESIRE[lang][1], lang)
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_marker_does_not_launder_the_next_sentence(self, lang: str) -> None:
+        bare, conditional = DESIRE[lang]
+        assert "desire-prediction" in rules(f"{conditional} {bare}", lang)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("surface", SURFACES)
+def test_fertility_fails_everywhere(lang: str, surface: str) -> None:
+    assert "fertility" in rules(FERTILE[lang], lang, surface)
+
+
+def test_violations_in_source_order_with_excerpts() -> None:
+    v = lint_voice("Go! Now! Go!", "en")
+    assert [x.index for x in v] == sorted(x.index for x in v)
+    assert all(x.excerpt for x in v)
+
+
+def test_describe_names_rules_once() -> None:
+    described = describe_violations(lint_voice("Go! Now! Go!", "en"))
+    assert described.count("exclamation") == 1
+
+
+def test_unknown_language_and_surface_are_refused() -> None:
+    with pytest.raises(ValueError):
+        lint_voice("x", "fr")
+    with pytest.raises(ValueError):
+        lint_voice("x", "en", surface="portrait")

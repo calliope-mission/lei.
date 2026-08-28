@@ -1,25 +1,172 @@
 [
-  { "id": "bed-men-01", "band": "menstrual", "text": "Non iniziare. Sii un corpo caldo accanto. Se lei ti cerca, segui il suo ritmo: mano sulla schiena, bacio sulla fronte, è il registro di oggi." },
-  { "id": "bed-men-02", "band": "menstrual", "text": "Il sesso durante il ciclo è una conversazione, non un presupposto, in tutte e due le direzioni. Chiedi, e prendi la risposta come tutta la risposta." },
-
-  { "id": "bed-fol-01", "band": "follicular", "text": "Flirta durante il giorno e costruisci il fuoco lento. Stasera meno piano e più presenza: falla sentire scelta, non programmata." },
-  { "id": "bed-fol-02", "band": "follicular", "text": "Se lei inizia qualcosa, non commentarlo. Se non inizia niente, il flirt era comunque il punto." },
-
-  { "id": "bed-ovu-01", "band": "ovulation", "text": "Se questo mese verrà a cercarti, è più o meno adesso. Stai nella stanza, telefono a faccia in giù, e lascia che per una volta sia lei a iniziare qualcosa." },
-  { "id": "bed-ovu-02", "band": "ovulation", "text": "Di' la cosa ad alta voce, quella precisa, e poi abbi pazienza. Se si avvicina, vai piano; e poi più piano di così." },
-
-  { "id": "bed-lue-01", "band": "luteal-early", "text": "Vicinanza prima della prestazione. Abbracci lunghi, baci lenti, la mano sulla sua coscia durante il film, e nessun programma dietro." },
-  { "id": "bed-lue-02", "band": "luteal-early", "text": "Venti minuti stasera, quando è già a letto, senza programma. Se diventa qualcosa, seguila; se no, sono stati comunque venti minuti buoni." },
-
-  { "id": "bed-lul-01", "band": "luteal-late", "text": "Lascia ogni ambizione e sii un posto morbido. Se ti vuole vicino lo dirà; il tuo lavoro è rendere facile dirtelo." },
-  { "id": "bed-lul-02", "band": "luteal-late", "text": "Carezze che non chiedono niente: i piedi, le spalle, la nuca. Se la tocchi soltanto quando vuoi qualcosa, lei lo nota." },
-
-  { "id": "bed-lat-01", "band": "late", "text": "Una data passata non cambia niente qui dentro. La stessa regola di ogni notte: chiedi, sul serio, e prendi la risposta alla lettera." },
-  { "id": "bed-lat-02", "band": "late", "text": "Calore, non appetito, finché non è lei a dire altrimenti. Stasera una mano che resta vale più di una mano che esplora." },
-
-  { "id": "bed-sta-01", "band": "stale", "text": "Non so dove sia questo mese, e un calendario nemmeno. Chiedile di cosa ha voglia; è lo strumento più affidabile che hai." },
-  { "id": "bed-sta-02", "band": "stale", "text": "Senza data ti dico quello che vale ogni giorno: più piano di quanto pensi, e poi ancora più piano. Sarà lei a dirti quando smettere di essere paziente." },
-
-  { "id": "bed-any-01", "band": "any", "text": "'Ti va, o preferisci che ti lasci in pace?' è una frase completa. Usala prima di indovinare." },
-  { "id": "bed-any-02", "band": "any", "text": "Inizia da un posto che non sia quello ovvio e restaci abbastanza da farlo smettere di essere una deviazione." }
+  {
+    "id": "bed-men-01",
+    "band": "menstrual",
+    "text": "Non iniziare. Sii un corpo caldo accanto. Se lei ti cerca, segui il suo ritmo: mano sulla schiena, bacio sulla fronte, è il registro di oggi."
+  },
+  {
+    "id": "bed-men-02",
+    "band": "menstrual",
+    "text": "Il sesso durante il ciclo è una conversazione, non un presupposto, in tutte e due le direzioni. Chiedi, e prendi la risposta come tutta la risposta."
+  },
+  {
+    "id": "bed-men-03",
+    "band": "menstrual",
+    "text": "Il termoforo sulla pancia e la tua mano sopra il termoforo, ferma, per tutto il film. Se a un certo punto la mano diventa altro lo decide lei; tu intanto sei caldo e basta."
+  },
+  {
+    "id": "bed-men-04",
+    "band": "menstrual",
+    "text": "Se stasera si gira verso di te invece che verso il muro, niente domande e niente programmi: un braccio, il tuo petto, il suo respiro che rallenta. Restare sveglio finché si addormenta conta, anche se nessuno te l'ha mai detto."
+  },
+  {
+    "id": "bed-men-05",
+    "band": "menstrual",
+    "text": "Dille all'orecchio che stasera non le chiedi niente e che è la cosa più difficile che fai in tutta la settimana. Poi mantienilo."
+  },
+  {
+    "id": "bed-fol-01",
+    "band": "follicular",
+    "text": "Flirta durante il giorno e tieni il fuoco basso fino a sera. Stasera meno piano e più presenza: falla sentire scelta, non programmata."
+  },
+  {
+    "id": "bed-fol-02",
+    "band": "follicular",
+    "text": "Se lei inizia qualcosa, non commentarlo. Se non inizia niente, il flirt era comunque il punto."
+  },
+  {
+    "id": "bed-fol-03",
+    "band": "follicular",
+    "text": "'Stasera ti voglio, se va anche a te.' Una frase, detta a metà pomeriggio e non alle undici: le lascia il tempo di decidere, che è il regalo dentro la domanda."
+  },
+  {
+    "id": "bed-fol-04",
+    "band": "follicular",
+    "text": "Alle quattro le scrivi dove vorresti avere le mani alle undici. Una riga, niente nomi, e al suo punto interrogativo non rispondi: il pomeriggio lungo è metà del lavoro."
+  },
+  {
+    "id": "bed-fol-05",
+    "band": "follicular",
+    "text": "Se ride di più, si avvicina di più e ti tocca mentre parla, non narrarlo: baciala a metà frase. Se si scosta, hai sbagliato lettura, non serata: torni a parlare e basta."
+  },
+  {
+    "id": "bed-ovu-01",
+    "band": "ovulation",
+    "text": "Se questo mese verrà a cercarti, è più o meno adesso. Stai nella stanza, telefono a faccia in giù, e lascia che per una volta sia lei a iniziare qualcosa."
+  },
+  {
+    "id": "bed-ovu-02",
+    "band": "ovulation",
+    "text": "Di' la cosa ad alta voce, quella precisa, e poi abbi pazienza. Se si avvicina, vai piano; e poi più piano di così."
+  },
+  {
+    "id": "bed-ovu-03",
+    "band": "ovulation",
+    "text": "Se stasera si china verso di te, lo spogliare lento è al posto giusto: un bottone alla volta, e tra un bottone e l'altro dici quello che vedi. Se invece si gira dall'altra parte, i bottoni restano dove sono."
+  },
+  {
+    "id": "bed-ovu-04",
+    "band": "ovulation",
+    "text": "La mano sulla schiena che la accompagna dalla cucina al divano e non se ne va. Se a un certo punto la schiena non basta più, lo capisci dal suo passo, non dal calendario."
+  },
+  {
+    "id": "bed-ovu-05",
+    "band": "ovulation",
+    "text": "Se si è vestita per te, dillo con la precisione di chi ha guardato; e se poi ti prende per mano verso la camera, smetti di parlare. Hai parlato abbastanza."
+  },
+  {
+    "id": "bed-lue-01",
+    "band": "luteal-early",
+    "text": "Vicinanza prima della prestazione. Abbracci lunghi, baci lenti, la mano sulla sua coscia durante il film, e nessun programma dietro."
+  },
+  {
+    "id": "bed-lue-02",
+    "band": "luteal-early",
+    "text": "Venti minuti stasera, quando è già a letto, senza programma. Se diventa qualcosa, seguila; se no, sono stati comunque venti minuti buoni."
+  },
+  {
+    "id": "bed-lue-03",
+    "band": "luteal-early",
+    "text": "Chiedi presto, non tardi: alle nove sul divano, non a mezzanotte con la luce spenta. 'Stasera ho voglia di te' è una frase che sta in piedi da sola, e 'no' è una risposta che sta in piedi da sola."
+  },
+  {
+    "id": "bed-lue-04",
+    "band": "luteal-early",
+    "text": "Massaggio con l'olio, schiena e gambe, lento come se avessi tutta la notte, perché ce l'hai. Dove si fermano le tue mani lo decide lei; tu le tieni calde e non fai domande."
+  },
+  {
+    "id": "bed-lue-05",
+    "band": "luteal-early",
+    "text": "Se è lei ad allungare la serata, a restare in cucina, a non andare a letto, prendilo per quello che è e avvicinati senza commentarlo. Se hai letto male te lo dice, e a quel punto ridi con lei."
+  },
+  {
+    "id": "bed-lul-01",
+    "band": "luteal-late",
+    "text": "Lascia ogni ambizione e sii un posto dove appoggiarsi. Se ti vuole vicino lo dirà; il tuo lavoro è rendere facile dirtelo."
+  },
+  {
+    "id": "bed-lul-02",
+    "band": "luteal-late",
+    "text": "Carezze che non chiedono niente: i piedi, le spalle, la nuca. Il tocco che arriva solo con un'intenzione smette di essere tocco, e questa settimana si vede al primo passaggio."
+  },
+  {
+    "id": "bed-lul-03",
+    "band": "luteal-late",
+    "text": "Se non capisci se stasera è una sera da vicino o da lontano, la domanda costa una frase: 'compagnia o silenzio?'. Prendi la risposta alla lettera e non aggiungere un seguito."
+  },
+  {
+    "id": "bed-lul-04",
+    "band": "luteal-late",
+    "text": "Se si addormenta prima di te, il tuo corpo dietro il suo, il braccio sopra e niente che spinga. Dormire attaccati è la versione di questi giorni, e non è quella di serie B."
+  },
+  {
+    "id": "bed-lul-05",
+    "band": "luteal-late",
+    "text": "Il più sporco che puoi permetterti questa settimana è un 'mi manchi' detto all'orecchio mentre si lava i denti. Se ride, hai vinto la serata; se non ride, hai comunque detto una cosa vera."
+  },
+  {
+    "id": "bed-lat-01",
+    "band": "late",
+    "text": "Una data passata non cambia niente qui dentro. La stessa regola di ogni notte: chiedi, sul serio, e prendi la risposta alla lettera."
+  },
+  {
+    "id": "bed-lat-02",
+    "band": "late",
+    "text": "Calore, non appetito, finché non è lei a dire altrimenti. Stasera una mano che resta vale più di una mano che esplora."
+  },
+  {
+    "id": "bed-sta-01",
+    "band": "stale",
+    "text": "Non so dove sia questo mese, e un calendario nemmeno. Chiedile di cosa ha voglia; è lo strumento più affidabile che hai."
+  },
+  {
+    "id": "bed-sta-02",
+    "band": "stale",
+    "text": "Senza data ti dico quello che vale ogni giorno: più piano di quanto pensi, e poi ancora più piano. Smettere di essere paziente non è una decisione tua."
+  },
+  {
+    "id": "bed-any-01",
+    "band": "any",
+    "text": "'Ti va, o preferisci che ti lasci in pace?' è una frase completa. Usala prima di indovinare."
+  },
+  {
+    "id": "bed-any-02",
+    "band": "any",
+    "text": "Inizia da un posto che non sia quello ovvio e restaci abbastanza da farlo smettere di essere una deviazione."
+  },
+  {
+    "id": "bed-any-03",
+    "band": "any",
+    "text": "La frase che sta sul confine si dice a bassa voce e a tavola, non a letto: a letto è tardi, a tavola è una promessa. Una sola, poi cambi argomento come se niente fosse."
+  },
+  {
+    "id": "bed-any-04",
+    "band": "any",
+    "text": "Dopo, non chiedere niente: né com'era, né un voto, né se anche lei. La domanda dopo rovina quello che c'era prima. Resta, e basta."
+  },
+  {
+    "id": "bed-any-05",
+    "band": "any",
+    "text": "Il bacio della buonanotte che dura tre secondi più del solito è una domanda senza parole. Se lei lo allunga, hai la risposta; se si gira, hai avuto un bel bacio."
+  }
 ]
