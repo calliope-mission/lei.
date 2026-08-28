@@ -12,12 +12,13 @@ enums and numbers and nothing he typed.
 """
 
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal, get_args
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .floor.engine import check_floor
 from .lint.engine import describe_violations, lint_voice
@@ -36,17 +37,38 @@ from .schemas import (
 from .voice import voice
 
 # Read by the model, never by him. The repair channel is the model layer's call
-# (role:system on Opus 5, user text on Haiku).
-SCHEMA_REPAIR = (
-    "The previous answer did not match the JSON schema. "
-    "Return the same idea as valid JSON only, nothing around it."
-)
+# (role:system on Opus 5, user text on Haiku). The schema note names the exact
+# field and bound: the wire schema loses maxLength (``to_output_schema``), so
+# "did not match the schema" alone sent the model back to write the same
+# length again. It is followed by the request language's JSON_ONLY line.
+SCHEMA_REPAIR = {
+    "es": (
+        "La respuesta anterior no cumplía el esquema JSON — {why}. "
+        "Devuelve la misma idea, corregida."
+    ),
+    "en": (
+        "The previous answer did not match the JSON schema — {why}. "
+        "Return the same idea, corrected."
+    ),
+    "it": (
+        "La risposta precedente non rispettava lo schema JSON — {why}. "
+        "Restituisci la stessa idea, corretta."
+    ),
+}
 LINT_REPAIR = (
     "The previous answer broke these voice rules: {rules}. "
     "Rewrite it without them — same idea, same JSON shape."
 )
 
 _STOP_REASONS = frozenset(get_args(StopReason))
+
+# The one free-text field per kind that may be sentence-trimmed as a last
+# resort when the repaired answer is still over its cap by at most this much.
+# Beyond it the answer is invalid: a clean sentence cut beats a blank card, a
+# half card does not.
+_TRIMMABLE = {"tip": "body", "chat": "text", "portrait": "text"}
+_SOFT_MARGIN = 1.15
+_SENTENCE_END = re.compile(r"[.!?…]+[\"»”)]?(?=\s)")
 
 
 @dataclass(frozen=True)
@@ -64,17 +86,65 @@ def _new_text(req: GenerateRequest) -> str | None:
     return None
 
 
-def _parse(schema: type[BaseModel], text: str | None) -> BaseModel | None:
-    """Structured outputs make a stray fence rare; slicing to the outer braces
-    survives one for free."""
+def _load(text: str | None) -> Any:
+    """The answer's outer braces as JSON, or None. Structured outputs make a
+    stray fence rare; slicing to the outer braces survives one for free."""
     if text is None:
         return None
     first, last = text.find("{"), text.rfind("}")
     if first == -1 or last == -1:
         return None
     try:
-        return schema.model_validate(json.loads(text[first : last + 1]))
-    except Exception:
+        return json.loads(text[first : last + 1])
+    except ValueError:
+        return None
+
+
+def _parse(schema: type[BaseModel], text: str | None) -> tuple[BaseModel | None, str]:
+    """(model, why). ``why`` is the pydantic error rendered compactly per field
+    for the repair note — "body: String should have at most 320 characters
+    (you wrote 431)" — and empty on success."""
+    data = _load(text)
+    if data is None:
+        return None, "no JSON object in the answer"
+    try:
+        return schema.model_validate(data), ""
+    except ValidationError as e:
+        return None, _describe(e)
+
+
+def _describe(e: ValidationError) -> str:
+    parts = []
+    for err in e.errors():
+        loc = ".".join(str(x) for x in err["loc"]) or "root"
+        msg = err["msg"]
+        if err["type"].startswith("string_too_") and isinstance(err.get("input"), str):
+            msg += f" (you wrote {len(err['input'])})"
+        parts.append(f"{loc}: {msg}")
+    return "; ".join(parts)
+
+
+def _cap(schema: type[BaseModel], field: str) -> int:
+    return next(
+        m.max_length for m in schema.model_fields[field].metadata if hasattr(m, "max_length")
+    )
+
+
+def _soft_trim(schema: type[BaseModel], kind: str, data: Any) -> BaseModel | None:
+    """Cut the trimmable field at its last sentence boundary before the cap,
+    only when it is over by at most ``_SOFT_MARGIN``; None otherwise."""
+    field = _TRIMMABLE.get(kind)
+    if field is None or not isinstance(data, dict) or not isinstance(data.get(field), str):
+        return None
+    text, cap = data[field], _cap(schema, field)
+    if not cap < len(text) <= cap * _SOFT_MARGIN:
+        return None
+    ends = [m.end() for m in _SENTENCE_END.finditer(text) if m.end() <= cap]
+    if not ends:
+        return None
+    try:
+        return schema.model_validate({**data, field: text[: ends[-1]]})
+    except ValidationError:
         return None
 
 
@@ -152,11 +222,14 @@ def run_pipeline(
 
     try:
         result = attempt()
-        parsed = _parse(spec.schema, result.text)
+        parsed, why = _parse(spec.schema, result.text)
         if parsed is None and not result.refused:
             event["retried"] = True
-            result = attempt(SCHEMA_REPAIR)
-            parsed = _parse(spec.schema, result.text)
+            note = SCHEMA_REPAIR[req.lang].format(why=why)
+            result = attempt(f"{note} {voice(req.lang).JSON_ONLY}")
+            parsed, _ = _parse(spec.schema, result.text)
+            if parsed is None:
+                parsed = _soft_trim(spec.schema, req.kind, _load(result.text))
     except UpstreamError:
         finish("upstream")
         return Failure("upstream")
@@ -171,7 +244,7 @@ def run_pipeline(
         return Failure("refused")
     if parsed is None:
         finish("invalid")
-        return Failure("upstream")
+        return Failure("invalid")
 
     # ── The lint. One repair, then ship the better of the two. ───────────────
     violations = _lint(req.kind, parsed, req.lang)
@@ -179,7 +252,7 @@ def run_pipeline(
         event["retried"] = True
         try:
             again = attempt(LINT_REPAIR.format(rules=describe_violations(violations)))
-            fixed = _parse(spec.schema, again.text)
+            fixed, _ = _parse(spec.schema, again.text)
             if fixed is not None:
                 after = _lint(req.kind, fixed, req.lang)
                 if len(after) <= len(violations):

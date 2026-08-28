@@ -10,8 +10,9 @@ from lei.goldens.types import Golden
 PASSING: tuple[Golden, ...] = (
     Golden(
         text=(
-            "Giorno 2. Tassa del cioccolato: lo compri, non chiedi, lo lasci dove lo trova e "
-            "sparisci a renderti utile altrove. Le offerte si notano."
+            "Giorno 2. Tassa del cioccolato, e il contribuente sei tu: si paga senza aspettare "
+            "la cartella. Lo compri, lo lasci dove lo trova e sparisci a renderti utile altrove. "
+            "Le offerte si notano."
         ),
         tag="joke-on-him",
         note="the bit is staged on his oblivion, never on her body or her cycle",

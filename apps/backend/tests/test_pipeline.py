@@ -114,10 +114,10 @@ def test_invalid_json_gets_one_schema_repair_then_ships() -> None:
     assert event["retried"] is True
 
 
-def test_invalid_json_twice_is_upstream() -> None:
+def test_invalid_json_twice_is_invalid_not_upstream() -> None:
     bad = ok({}, text="no soy json")
     res, client, event = run(TIP, [bad, bad])
-    assert res == Failure("upstream")
+    assert res == Failure("invalid")
     assert len(client.notes) == 2
     assert event["outcome"] == "invalid"
 
@@ -134,6 +134,70 @@ def test_output_bounds_are_revalidated() -> None:
     res, _, _ = run(TIP, [ok({**CLEAN_TIP, "title": "x" * 61}), ok(CLEAN_TIP)])
     assert isinstance(res, OkResponse)
     assert res.output["title"] == CLEAN_TIP["title"]
+
+
+# ── Bounds: the repair note names them; a near miss is sentence-trimmed ───────
+
+SENTENCE = "Reserva mesa un martes cualquiera y no digas por qué. "  # 54 chars
+
+
+def long_body(n: int) -> str:
+    """``n`` characters of whole sentences, the last one cut mid-word."""
+    return (SENTENCE * 25)[:n]
+
+
+@pytest.mark.parametrize("lang", ["es", "en", "it"])
+def test_schema_repair_note_names_the_field_and_the_cap(lang: str) -> None:
+    body = long_body(431)
+    res, client, _ = run({**TIP, "lang": lang}, [ok({**CLEAN_TIP, "body": body}), ok(CLEAN_TIP)])
+    assert isinstance(res, OkResponse)
+    note = client.notes[1] or ""
+    assert "body" in note and "320" in note and "431" in note
+    assert voice(lang).JSON_ONLY in note
+    assert body not in note  # the note names the fault, it does not quote the answer
+
+
+def test_repaired_answer_within_15_percent_is_cut_at_a_sentence() -> None:
+    over = long_body(340)  # 320 × 1.15 = 368; still over after the repair
+    res, _, event = run(TIP, [ok({**CLEAN_TIP, "body": over}), ok({**CLEAN_TIP, "body": over})])
+    assert isinstance(res, OkResponse)
+    body = res.output["body"]
+    assert len(body) <= 320 and body.endswith(".") and over.startswith(body)
+    assert body == (SENTENCE * 5).rstrip()
+    assert event["outcome"] == "ok" and event["retried"] is True
+
+
+def test_chat_and_portrait_trim_too() -> None:
+    reply = {"text": long_body(420), "deflect": False, "closeTopic": None}
+    res, _, _ = run(chat("Hoy está callada."), [ok(reply), ok(reply)])
+    assert isinstance(res, OkResponse)
+    assert len(res.output["text"]) <= 400 and res.output["text"].endswith(".")
+    portrait = {"kind": "portrait", "lang": "es", "personal": CTX["personal"]}
+    res, _, _ = run(portrait, [ok({"text": long_body(1250)}), ok({"text": long_body(1250)})])
+    assert isinstance(res, OkResponse)
+    assert len(res.output["text"]) <= 1200 and res.output["text"].endswith(".")
+
+
+def test_repaired_answer_beyond_15_percent_is_invalid() -> None:
+    over = long_body(380)  # > 368
+    res, client, event = run(
+        TIP, [ok({**CLEAN_TIP, "body": over}), ok({**CLEAN_TIP, "body": over})]
+    )
+    assert res == Failure("invalid")
+    assert len(client.notes) == 2
+    assert event["outcome"] == "invalid"
+
+
+def test_no_sentence_boundary_before_the_cap_is_invalid() -> None:
+    over = "x" * 340
+    res, _, _ = run(TIP, [ok({**CLEAN_TIP, "body": over}), ok({**CLEAN_TIP, "body": over})])
+    assert res == Failure("invalid")
+
+
+def test_title_is_never_trimmed() -> None:
+    long_title = {**CLEAN_TIP, "title": "Reserva mesa. " * 5}  # 70 chars, sentence-bounded
+    res, _, _ = run(TIP, [ok(long_title), ok(long_title)])
+    assert res == Failure("invalid")
 
 
 # ── Lint ──────────────────────────────────────────────────────────────────────

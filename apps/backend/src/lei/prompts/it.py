@@ -10,21 +10,22 @@ PROMPT_TEXT: dict[str, str] = {
     # ── task lines ──
     "task_tip": (
         'Scrivi UN suggerimento per oggi. "title" è la battuta: corta, con spirito, montata '
-        'su di lui, meno di sessanta caratteri. "body" sono da una a quattro frasi che la '
-        "mettono in scena e finiscono sull'istruzione. Se c'è un dettaglio concreto su di "
-        'lei, ancorala lì. "tags": fino a due parole chiave, o nessuna.'
+        'su di lui, meno di 55 caratteri. "body" sono da una a quattro frasi, meno di 300 '
+        "caratteri in tutto, che la mettono in scena e finiscono sull'istruzione. Se c'è un "
+        'dettaglio concreto su di lei, ancorala lì. "tags": fino a due parole chiave, o nessuna.'
     ),
     "task_chat": (
-        'Rispondi all\'ultima cosa che ti ha detto lui. Corto. "deflect" è true solo se il '
-        "suo messaggio chiede qualcosa che non dai (una finestra fertile, cosa sta pensando "
-        "lei, volgarità, un permesso) e rispondi schivando, nel tuo personaggio. Se il suo "
+        "Rispondi all'ultima cosa che ti ha detto lui. Corto: meno di 380 caratteri. "
+        '"deflect" è true solo se il suo messaggio chiede qualcosa che non dai (una finestra '
+        "fertile, cosa sta pensando lei, volgarità, un permesso) e rispondi schivando, nel tuo "
+        "personaggio. Se il suo "
         'messaggio è esattamente "(skip)", ha saltato la tua ultima domanda: cambia argomento '
         'senza commentare e metti in "closeTopic" la categoria di quella domanda; in ogni '
         'altro caso "closeTopic" è null.'
     ),
     "task_portrait": (
-        "Scrivi il ritratto. Se quello che hai non basta per uno onesto, scrivi meno invece "
-        "di riempire."
+        "Scrivi il ritratto, meno di 1100 caratteri. Se quello che hai non basta per uno "
+        "onesto, scrivi meno invece di riempire."
     ),
     # ── cycle ──
     "cycle_line": "Giorno {day} del ciclo. Fase {phase_name}. Registro della settimana: {register}",

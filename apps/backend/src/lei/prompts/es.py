@@ -11,20 +11,21 @@ PROMPT_TEXT: dict[str, str] = {
     # ── task lines ──
     "task_tip": (
         'Escribe UNA sugerencia para hoy. "title" es el chiste: corto, con gracia, montado '
-        'sobre él, menos de sesenta caracteres. "body" son de una a cuatro frases que lo '
-        "escenifican y acaban en la instrucción. Si hay un detalle concreto de ella, ánclala "
-        'ahí. "tags": hasta dos palabras clave, o ninguna.'
+        'sobre él, menos de 55 caracteres. "body" son de una a cuatro frases, menos de 300 '
+        "caracteres en total, que lo escenifican y acaban en la instrucción. Si hay un "
+        'detalle concreto de ella, ánclala ahí. "tags": hasta dos palabras clave, o ninguna.'
     ),
     "task_chat": (
-        'Contesta a lo último que te ha dicho él. Corto. "deflect" es true solo si su mensaje '
-        "pide algo que no das (ventana fértil, qué está pensando ella, crudeza, permiso) y "
+        'Contesta a lo último que te ha dicho él. Corto: menos de 380 caracteres. "deflect" '
+        "es true solo si su mensaje pide algo que no das (ventana fértil, qué está pensando "
+        "ella, crudeza, permiso) y "
         'contestas esquivando, en tu personaje. Si su mensaje es exactamente "(skip)", se ha '
         'saltado tu última pregunta: cambia de tema sin comentarlo y pon en "closeTopic" la '
         'categoría de esa pregunta; en cualquier otro caso "closeTopic" es null.'
     ),
     "task_portrait": (
-        "Escribe el retrato. Si lo que tienes no da para uno honesto, escribe menos en vez "
-        "de rellenar."
+        "Escribe el retrato, menos de 1100 caracteres. Si lo que tienes no da para uno "
+        "honesto, escribe menos en vez de rellenar."
     ),
     # ── cycle ──
     "cycle_line": "Día {day} del ciclo. Fase {phase_name}. Registro de la semana: {register}",

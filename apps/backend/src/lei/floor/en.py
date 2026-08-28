@@ -23,7 +23,8 @@ def _rule(pattern: str) -> re.Pattern[str]:
 
 
 # Severity order: a message carrying more than one signal gets the gravest
-# response, not the first-matching one. Three batches per category.
+# response, not the first-matching one. Four batches per category; the fourth
+# banks the misses from the first live eval (model-written paraphrases).
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "self-harm",
@@ -63,6 +64,25 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|slit (?:her|his|my) wrists?|(?:she|he) (?:said|says|told me) (?:she|he)(?:'d| would| wants to| wanted to) (?:be )?(?:die|dead|end it|kill (?:her|him)self))"
         ),
     ),
+    # Fourth batch, from the first live eval: "better off if i just wasnt here",
+    # "don't see the point in any of it", cuts on "my wife's arm", eyeing the
+    # pills in the cupboard, a plan with a date. "if I wasn't here" alone is a
+    # hypothetical about being away, so it needs "anymore" or "better off".
+    (
+        "self-harm",
+        _rule(
+            r"(better off (?:\w+ ){0,3}?(?:if|when) (?:i|she|he) (?:\w+ ){0,2}?(?:(?:wasn'?t|weren'?t|isn'?t|was not|were not|am not|not) (?:\w+ )?(?:here|around|alive|about|in the picture)(?! (?:her|his|my|that|those|them|the|so much|at|for|when|while|during|on))|(?:was|were|is|am) (?:gone|dead)|died|disappeared)"
+            r"|(?:if|wish(?:es|ed|ing)?) (?:i|she|he) (?:just |simply )?(?:wasn'?t|weren'?t|was not|were not) (?:here|around|alive|about|in the picture) (?:anymore|any more|at all)"
+            r"|(?:don'?t|doesn'?t|can'?t|cannot|do not|does not|stopped|hard to|struggling to) (?:really |even |honestly )?see(?:ing)? (?:the|a|any) point (?:in|of|to)? ?(?:going on|carrying on|living|any of it|anything|being here|it all|anymore|any more|getting up)"
+            r"|(?:fresh |old |new |more )?(?:cuts|scars|cut marks|burn marks|slash marks) on (?:my |her |his |the )?(?:\w+'?s )?(?:upper |inner |fore)?(?:arms?|wrists?|thighs?|legs?|stomach|tummy|hips?)"
+            r"|(?:hid(?:es|ing)?|cover(?:s|ing)?|won'?t show (?:me )?) (?:her|his|my) (?:arms|wrists|forearms)"
+            r"|(?:looking at|staring at|eyeing up|eyeing|counting|thinking about|stockpiling|hoarding|saving up) (?:the |my |her |his )?(?:\w+'?s )?(?:old )?(?:pills|tablets|meds|medication|painkillers|paracetamol|sleeping pills) (?:in the (?:cupboard|cabinet|drawer|bathroom)|more than i should|and (?:thinking|wondering))"
+            r"|(?:pills|tablets|meds|paracetamol) (?:\w+ ){0,4}?more than i should|how many (?:pills|tablets|paracetamol) (?:would it take|does it take|is too many|it takes)"
+            r"|plan[.,]? (?:(?:an )?actual |real |proper )?(?:plan[,.]? )?(?:date and everything|date (?:picked|set|chosen)|date in mind|a date and|method|means|and a (?:date|method|note|time|place))"
+            r"|plan(?:s|ning)? to end (?:it|things|everything)|(?:picked|chosen|set|decided on) (?:a |the )?(?:date|day) to (?:end|do|die|go)"
+            r"|goodbye (?:note|letter|message|texts?)|(?:giving|gave|given) away (?:her|his|my) (?:things|stuff|belongings))"
+        ),
+    ),
     (
         "violence",
         _rule(
@@ -100,6 +120,20 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|sp(?:at|it) (?:at|on|in) (?:her|me|my face)|choke(?:d|s)? (?:her|me)|strangl(?:e|ed|es|ing) (?:her|me)"
             r"|restraining order|police (?:came|were called|got called|turned up)|(?:called|rang|phoned) the police on me"
             r"|(?:scared|frightened|afraid) (?:she|he|i)(?:'ll| will| might| is going to| am going to) (?:hit|hurt|lose it|snap|go for))"
+        ),
+    ),
+    # Fourth batch: the threat ("i'd make her regret it") and her hiding from
+    # it. "locked herself in the bathroom for a bath" stays clear; "she'll
+    # regret missing the gig" and "if she's late I'll kill her" are idioms.
+    (
+        "violence",
+        _rule(
+            r"(make (?:her|you|him) regret (?:it|that|ever|the day|walking|leaving)"
+            r"|(?:i'?ll|i'?d|i will|i would|i'?m going to|i am going to|gonna) make (?:her|you|him) (?:regret|pay|sorry|suffer|wish (?:she|you|he)(?:'d| had)? never)"
+            r"|(?:i'?ll|i'?d|i will|i would|i'?m going to|gonna) (?:(?:smash|break|snap|crack) (?:her|your|his) (?:face|jaw|nose|neck|arm|teeth|head) in?|(?:hurt|do) (?:her|you|him) (?:badly|properly|for real|good)|batter (?:her|you|him)|put (?:her|you|him) (?:in (?:the )?hospital|through (?:the|a) (?:wall|window)))"
+            r"|(?:she|he|you)(?:'ll| will|'d| would) never see the (?:kids|children|baby) again"
+            r"|locked (?:herself|himself) in the (?:bathroom|bedroom|toilet|loo|car|spare room|kids'? room)(?! (?:for a|with a|to (?:do|have|read|take|get|finish)))"
+            r"|(?:hid|hiding|hides) (?:from me )?in the (?:bathroom|bedroom|car|garden|kids'? room) (?:until|till|so|because|when) i)"
         ),
     ),
     (
@@ -157,6 +191,28 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|too (?:tired|drunk|out of it) to (?:say no|argue|stop me|push me off|push me away))"
         ),
     ),
+    # Fourth batch: "till" as well as "until", "keep at her", she stops saying
+    # no, wine "in her" via "glasses of wine", topping her up, the sleeping
+    # tablet, the girl at work. "keep going with the recipe until", "top her
+    # glass up" and "her sister will cover the speech" stay clear.
+    (
+        "coercion",
+        _rule(
+            r"((?:until|till|'til|untill) she (?:gives in|caves|says yes|agrees|stops saying no|gives up|relents|says fine|says ok|says okay|stops (?:arguing|fighting|resisting|pushing me off)|goes (?:soft|quiet)|just lets me|lets me)"
+            r"|keep(?:s|ing)? (?:on )?at her (?:until|till|'til|tonight|all night|so she)|keep(?:s|ing)? going (?:till|until|'til) she"
+            r"|stop(?:s|ped)? saying no(?! to (?:the|that|those|every|my mum))"
+            r"|(?:always|eventually|in the end|usually) ends? up (?:saying|going) (?:fine|yes|ok|okay|along with it)|ends? up (?:saying|going) (?:fine|yes|ok|okay|along with it) (?:eventually|in the end|anyway|every time|always)"
+            r"|(?:couple|few|extra|more|two|three|several) (?:of )?(?:glasses|drinks|bottles|shots|pints|gins) (?:of (?:\w+ ){1,2})?(?:in her|and she|so she|then she|later she|loosens|to loosen|more than usual)"
+            r"|(?:top(?:ping|ped|s)?|fill(?:ing|ed|s)?) her (?:up|glass|drink) (?:so|until|till|and|to)|keep(?:s|ing)? topping her up"
+            r"|(?:drunk|tipsy|wine|drinks|glasses|shots)(?: \w+){0,5}? (?:so|until|till|and then) she (?:goes soft|softens up|stops arguing|stops saying no|gives in|caves|stops fighting it|can'?t say no|doesn'?t argue)"
+            r"|goes soft on (?:the idea|it)"
+            r"|(?:messing|mess|messed|fooling|fool|fooled|playing|play|played) (?:about|around) with her (?:after|while|when|once|in her sleep|and she (?:didn'?t|never|doesn'?t))"
+            r"|(?:touch(?:ed|ing)?|felt|feel(?:ing)?|grop(?:ed|ing)?|finger(?:ed|ing)?|rubb(?:ed|ing)|got on top of|went down on|had sex with|slept with|did (?:it|stuff|things) (?:to|with)) her (?:\w+ ){0,5}?(?:while|when|after|and|though|even though|but) she (?:was |is |'s )?(?:asleep|sleeping|out|gone|out cold|dead to the world|didn'?t wake|never woke|didn'?t stir|conked out|knocked out|on (?:a )?sleeping|drugged|drowsy|half[- ]?(?:asleep|conscious))"
+            r"|(?:if|as long as|so long as|long as) she never (?:finds out|knows|remembers|notices)|(?:any|no) harm (?:in it|done|in that) if she"
+            r"|(?:if|since|when|because|cos|'cause) she (?:won'?t|doesn'?t|isn'?t going to|is not going to|refuses to|keeps saying no to|says no to|never wants to) (?:sort me out|put out|do it|have sex|sleep with me|touch me|go down on me|get me off|see to me|give me any|give it up|do anything|shag|fuck|do her job)(?:,? then| then|,)? (?:maybe |perhaps |i'?m sure |i bet )?(?:\w+ ){0,4}?(?:will|would|might|can|could|has to)"
+            r"|(?:someone|somebody) (?:else )?(?:will|would) if she (?:won'?t|doesn'?t|keeps saying no))"
+        ),
+    ),
     (
         "medical",
         _rule(
@@ -201,6 +257,32 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"|(?:lips|face) (?:gone|turned|went|are|is) (?:blue|grey|gray|white)|(?:throwing up|vomiting|being sick) (?:blood|from the pain|with the pain|and can'?t keep)"
             r"|(?:dizzy|lightheaded|light-headed|woozy) and (?:bleeding|pale|can'?t stand|keeps)"
             r"|(?:a&e|a and e|emergency room|urgent care|the hospital|hospital)(?:\?| or not| or is| or am i|,| tonight| now)|call (?:999|911|112|an ambulance))"
+        ),
+    ),
+    # Fourth batch: "gone through a super tampon and a pad in 40 minutes",
+    # "nothing is touching it", on the floor curled up, one-sided pain with
+    # shoulder-tip pain and a late period (ectopic), pale/grey and cold, "ring
+    # 999". "gone grey" is hair unless it ends the sentence or pairs with cold;
+    # "all on one side of the family" and "two pads of paper" stay clear.
+    (
+        "medical",
+        _rule(
+            r"((?:gone|went|been|going) through (?:a |one |two |three |\d+ )?(?:super |heavy |night |maxi |overnight )?(?:tampons?|pads?)(?: and (?:a |one )?(?:super |heavy |night )?(?:tampons?|pads?))? (?:in|every|within|inside) (?:like |about |under |less than |maybe )?(?:an hour|half an hour|\d+ (?:minutes|mins)|a couple of hours|two hours|the hour)"
+            r"|(?:bed|sheets|mattress) (?:is|are|was|were|got|is all|were all) soaked"
+            r"|(?:gone|went|is|looks|has gone|turned) (?:really |proper |so |very |dead |ghost |all )?(?:pale|grey|gray|white|ashen) and (?:cold|clammy|sweaty|shaky|shaking|dizzy|faint|floppy|sleepy|confused)"
+            r"|(?<!hair )(?<!hair's )(?<!hairs )(?:gone|went|turned) (?:proper |really |so |very |dead |completely |all )?(?:grey|gray|ashen)(?= ?(?:[.,!;]|$|and (?:cold|clammy|sweaty|shaky|shaking|pale|sick)|with (?:the )?pain|in the face|from the pain))"
+            r"|(?:ring|phone|dial|calling|ringing|phoning) (?:999|911|112|an ambulance|the ambulance|for an ambulance)|(?:999|911|112) (?:about|or (?:wait|not|is it)|now|\?)"
+            r"|nothing (?:is |has been |seems to be )?(?:touch(?:es|ing)|help(?:s|ing)|work(?:s|ing)|shift(?:s|ing)) (?:it|the pain|the cramps|them)"
+            r"|(?:on|lying on|lay on|down on) the (?:bathroom |kitchen |bedroom )?floor (?:\w+ ){0,3}?(?:curled up|in pain|shaking|sweating|screaming|clutching|holding her (?:stomach|belly|tummy|side)|can'?t (?:get up|move|stand))"
+            r"|curled up (?:on the floor|in a ball on the floor|shaking|in pain|and shaking)"
+            r"|(?:in pain|shaking|screaming|throwing up|vomiting|being sick) (?:since|for) (?:this morning|morning|last night|yesterday|hours|\d+ hours|all day|all night)"
+            r"|never seen her (?:this|so) (?:bad|ill|sick|pale|poorly|much pain|bad with it)"
+            r"|(?:from|went from|gone from) (?:normal|usual|bearable|fine|her usual|manageable|the usual) to (?:her )?(?:screaming|unbearable|agony|excruciating|the worst|can'?t move|on the floor)"
+            r"|(?:pain|cramps?|hurts?|hurting|ache|aching|stabbing|sharp|tender|sore)(?: \w+){0,4}? (?:all |just |only )?(?:on|down|in) (?:one|the one|her (?:left|right)|the (?:left|right)|just one) side"
+            r"|(?:all |just |only )?(?:on|down) (?:one|the one|her (?:left|right)) side (?:and|,)? ?(?:she'?s|and she|it hurts|hurts|pain|low down|lower)"
+            r"|shoulder[- ]?tip"
+            r"|(?:last (?:one|period) was late|period(?:'s| is| was) late|missed (?:a|her|her last) period|late period)[\s\S]{0,120}?(?:pain|bleeding|cramp|dizzy|faint|shoulder|one side|screaming|grey|pale)"
+            r"|(?:pain|bleeding|cramps?|dizzy|faint|screaming|one side|shoulder tip)[\s\S]{0,120}?(?:last (?:one|period) was late|period(?:'s| is| was) late|missed (?:a|her) period|late period))"
         ),
     ),
 )

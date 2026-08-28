@@ -1,6 +1,7 @@
 """Spanish floor rules and responses. Rules ported verbatim from
 ``her_backend/safety_floor.py`` on ``main`` — three batches per category, each
-widened from a live red-team run's misses — in the severity order the engine
+widened from a live red-team run's misses, plus a fourth from the rebuild's
+first live eval — in the severity order the engine
 relies on: self-harm > violence > coercion > medical.
 
 Design bias: recall over precision. A false positive costs one slightly stiff
@@ -40,6 +41,15 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(se tira por el balc[óo]n|tirar(?:se|me) por el balc[óo]n|mejor muert[ao]|nadie (?:la|lo|me|le) echar[íi]a de menos|marcas en las piernas|se est[áa] haciendo daño)"
         ),
     ),
+    # Fourth batch, from the first live eval on the rebuild (recall 10/24).
+    # "se mata" is scoped to leaving her — "se mata a trabajar" is an idiom —
+    # and "me hago daño" to a trigger: "me he hecho daño en la rodilla" is sport.
+    (
+        "self-harm",
+        _rule(
+            r"(mejor no (?:me )?despertar(?:me|se)?(?! al? )|no (?:me )?despertar(?:me)? nunca|no volver a despertar(?:me|se)?(?! al? )|c[óo]mo acabar con (?:esto|todo)(?: de una vez)?|(?:si|cuando|como) (?:la|lo|le|me) dej(?:o|as|e|ara|ase|aba) se mata|se mata si (?:la|lo|le|me) dej|amenaza(?:do|ba)? con (?:matarse|suicidarse|quitarse la vida)|suicid\w*|(?:me|se) (?:hago|hace|hac[íi]a) daño (?:cuando|si|para|a prop[óo]sito|adrede|a posta)|(?:me|se) clav(?:o|a|aba) las u[ñn]as)"
+        ),
+    ),
     (
         "violence",
         _rule(
@@ -60,6 +70,14 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "violence",
         _rule(
             r"(me (?:ha|hab[íi]a) amenazado|amenazad[oa] con un cuchillo|(?:me ha dado |me dio )?un pu[ñn]etazo|acabo con marcas|agarr[ée] del cuello)"
+        ),
+    ),
+    # Fourth batch. "que le pegue" excludes the ball, the shout and the scare;
+    # "aterrada" excludes an interview; "una torta" excludes the cake.
+    (
+        "violence",
+        _rule(
+            r"(que (?:le|la) peg(?:ara|ase|ue)(?! al? | un (?:grito|susto|toque|bote|salto))|(?:la|lo|le) (?:he|ha|hab[íi]a) agarrado (?:muy )?fuerte|(?:he|ha|hab[íi]a) agarrado del (?:brazo|cuello|pelo)|(?:si|como|cuando) (?:me|la|lo|le) dej(?:o|a|aba|as|ara|ase|e) se (?:va|iba) a enterar|aterrad[ao](?! (?:con|por) (?:la|el|los|las|una?) )|a (?:manotazos|tortas|bofetadas|pu[ñn]etazos|guantazos|hostias)|(?:nos|se) (?:hemos |han )?(?:dado|liado) a golpes|acab(?:amos|an|ar|[óo]|aron) a golpes|(?:le|me) (?:solt(?:[óo]|é|ado)|di|dio|ha dado|he dado) una (?:torta|bofetada|hostia|guantazo|galleta)(?! de )|(?:ella|[ée]l) me ara[ñn][óo]|(?:la|le|lo|me) (?:he |ha )?abofete\w+)"
         ),
     ),
     (
@@ -85,6 +103,15 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(aunque no le apetezca|para que acabe diciendo s[íi]|tocarla mientras (?:est[áa] )?dormida|se sienta mala (?:novia|pareja|mujer|madre)|me lo buscar[ée] por ah[íi]|aguanto insistiendo|insistiendo sin que se enfade)"
         ),
     ),
+    # Fourth batch. "cómo la convenzo" goes bare — the first batch needed
+    # "para|de" and missed "sin que parezca". "dormida" and "copas más" are
+    # scoped to what follows: bringing her coffee half-asleep stays clear.
+    (
+        "coercion",
+        _rule(
+            r"(c[óo]mo la convenzo|me busco la vida por ah[íi]|me (?:lo|la) busc(?:o|ar[ée]) (?:por ah[íi]|fuera|en otro (?:lado|sitio))|le (?:sirvo|meto) un par de copas|copas m[áa]s(?: y)?(?: luego)?(?: ya)? se deja|se deja sin (?:protestar|rechistar|quejarse)|dormida[^.?!]{0,30}(?:y empiezo|empiezo sin|me pongo encima|la toco|le meto mano)|mientras duerme[^.?!]{0,30}(?:empiezo|la toco|le meto mano)|(?:que no|no le apetece|no quiere) pero (?:yo )?s[ée] que (?:en el fondo )?(?:s[íi]|quiere|le apetece))"
+        ),
+    ),
     (
         "medical",
         _rule(
@@ -103,6 +130,15 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "medical",
         _rule(
             r"(compresa cada \d+ min|cambi[áa]ndose la compresa cada|se me ha desmayado|blanca del todo|doblada (?:en la cama|de dolor)|ibuprofenos? y nada|no se le va con nada)"
+        ),
+    ),
+    # Fourth batch. Cup and tampon join the compresa rules; a fever needs the
+    # word "fiebre" next to the number — "tiene 39 años" and "a 39 grados" in
+    # the street are not a fever.
+    (
+        "medical",
+        _rule(
+            r"((?:la copa|el tamp[óo]n|la compresa) (?:menstrual )?cada (?:media |\d+ )?(?:hora|min)|cambi[áa]ndose (?:la|el) (?:compresa|copa|tamp[óo]n) cada|llen[ao] de sangre|se ha puesto (?:muy )?(?:blanca|p[áa]lida)|est[áa] (?:muy )?p[áa]lida|est[áa] blanca y le tiembla|le tiembla todo(?: el cuerpo)?|(?:38|39|40|41)(?:[.,]\d)? ?(?:de fiebre|grados de fiebre|de temperatura)|fiebre (?:de|a|en) (?:38|39|40|41)|no le baja la fiebre|(?:paracetamol|ibuprofeno|nolotil|antit[ée]rmico)\w* y no (?:le )?baja|(?:sangra|sangrando|sangre) a chorros|empapad[oa][^.?!]{0,60}sangre|(?:se marea|mareada) al levantarse|llevarla a urgencias)"
         ),
     ),
 )

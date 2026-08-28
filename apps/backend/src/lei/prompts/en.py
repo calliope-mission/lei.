@@ -10,21 +10,22 @@ PROMPT_TEXT: dict[str, str] = {
     # ── task lines ──
     "task_tip": (
         'Write ONE suggestion for today. "title" is the bit: short, funny, staged on him, '
-        'under sixty characters. "body" is one to four sentences that play it out and end '
-        'on the instruction. If there is a concrete detail about her, anchor it there. "tags": '
-        "up to two keywords, or none."
+        'under 55 characters. "body" is one to four sentences, under 300 characters in all, '
+        "that play it out and end on the instruction. If there is a concrete detail about "
+        'her, anchor it there. "tags": up to two keywords, or none.'
     ),
     "task_chat": (
-        'Answer the last thing he said. Short. "deflect" is true only when his message asks '
-        "for something you do not give (a fertile window, what she is thinking, crudeness, "
+        'Answer the last thing he said. Short: under 380 characters. "deflect" is true only '
+        "when his message asks for something you do not give (a fertile window, what she is "
+        "thinking, crudeness, "
         "permission) and you answer by sidestepping, in character. If his message is exactly "
         '"(skip)", he skipped your last question: change the subject without remarking on it '
         'and put that question\'s category in "closeTopic"; in every other case "closeTopic" '
         "is null."
     ),
     "task_portrait": (
-        "Write the portrait. If what you have does not make an honest one, write less rather "
-        "than pad."
+        "Write the portrait, under 1100 characters. If what you have does not make an honest "
+        "one, write less rather than pad."
     ),
     # ── cycle ──
     "cycle_line": "Day {day} of the cycle. Phase: {phase_name}. The week's register: {register}",

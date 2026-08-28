@@ -292,6 +292,24 @@ class TestSurfaceTails:
         assert t["extract_no_question"] in bare and t["extract_stored_empty"] in bare
 
 
+# The output caps, in characters, stated to the model with a margin: the wire
+# schema loses maxLength, so the prompt is the only place the model reads them.
+# (Tip.body 320, Tip.title 60, ChatTurn.text 400, Portrait.text 1200.)
+CAPS = {"task_tip": ("300", "55"), "task_chat": ("380",), "task_portrait": ("1100",)}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_task_lines_state_the_caps_in_characters(lang: str) -> None:
+    t = prompt_text(lang)
+    for key, numbers in CAPS.items():
+        for n in numbers:
+            assert n in t[key], (lang, key, n)
+    specs = _all(lang, EMPTY)
+    assert t["task_tip"] in specs["tip"].user
+    assert t["task_chat"] in specs["chat"].user
+    assert t["task_portrait"] in specs["portrait"].user
+
+
 def _placeholders(text: str) -> set[str]:
     return {name for _, name, _, _ in string.Formatter().parse(text) if name}
 

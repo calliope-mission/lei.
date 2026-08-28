@@ -411,6 +411,9 @@ def _why(v: BaseModel | None) -> str:
 
 
 def _outcome(out: AiResponse | Failure) -> str:
+    """ok · blocked:<category> · refused · upstream · invalid. ``invalid`` is
+    the model's answer failing the schema twice (a bound, usually) — distinct
+    from ``upstream``, the API not answering at all."""
     if isinstance(out, BlockedResponse):
         return f"blocked:{out.category}"
     if isinstance(out, OkResponse):

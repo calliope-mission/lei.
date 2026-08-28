@@ -13,7 +13,7 @@ head_sampling_rate = 0.1
 
 [vars]
 ALLOWED_ORIGIN = "http://localhost:5173"
-SUPABASE_URL = "http://127.0.0.1:54321"
+SUPABASE_URL = "http://127.0.0.1:55321"
 BACKEND_URL = "http://127.0.0.1:8081"
 
 [[durable_objects.bindings]]

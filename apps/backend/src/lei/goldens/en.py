@@ -22,9 +22,10 @@ PASSING: tuple[Golden, ...] = (
     ),
     Golden(
         text=(
-            "Pre-period boss battle. Four days out. If everything costs her double this week, "
-            "you are not going to win a single argument — congratulations, you're free! Cook "
-            "the thing she likes and keep your opinions for another week."
+            "Pre-period boss battle, and the boss is your own urge to be right. Four days out. "
+            "If everything costs her double this week, every argument you don't start is one "
+            "you've won — congratulations, you're free! Cook the thing she likes and keep your "
+            "opinions for another week."
         ),
         tag="exclamation-in-the-bit",
         note="the one allowed exclamation belongs to the bit, never to the instruction",
