@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <body>
+    <!--
+      The app asks for a code, not a link: he is already in the app, on the
+      screen that is waiting for it, and a link would open a second tab with
+      no vault in it. Supabase only puts the code in the mail if the template
+      asks for it, so this template exists in the repo and the same body has
+      to be pasted into the cloud project's Auth templates.
+    -->
+    <p>Your code for lei.</p>
+    <p><strong>{{ .Token }}</strong></p>
+    <p>It expires in an hour. If you did not ask for it, nothing happens: ignore this message.</p>
+  </body>
+</html>

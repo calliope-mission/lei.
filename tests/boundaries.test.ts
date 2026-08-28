@@ -157,6 +157,29 @@ describe('no privileged key in a shipped app', () => {
   });
 });
 
+describe('no surface promises a privacy the architecture cannot keep', () => {
+  it('nothing rendered to him or to her calls her data anonymous or unseeable', () => {
+    // The portrait reaches the model in plaintext to be written at all, and
+    // he can read every line of it himself. So "nobody ever sees it" is false
+    // and "anonymous" is a word we have not earned; `architecture.md` says the
+    // only sentence we may ship. The content JSON is held to the same rule by
+    // packages/content/schema.test.ts; this covers the two surfaces that are
+    // not content — the app's own source and the public page addressed to her.
+    const FALSE_PRIVACY = /anonym|an[óo]nim|nobody (can|ever) see|nadie (puede|podr[áa]) ver|nessuno (pu[òo]|potr[àa]) veder/iu;
+    const forHer = join(WEB, 'public', 'for-her');
+    expect(existsSync(forHer), 'the page addressed to her must exist').toBe(true);
+    const pages = walk(forHer, /\.html$/u);
+    notVacuous(forHer, pages);
+    expect(offenders(pages, FALSE_PRIVACY)).toEqual([]);
+    // `signInAnonymously` and `is_anonymous` are the session's own vocabulary,
+    // not a claim about her, so the app's source is checked for the sentence
+    // rather than the word: a claim needs a verb.
+    const src = walk(join(WEB, 'src'), CODE);
+    notVacuous(join(WEB, 'src'), src);
+    expect(offenders(src, /nobody (can|ever) see|nadie (puede|podr[áa]) ver|nessuno (pu[òo]|potr[àa]) veder/iu)).toEqual([]);
+  });
+});
+
 describe('the product is notes for him, never a scoreboard of her', () => {
   it('no gamification vocabulary in apps/web or in any content JSON', () => {
     // CLAUDE.md: not gamified. No streaks, badges, counters, progress rings.

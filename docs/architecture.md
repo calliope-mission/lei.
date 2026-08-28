@@ -176,8 +176,9 @@ goldens, model output.
 ## Her data: one encrypted blob
 
 **Vault** (`vault.ts`): `{schema, name, anchor, cycleLen, periodLen,
-observations[], closedTopics[], portrait, chat[], previousTips[], seen{},
-userSalt, consents[], updatedAt{}, deleted[]}` → AES-256-GCM, fresh 96-bit IV
+observations[], closedTopics[], portrait, chat[], previousTips[],
+rotation{salt, seen{}, round{}}, consents[], updatedAt{}, deleted[]}` →
+AES-256-GCM, fresh 96-bit IV
 per write, stored in IndexedDB. Concurrency ported from `main`: updater-function
 writes, a queue while decrypting, a memoised key promise, a generation counter
 on wipe, `idb()` rejecting on abort, and a decrypt failure never encrypting an
