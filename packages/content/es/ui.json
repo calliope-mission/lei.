@@ -17,7 +17,8 @@
     "unsetTitle": "Sin fecha todavía.",
     "unsetCopy": "Dime cuándo empezó su última regla y de ahí sigo yo.",
     "invalidCopy": "Esa fecha está en el futuro. Soy buena, pero no tanto. Pon una que ya haya pasado.",
-    "toCycle": "Poner la fecha"
+    "toCycle": "Poner la fecha",
+    "askingHint": "Un momento. Estoy con ello."
   },
   "cycle": {
     "title": "Ciclo",
@@ -64,7 +65,9 @@
       "surprises": "Le encanta recibir",
       "memes": "Humor",
       "phrases": "Palabras que funcionan"
-    }
+    },
+    "portraitEmpty": "Todavía no hay retrato. Cuando me hayas contado algo, lo escribo.",
+    "skipped": "Saltada."
   },
   "settings": {
     "title": "Ajustes",
@@ -126,11 +129,18 @@
     "chip": "IA",
     "disclosure": "Escrito por una IA a partir del día, la fase y lo que me has contado. Ni médica, ni ella."
   },
+  "consent": {
+    "accept": "De acuerdo",
+    "notNow": "Ahora no",
+    "storageNote": "Lo que me cuentes se queda en este teléfono, cifrado. Lo borras cuando quieras."
+  },
   "errors": {
     "offline": "Estás sin conexión. Yo sigo aquí.",
     "limited": "Por hoy ya está. Vuelve mañana.",
     "unavailable": "Algo de mi lado no ha respondido. Prueba en un rato.",
     "refused": "No sabría decirte. Pregúntale a ella.",
-    "generic": "Eso no ha salido. Inténtalo otra vez."
+    "generic": "Eso no ha salido. Inténtalo otra vez.",
+    "invalid": "Algo no ha cuadrado por mi parte. Inténtalo otra vez.",
+    "upstream": "No me han contestado. Prueba en un rato."
   }
 }

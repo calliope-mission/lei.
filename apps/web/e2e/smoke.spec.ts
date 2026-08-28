@@ -15,6 +15,9 @@
  * Cycle      input[name=name], input[type=date][name=anchor],
  *            input[name=cycleLen], input[name=periodLen], a button named
  *            `actions.save`. Saving with an empty anchor is allowed (→ unset).
+ *            The first save with an anchor asks Consent 1 first: a
+ *            [data-testid="consent"] dialog whose [data-testid="consent-accept"]
+ *            accepts; nothing is saved until it is.
  * Today      <main data-state="unset|invalid|confident|late|stale">;
  *            <svg data-testid="dial" data-day="N"> with data-day="" when the
  *            state has no day (unset, stale) and the 1-based day otherwise,
@@ -129,6 +132,7 @@ for (const lang of LANGS) {
         await page.locator('input[name="cycleLen"]').fill('28');
         await page.locator('input[name="periodLen"]').fill('5');
         await page.getByRole('button', { name: s.actions.save, exact: true }).click();
+        if (anchor !== null) await page.getByTestId('consent-accept').click();
         await page.getByRole('link', { name: s.tabs.today, exact: true }).click();
         await expect(page.locator('main')).toHaveAttribute('data-state', state);
         if (day === null) {

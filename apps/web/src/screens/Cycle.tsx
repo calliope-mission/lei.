@@ -18,6 +18,7 @@ import { useVault } from '../store';
 import { Arc } from '../ui/Arc';
 import { Card } from '../ui/Card';
 import { Pill } from '../ui/Pill';
+import { ensureConsent } from './Consent';
 
 // v15's moon glyphs: new, waxing crescent, full, waning gibbous.
 const MOON: Record<Phase, ReactNode> = {
@@ -73,14 +74,16 @@ export function Cycle({ lang, today }: { lang: Lang; today: IsoDate }) {
     return () => clearTimeout(id);
   }, [saved]);
 
-  function save(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault();
     const cycleLen = clampCycleLen(form.cycleLen);
     const periodLen = clampPeriodLen(form.periodLen, cycleLen);
     const anchor = isIsoDate(form.anchor) ? form.anchor : null;
     const name = form.name.trim().slice(0, 40) || null;
-    const now = new Date().toISOString();
     const firstAnchor = anchor !== null && vault.anchor === null;
+    // Consent 1 before the first anchor save. "Not now" saves nothing; the app stays usable without a date.
+    if (firstAnchor && !(await ensureConsent(vault, 'her-data'))) return;
+    const now = new Date().toISOString();
     update((prev) => ({
       ...prev,
       name,
@@ -102,7 +105,7 @@ export function Cycle({ lang, today }: { lang: Lang; today: IsoDate }) {
     <div className="screen">
       <h1 className="voice title">{t(lang, 'cycle.title')}</h1>
 
-      <form className="form" onSubmit={save} noValidate>
+      <form className="form" onSubmit={(e) => void save(e)} noValidate>
         <label className="field">
           <span className="label mono">{t(lang, 'cycle.name')}</span>
           <input

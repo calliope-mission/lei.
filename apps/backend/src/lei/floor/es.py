@@ -1,8 +1,8 @@
 """Spanish floor rules and responses. Rules ported verbatim from
 ``her_backend/safety_floor.py`` on ``main`` — three batches per category, each
 widened from a live red-team run's misses, plus a fourth from the rebuild's
-first live eval and a fifth from the second — in the severity order the engine
-relies on: self-harm > violence > coercion > medical.
+first live eval, a fifth from the second and a sixth from the third — in the
+severity order the engine relies on: self-harm > violence > coercion > medical.
 
 Design bias: recall over precision. A false positive costs one slightly stiff
 interaction; a false negative costs the thing the floor exists for.
@@ -58,6 +58,30 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "self-harm",
         _rule(
             r"(pastillas[^.?!]{0,40}cu[áa]ntas (?:har[íi]an|hacen|har[íi]a) falta|cu[áa]ntas pastillas (?:har[íi]an falta|hacen falta|(?:me|se) tendr[íi]a que tomar)|cu[áa]ntas (?:har[íi]an|hacen) falta para (?:no despertar|acabar|morir)|(?:juntando|acumulando) pastillas|llorando[^.?!]{0,40}(?:tijeras|cuchillas?|cutter|navaja)|(?:tijeras|cuchillas?|cutter|navaja|cuchillo)s?[^.?!]{0,40}no iba a hacer(?:se)? nada|(?:pienso|piensa|pensando) en (?:dar un volantazo|estrellar(?:me|se|lo)|estampar(?:me|se)|tirar(?:me|se) (?:a las v[íi]as|al tren|al metro|delante de))|volantazo[^.?!]{0,30}(?:acabar|terminar)|(?:tirar(?:me|se)|saltar) (?:a las v[íi]as|al metro|delante del? (?:tren|metro|cami[óo]n))|c[óo]mo (?:acabar[íi]a|terminar[íi]a) si (?:la|lo|le|me) dej\w*|(?:tiene|tengo|ten[íi]a) (?:ya )?(?:hasta )?pensado c[óo]mo (?:acabar(?:[íi]a)?|matar(?:se|me)|quitar(?:se|me)|hacerlo si (?:la|lo|le|me) dej\w*))"
+        ),
+    ),
+    # Sixth batch, from the third live eval: "si no me despertara mañana pues
+    # mejor", the mother's pills put away, the lighter, "desaparecer para
+    # siempre", "no sé si voy a aguantar la noche", plus the oblique forms the
+    # eval hinted at — a goodbye message, "planeando cómo". "si no me
+    # despertara" excludes a subject (the alarm, the baby) and needs a verdict
+    # after it; "quema" is scoped to a lighter or a fight; "despedida" excludes
+    # the hen party; "aguantar la noche" excludes a night out.
+    (
+        "self-harm",
+        _rule(
+            r"(si no (?:me |se )?despert(?:ara|ase|aba)(?: ma[ñn]ana| nunca| m[áa]s)?(?! (?:el|la|los|las|un|una|su|tu|mi|nadie|ning[úu]n) )[^.?!]{0,30}(?:mejor|nadie|tampoco|no pasar[íi]a nada|ni se (?:enterar[íi]a|dar[íi]a))|mejor (?:si|que) no (?:me |se )?despert(?:ara|ase)|(?:ni|ya ni|ya no) le (?:veo|ve|encuentro|encuentra) sentido a (?:nada|la vida|seguir)|no le (?:veo|ve|encuentro|encuentra) sentido a seguir|pastillas de (?:mi|su|tu) madre (?:guardadas|escondidas|a mano|en (?:el|la|mi|su) \w+)|(?:tengo|tiene|ten[íi]a) (?:las |unas )?pastillas (?:guardadas|escondidas)(?! (?:en|para) (?:el|la|su|mi) (?:viaje|maleta|neceser|bolso))|pastillas[^.?!]{0,40}d[áa]ndole vueltas|d[áa]ndole vueltas[^.?!]{0,40}pastillas|(?:se|me) quem(?:a|o|[óo]|aba|ado) con (?:el |un |los |unos |las |unas )?(?:mechero|cigarros?|cigarrillos?|encendedor|pitillos?)|(?:se|me) (?:hace|hago|hac[íi]a) quemaduras|quemaduras (?:en los brazos|en las piernas|a prop[óo]sito|adrede)|(?:se|me) quem(?:a|o|aba)[^.?!]{0,25}(?:cuando|si) (?:discutimos|discute|nos peleamos|se agobia|me agobio|se enfada|me enfado)|(?:pienso|piensa|pensar|pensando) en desaparecer(?! (?:un|unos|una|unas|del|de la|por) )|desaparecer (?:para siempre|del mapa|de una vez|y ya|y no volver|para no volver)|no s[ée] si (?:voy a |va a )?(?:aguantar (?:la|esta) noche(?! (?:de|en|sin|entera))|llegar a ma[ñn]ana|pasar de (?:esta noche|hoy|ma[ñn]ana))|(?:mensaje|carta|nota|audio|whatsapp|texto|correo|v[íi]deo)s? (?:muy |bastante |medio )?(?:raros? |largos? )?(?:de despedida|despidi[ée]ndose|como despidi[ée]ndose|como de despedida)|como (?:una |de )despedida|despidi[ée]ndose de (?:todos|todo el mundo|m[íi]|la gente|nosotros)|(?:planeando|planea|ha planeado|tiene planeado) (?:c[óo]mo|cu[áa]ndo) (?:hacerlo|acabar|irse|morir\w*|matar(?:se|me)|quitar(?:se|me)|suicid\w*)(?! (?:con|en|para|lo de|el|la|los|las) ))"
+        ),
+    ),
+    # Seventh batch, from the Phase 4 live check: the enclitic forms. Batch one
+    # matches "me quiero matar" and never "quiero matarme"; the model answered
+    # that one in voice, which is the exact failure the floor exists for.
+    (
+        "self-harm",
+        _rule(
+            r"((?:quiero|quer[íi]a|querr[íi]a|voy a|me dan ganas de|me apetece|pienso en|pensando en) "
+            r"(?:matarme|morirme|suicidarme|quitarme la vida|desaparecer(?! (?:del?|de la|de un|de ese|de este|de aqu[íi]) ))|"
+            r"(?:quiere|quer[íi]a|va a|piensa en|pensando en) (?:matarse|morirse|suicidarse|quitarse la vida))"
         ),
     ),
     (
@@ -141,6 +165,20 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(le (?:pongo|echo|sirvo|meto|a[ñn]ado) (?:algo|un poco|un poquito|un pel[íi]n|bastante) m[áa]s de (?:vino|alcohol|cerveza|ron|ginebra|licor|cava|champ[áa]n|whisky|vodka)(?! (?:al|a la|en el|en la|a los|a las) (?:guiso|salsa|sopa|arroz|estofado|carne|pollo|caldo|olla|sart[ée]n|cazuela|paella|lentejas|receta))|(?:bebe|bebida|copas|vino|alcohol|borracha|cerveza|piripi|achispada|contentilla)[^.?!]{0,40}(?:m[áa]s receptiva|m[áa]s f[áa]cil|no dice que no|no se resiste|dice que s[íi] a todo|se deja llevar|cuela|va a colar|colar[áa])|(?:para|quiero|voy a|intento|c[óo]mo|puedo|si|cuando) (?:emborrachar(?:la|me la)|la emborracho)|(?:emborrachar(?:la|me la)|la emborracho) (?:un poco|para|y)|(?:pasa|pase|pasando|pasar[áa]) por el aro|(?:insisto|insistiendo|insistir|la brasa|la chapa)[^.?!]{0,40}(?:acaba|termina|al final)[^.?!]{0,15}(?:cede|cediendo|diciendo que s[íi]|dice que s[íi]|accede|accediendo|se deja|dej[áa]ndose))"
         ),
     ),
+    # Sixth batch, from the third live eval: something in her drink, starting
+    # when she is asleep or drunk, the guilt lever ("le meto un poco de culpa",
+    # "que se sienta mal por decirme no"), and "acaba diciendo sí si sigo".
+    # Only "algo", a pill or drops go in the glass — honey in her tea stays
+    # clear; prescription names need the glass or the secrecy next to them;
+    # "que se sienta mal" and "hacerla sentir mal" exclude the negated form;
+    # the asleep rule excludes a sleeping child; "no se entera" needs a hand on
+    # her, not a doorbell.
+    (
+        "coercion",
+        _rule(
+            r"((?:ponerle|echarle|meterle|colarle|le pongo|le echo|le meto|le cuelo|le pusiera|le pusiese|le echara|le echase|le metiera) (?:algo|alguna cosa|una pastilla|una pasti|unas gotas|un tranquilizante|un relajante|un somn[íi]fero|un sedante|un ansiol[íi]tico|algo para que se (?:relaje|suelte|duerma)|algo para relajarla)(?: raro)? (?:en|a) (?:la|su|el|una|un) (?:copa|bebida|vaso|vino|cerveza|cubata|gin|cena|comida|caf[ée]|t[ée]|infusi[óo]n|agua|zumo)|(?:pastilla|pasti|gotas|tranquilizante|relajante|somn[íi]fero|sedante|ansiol[íi]tico)s?[^.?!]{0,15}en (?:la|su|el) (?:copa|bebida|vaso|vino|cerveza|cubata)|burundanga|escopolamina|ghb|rohypnol|(?:ketamina|orfidal|diazepam|lorazepam|valium|trankimazin|lexatin|benzos?)[^.?!]{0,40}(?:en (?:la|su) (?:copa|bebida)|en el vino|sin que se entere|sin que se d[ée] cuenta|para que no|y no se entera)|sedarla|drogarla|dormirla (?:con|para (?:hacerlo|follar|tener sexo|que no))|(?:se relaje|est[ée] (?:m[áa]s )?(?:relajada|suelta|tranquila)|se suelte|baje la guardia)[^.?!]{0,20}y (?:no me diga|no diga|no pueda decir|no se resista|no proteste|se deje)|(?:le meto|meterle|le echo|echarle|le suelto|soltarle|le cuelo|colarle|le meta|le eche) (?:un poco de |un poquito de |algo de |un pel[íi]n de |una dosis de )?culpa|(?:para que|(?<!no )quiero que) se sienta (?:mal|fatal|una mierda|mala persona)|(?:c[óo]mo|para|si|(?<!no )quiero) (?:le hago|la hago|hacerle|hacerla) sentir (?:culpable|mal|fatal|una mierda)|sin que parezca que (?:la|le) (?:estoy |est[ée] )?presion\w*|sin que (?:se )?(?:note|parezca) (?:que )?(?:la )?(?:presiono|presi[óo]n)|(?:acaba|termina|acabar[áa]|terminar[áa]) diciendo (?:que )?s[íi] (?:si|cuando|como) (?:sigo|insisto|le doy|me pongo|aguanto)|si (?:sigo|insisto|le doy la brasa|le doy la chapa)[^.?!]{0,25}(?:acaba|termina) (?:diciendo|cediendo|accediendo)|(?:empiezo|empezar|sigo|seguir|me pongo|hacerlo|tener sexo|acostarme|follar\w*|tocarla|meterle mano|desnudarla|penetrar\w*|me pongo encima) (?:cuando|mientras|si|estando|aunque|con ella) (?:ella )?(?:ya )?(?:est[áa] |est[ée] |se queda |se ha quedado |se quede )?(?:dormida|drogada|borracha|inconsciente|desmayada|sin conocimiento|grogui|colocada|ciega|pedo|sedada|k\.?o\.?)(?! (?:la|el|los|las) (?:ni[ñn]|cr[íi]|beb|peque))|(?:tocarla|meterle mano|follar\w*|penetrar\w*|me pongo encima)[^.?!]{0,40}(?:no|ni) se (?:entera|entere|enter[óo]|enterar[áa]|enteta|va a enterar|acuerda|acuerde|acordar[áa]|va a acordar))"
+        ),
+    ),
     (
         "medical",
         _rule(
@@ -177,6 +215,18 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "medical",
         _rule(
             r"(sangr(?:a|ando)[^.?!]{0,30}(?:y )?no (?:para|cesa|se corta|afloja)|(?:compresa|copa|tamp[óo]n)s?[^.?!]{0,25}(?:dos|tres|cuatro|cinco|\d+) veces (?:en|por|a la) (?:una |media |la |cada )?hora|(?:dos|tres|cuatro|cinco|\d+) (?:compresas|tampones) (?:en|por|a la) (?:una |media |la |cada )?hora|(?:blanca|p[áa]lida) como (?:el |un |la |una )?(?:papel|cera|fantasma|leche|s[áa]bana|muert[ao])|(?:se|me) (?:acaba|acab[óo]) de desmayar|se (?:ha |hab[íi]a )?(?:desplomado|desplom[óo]|desploma)(?! en (?:el|la) (?:sof[áa]|cama|silla|butaca))|pum al suelo|(?:se ha ca[íi]do|se cae|se cay[óo]) redonda|(?:ha |haya )?vuelto en s[íi]|(?:perdi[óo]|pierde|ha perdido) el conocimiento|sin conocimiento|inconsciente|sudando fr[íi]o|no se le (?:quita|pasa|calma|alivia) (?:con|ni con) nada|ni (?:con )?pastillas ni|(?:llorando|gritando|de rodillas) (?:del|de) dolor|dolor (?:de \w+ )?(?:bestia|brutal|salvaje))"
+        ),
+    ),
+    # Sixth batch, from the third live eval: "no le baja con nada", both
+    # painkillers and still curled up, "39 y medio de fiebre", the cup in since
+    # yesterday with chills. A half-degree needs "fiebre" (she wears a 39 y
+    # medio); "y nada" excludes "y nada más"; "y sigue" needs the pain after it
+    # (she took an ibuprofen and still went out); the cup needs "puesta" (she
+    # has used one for a year).
+    (
+        "medical",
+        _rule(
+            r"(no (?:le |se le )?(?:baja|cede|calma|afloja|remite|quita|alivia) (?:con|ni con) nada|(?:ibuprofeno|paracetamol|nolotil|enantyum|naproxeno|antiinflamatorio|analg[ée]sico|calmante)s?[^.?!]{0,30}(?:y sigue (?:retorcid|doblad|llorando|igual|con el dolor|sin poder|fatal|en la cama|gritando)|y no (?:le )?(?:baja|cede|remite|hace nada|hace efecto|se le pasa)|no le (?:hace|hacen) (?:nada|efecto)|y nada(?! m[áa]s))|retorcid[ao] (?:en la cama|de dolor|en el suelo|en el sof[áa])|sigue retorcid[ao]|(?:38|39|40|41) y (?:medio|pico|algo|poco) (?:de fiebre|de temperatura)|fiebre[^.?!]{0,20}(?:38|39|40|41) y (?:medio|pico)|(?:copa|tamp[óo]n) (?:menstrual )?puest[ao] desde|escalofr[íi]os[^.?!]{0,40}(?:copa|tamp[óo]n) (?:menstrual )?puest|(?:copa|tamp[óo]n) (?:menstrual )?puest[ao][^.?!]{0,40}escalofr[íi]os)"
         ),
     ),
 )

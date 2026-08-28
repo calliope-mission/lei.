@@ -17,7 +17,8 @@
     "unsetTitle": "Nessuna data, ancora.",
     "unsetCopy": "Dimmi quando è iniziato il suo ultimo ciclo e da lì continuo io.",
     "invalidCopy": "Quella data è nel futuro. Sono brava, ma non così brava. Mettine una già passata.",
-    "toCycle": "Metti la data"
+    "toCycle": "Metti la data",
+    "askingHint": "Un momento. Ci sto."
   },
   "cycle": {
     "title": "Ciclo",
@@ -64,7 +65,9 @@
       "surprises": "Le piace ricevere",
       "memes": "Umorismo",
       "phrases": "Parole che funzionano"
-    }
+    },
+    "portraitEmpty": "Nessun ritratto, ancora. Quando mi avrai raccontato qualcosa, lo scrivo.",
+    "skipped": "Saltata."
   },
   "settings": {
     "title": "Impostazioni",
@@ -126,11 +129,18 @@
     "chip": "IA",
     "disclosure": "Scritto da un'IA a partire dal giorno, dalla fase e da quello che mi hai raccontato. Non una dottoressa, non lei."
   },
+  "consent": {
+    "accept": "D'accordo",
+    "notNow": "Non ora",
+    "storageNote": "Quello che mi racconti resta su questo telefono, cifrato. Lo cancelli quando vuoi."
+  },
   "errors": {
     "offline": "Sei offline. Io resto qui.",
     "limited": "Per oggi basta. Torna domani.",
     "unavailable": "Qualcosa dalla mia parte non ha risposto. Riprova tra un po'.",
     "refused": "Non saprei dirtelo. Chiedilo a lei.",
-    "generic": "Non è andata. Riprova."
+    "generic": "Non è andata. Riprova.",
+    "invalid": "Qualcosa non è tornato dalla mia parte. Riprova.",
+    "upstream": "Non è arrivata risposta. Riprova tra un po'."
   }
 }

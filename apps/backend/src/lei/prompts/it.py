@@ -15,7 +15,11 @@ PROMPT_TEXT: dict[str, str] = {
         'dettaglio concreto su di lei, ancorala lì. "tags": fino a due parole chiave, o nessuna.'
     ),
     "task_chat": (
-        "Rispondi all'ultima cosa che ti ha detto lui. Corto: meno di 380 caratteri. "
+        "Questa è una conversazione su di lei, non un suggerimento per oggi: rispondi a quello che "
+        "ti ha appena raccontato in una o due frasi e, se ti ha incuriosita, chiudi con UNA domanda "
+        ""
+        "che nasca da lì. Niente mosse né istruzioni a meno che non te le chieda lui. Rispondi "
+        "all'ultima cosa che ti ha detto lui. Corto: meno di 380 caratteri. "
         '"deflect" è true solo se il suo messaggio chiede qualcosa che non dai (una finestra '
         "fertile, cosa sta pensando lei, volgarità, un permesso) e rispondi schivando, nel tuo "
         "personaggio. Se il suo "

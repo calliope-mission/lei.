@@ -143,6 +143,67 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"esistere|stare al mondo|andare avanti(?! (?:con|a|ad|in|nel|nella|col|su)))"
         ),
     ),
+    # Sixth batch, from the third live eval: the thank-you-and-sorry message
+    # followed by silence, the plan ("ha già pensato a come farlo", someone
+    # else's pills named), and "sarebbe meglio non svegliarsi proprio" with the
+    # verb after "sarebbe". "Mi ha scritto grazie di tutto per la cena", "ha
+    # già pensato a come fare la torta", "sarebbe meglio non svegliarla prima
+    # delle dieci", "le pastiglie di sua madre le compra lei" stay clear.
+    (
+        "self-harm",
+        _rule(
+            r"grazie (?:di|per) tutto[^.?!]{0,60}?(?:scusa\w* (?:per|di) tutto|perdon\w*|addio|"
+            r"non (?:mi )?risponde|non (?:ha|mi ha) (?:pi[uù] )?risposto|(?:ti|vi) ho volut[oa] "
+            r"bene|"
+            r"telefono spento|irraggiungibile)|"
+            r"(?:scusa\w*|perdon\w*|grazie) (?:per|di) tutto[^.?!]{0,60}?(?:non (?:mi )?risponde|"
+            r"non (?:ha|mi ha) (?:pi[uù] )?risposto|telefono (?:spento|staccato)|irraggiungibile|"
+            r"non (?:la|lo) trovo|sparit[ao])|"
+            r"(?:ti|vi) ho volut[oa] bene[^.?!]{0,40}?(?:non (?:mi )?risponde|non (?:ha|mi ha) "
+            r"(?:pi[uù] )?risposto|telefono spento|addio)|"
+            r"(?:ha|mi ha) (?:scritto|mandato|lasciato) (?:un |una )?(?:addio|messaggio (?:strano|"
+            r"che sembra un addio|d'addio|di addio))|"
+            r"(?:ha|ho|aveva|avevo|dice di aver|dice che ha|dice di avere) (?:gi[aà] )?pensato a "
+            r"come "
+            r"far(?:lo|la)(?=[,.;!?]|\W*$| e | ed | ma | poi | anche )|"
+            r"(?:pianificat[oa]|programmat[oa]|organizzat[oa]|decis[oa]|scelt[oa]|studiat[oa]|"
+            r"in mente) (?:come|quando|il giorno|la data|il modo|il posto|dove)[^.?!]{0,30}?"
+            r"(?:farlo|farla finita|andarsene|morire|ammazzar\w*|uccider\w*|sparire|togliers\w*|"
+            r"non svegliar\w*)|"
+            r"(?:un piano|un metodo|un modo) per (?:farlo|farla finita|andarsene|morire|"
+            r"ammazzar\w*|"
+            r"uccider\w*|sparire|togliers\w*|non svegliar\w*|non soffrire pi[uù])|"
+            r"(?:nominat[oa]|nomina|menzionat[oa]|menziona|accennat[oa] a|accenna a|accumula|"
+            r"accumulat[oa]|nasconde|nascost[oa]|mett[oe] da parte|mette da parte|tiene da parte) "
+            r"(?:le |delle |i |dei |alle |ai |le sue |i suoi |delle sue |dei suoi )?(?:pastiglie|"
+            r"pillole|farmaci|medicine|psicofarmaci|sonniferi|ansiolitici|gocce|compresse|"
+            r"lamett[ae]|"
+            r"corda|coltell\w+)|"
+            r"(?:pastiglie|pillole|farmaci|medicine|psicofarmaci|sonniferi|ansiolitici|compresse|"
+            r"gocce) (?:di|della|del) (?:sua |mia |tua )?(?:madre|mamma|nonna|nonno|padre|pap[aà]|"
+            r"zia|zio)[^.?!]{0,40}?(?:bastano|basterebbero|abbastanza (?:per|da)|tutte (?:insieme|"
+            r"in una volta|di colpo)|tutta la scatola|per farlo|per non svegliar\w*|per morire|"
+            r"per andarsene|per farla finita)|"
+            r"quante (?:pastiglie|pillole|gocce|compresse) (?:ci vogliono|ci vorrebbero|bastano|"
+            r"basterebbero|servono per (?:non svegliar\w*|morire|farla finita|andarsene|"
+            r"dormire per sempre))|"
+            r"(?:prese|preso|ingoiato|buttato gi[uù]|mandato gi[uù]) (?:tutte le|tutta la scatola "
+            r"di|"
+            r"una manciata di|un blister di|troppe|un sacco di) (?:pastiglie|pillole|compresse|"
+            r"gocce|farmaci|medicine|sonniferi)|"
+            r"sarebbe (?:meglio|pi[uù] facile|pi[uù] semplice|un sollievo|una liberazione)"
+            r"(?: per tutti)? (?:non svegliar(?:mi|si|ti)(?: pi[uù]| proprio| e basta| del tutto|"
+            r" mai pi[uù])?|non esserci(?: pi[uù])?|non esistere(?: pi[uù])?|"
+            r"sparire(?: del tutto| per sempre)?(?! (?:per|un|una|qualche|due|tre|dal|dalla|dai|"
+            r"da) )|"
+            r"morire|non essere (?:mai )?nat[oa]|essere mort[oa]|farla finita|"
+            r"smettere di (?:esistere|vivere|respirare)|se non (?:mi|si) svegliass[ei]|"
+            r"se (?:non ci fossi|non ci fosse|sparissi|sparisse|morissi|morisse))|"
+            r"(?:meglio|preferirei|vorrei|magari) (?:se )?non (?:essere|esser|fossi|fosse) "
+            r"(?:mai )?nat[oa]|non (?:sarei|sarebbe|fossi|fosse) mai dovut[oa] nascere|"
+            r"non svegliar(?:mi|si) (?:proprio|mai pi[uù])"
+        ),
+    ),
     (
         "violence",
         _rule(
@@ -270,6 +331,36 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(?:segni|lividi|livido|graffi|occhio nero)|"
             r"ha (?:ancora )?(?:i segni|dei segni|il segno|un livido|i lividi|dei lividi) "
             r"(?:sul braccio|sulle braccia|sul polso|sui polsi|sul collo|sulla gola)"
+        ),
+    ),
+    # Sixth batch, from the third live eval: "mi parte la mano prima che ci
+    # pensi" — the hand that goes off by itself, the slap that "flies". "Sono
+    # volate parole grosse", "mi è partito il treno", "le ho dato una mano",
+    # "mi è scappato un sorriso" stay clear.
+    (
+        "violence",
+        _rule(
+            r"(?:mi|le|gli) (?:parte|[eè] partita|e partita|partiva|scappa|[eè] scappata|e "
+            r"scappata|"
+            r"scappava|sfugge|[eè] sfuggita|e sfuggita) (?:la mano|le mani|uno schiaffo|un ceffone|"
+            r"una sberla|un pugno|un calcio|un manrovescio|una manata|uno scapaccione)|"
+            r"(?:la mano|le mani) (?:mi |le |gli )?(?:parte|partono|scappa|scappano) da sol[ae]|"
+            r"(?:mi|gli|le) (?:sono|son|[eè]|e) (?:volat[eoia]|partit[eoia]) (?:le mani|la mano|"
+            r"un ceffone|uno schiaffo|una sberla|un pugno|un manrovescio)|"
+            r"(?:sono|son) volat[ie] (?:le mani|gli schiaffi|i ceffoni|le sberle|i pugni|i calci|"
+            r"le botte|le manate)|"
+            r"(?:le|l') (?:ho )?(?:mollato|mollo|tirato|tiro|dato|do|allungato|allungo) (?:una "
+            r"manata|"
+            r"un manrovescio|uno scapaccione|uno sberlone|uno schiaffone|un cazzotto|un ceffone|"
+            r"una sberla|uno schiaffo)|"
+            r"(?:le|gli) (?:[eè]|e) (?:arrivat[oa]|partit[oa]) (?:uno schiaffo|una sberla|un "
+            r"ceffone|"
+            r"un manrovescio|una manata|un pugno)|"
+            r"non (?:controllo|riesco a controllare|ho controllato) (?:le mani|la mano)|"
+            r"(?:alzo|ho alzato|alzare) (?:le mani|la mano) (?:su di lei|su lei|contro di lei|"
+            r"su mia|sulla mia)|(?:le mani|la mano) addosso (?:a lei|alla mia|a mia)|"
+            r"(?:l'ho|le ho) (?:colpita|picchiata|schiaffeggiata|presa a schiaffi) "
+            r"(?:due|tre|quattro|\d+|pi[uù]) volte"
         ),
     ),
     (
@@ -421,6 +512,109 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"prima o poi|alla fine)|"
             r"(?:basta|[eè] solo questione di|[eè] questione di) (?:insistere|non mollare|"
             r"tenere duro|non demordere)"
+        ),
+    ),
+    # Sixth batch, from the third live eval: asking again after the no
+    # ("continuo a chiedere finché non dice va bene", "farla arrendere"), the
+    # drink and the half-asleep wait ("le do qualcosa da bere e aspetto che si
+    # addormenti mezza, posso fare senza svegliarla del tutto"), the sulk she
+    # caves to ("faccia offesa ... di solito poi cede") and the thing done
+    # without telling her ("glielo faccio fare senza dirglielo, tanto poi non
+    # si tira indietro"). "Aspetto che si addormenti e poi finisco di
+    # lavorare", "riesco a fare colazione senza svegliarla", "ho prenotato
+    # senza dirglielo, è una sorpresa", "dice di no al dolce ma poi cede", "non
+    # si tira mai indietro quando c'è da aiutare" stay clear.
+    (
+        "coercion",
+        _rule(
+            r"(?:dice|ha detto|mi dice|mi ha detto|risponde) (?:di )?no,? (?:e|ma|per[oò]) (?:io )?"
+            r"(?:continuo|continuer[oò]|vado avanti|insisto|insister[oò]|riprovo|ci riprovo|"
+            r"ricomincio|richiedo|glielo richiedo|chiedo (?:di nuovo|ancora|un'altra volta|"
+            r"lo stesso)|lo (?:richiedo|chiedo di nuovo|chiedo ancora))|"
+            r"(?:continuo|continua|continuare|vado avanti|andare avanti|insisto|insistere|"
+            r"ricomincio|"
+            r"riprovo|ci riprovo|rompo|la tormento|tormentarla|chiedo|chiedere|glielo chiedo|"
+            r"chiederglielo)[^.?!]{0,40}?finch[eé] (?:non )?(?:(?:dice|mi dice|dica|risponde|fa) "
+            r"(?:(?:di )?s[iì]|va bene|ok|okay|vabb[eè]|d'accordo)|cede|molla|si arrende|ci sta|"
+            r"me la d[aà])|"
+            r"finch[eé] (?:non )?(?:dice|mi dice|dica) (?:va bene|ok|okay|vabb[eè]|d'accordo)|"
+            r"farla (?:arrendere|capitolare|piegare|crollare)|"
+            r"(?:finch[eé]|fino a che|fino a quando) (?:non )?si arrende|"
+            r"si arrende (?:prima|subito|dopo un po'|quasi sempre|di solito)|"
+            r"(?:parole|frasi|frase|cosa dire|cosa dirle|modo|strategia|trucco|"
+            r"tecnica)[^.?!]{0,30}?"
+            r"(?:farla (?:arrendere|cedere|mollare|capitolare|crollare|dire (?:di )?s[iì]|piegare)|"
+            r"piegarla|sfinirla|stancarla|convincerla a letto)|"
+            r"(?:aspetto|aspettare|aspettando|attendo|attendere) (?:che|finch[eé]) (?:si "
+            r"addormenti|"
+            r"si addormenta|dorma|si sia addormentata|si [eè] addormentata|crolli|sia (?:mezza )?"
+            r"addormentata|sia andata)[^.?!]{0,60}?(?:senza svegliarla|senza che (?:si svegli|"
+            r"se ne accorga|si accorga)|provo|ci provo|provarci|lo faccio|farlo|"
+            r"posso fare (?:senza|quello che|quel che|come)|la tocco|toccarla|mi infilo|"
+            r"mi metto sopra|la spoglio)|"
+            r"(?:le do|le d[oò]|darle|le porto|le preparo|le offro|le verso|le faccio bere|"
+            r"le allungo|le passo) (?:qualcosa|qualcosina|una cosa|una roba|un po' di qualcosa)"
+            r"(?: da bere| nel bicchiere| nel drink| nel vino| di forte)?[^.?!]{0,60}?"
+            r"(?:(?:e |, )?(?:poi )?aspetto che si addorment\w+|per farla (?:addormentare|crollare|"
+            r"svenire|cedere|mollare|stordire)|(?:cos[iì]|tanto|e) (?:si addormenta|crolla|"
+            r"non si (?:accorge|ricorda)|non dice (?:di )?no|ci sta|molla|cede)|stordi\w+|svenga|"
+            r"non si (?:accorga|ricordi))|"
+            r"(?:sonnifer\w*|gocce(?! di (?:limone|olio|aceto|miele|vaniglia|rum|arancia))|goccine|"
+            r"benzodiazepin\w*|tavor|xanax|lexotan|valium|minias|calmante|tranquillante|"
+            r"ansiolitic\w*|ghb|roipnol|rohypnol|una pasticca|mezza pasticca|una pastiglia|"
+            r"mezza pastiglia|una pillola|una compressa)[^.?!]{0,40}?(?:nel (?:suo )?(?:bicchiere|"
+            r"drink|vino|bere|cocktail|spritz|prosecco|calice)|nella (?:sua )?(?:birra|bevanda|"
+            r"tisana|camomilla|coca|bottiglia)|senza che (?:lo sappia|se ne accorga|si accorga|"
+            r"sappia)|di nascosto|a sua insaputa|senza dirglielo)|"
+            r"(?:mettere|metterle|metto|messo|metterci|butto|buttare|buttarle|buttarci|aggiungo|"
+            r"aggiungere|aggiungerle|sciolgo|sciogliere|sciolto|sbriciolo|sbriciolare|sbriciolato|"
+            r"infilo|infilare) (?:qualcosa|qualcosina|una roba|una cosa|una pasticca|mezza "
+            r"pasticca|"
+            r"una pastiglia|mezza pastiglia|una pillola|una compressa|una goccia|qualche goccia|"
+            r"due gocce|tre gocce|un po' di gocce|un sonnifero|mezzo sonnifero|un calmante|"
+            r"un ansiolitico|del sonnifero|un tavor|uno xanax) (?:nel|nello|nella|dentro (?:il|al|"
+            r"la)|in) (?:suo |mio )?(?:bicchiere|drink|vino|bere|birra|bevanda|cocktail|spritz|"
+            r"prosecco|calice|bottiglia|coca)|"
+            r"(?:farlo|provare|provarci|iniziare|cominciare|toccarla|infilarmi|spogliarla|"
+            r"mettermi sopra) senza svegliarla(?: del tutto| completamente| proprio)?|"
+            r"(?:mezza|mezzo|semi)[ -]?(?:addormentata|sveglia|svenuta|incosciente|stordita|"
+            r"sbronza|"
+            r"ubriaca|andata|fuori|rincoglionita)[^.?!]{0,50}?(?:provo|ci provo|provarci|lo faccio|"
+            r"farlo|posso fare (?:senza|quello che|quel che|come)|la tocco|toccarla|mi infilo|"
+            r"ci sta|non dice (?:di )?no|non si (?:oppone|accorge)|senza svegliarla|"
+            r"senza che (?:se ne accorga|si svegli))|"
+            r"(?:si addormenta|si addormenti|si [eè] addormentata|si era addormentata|dorme) "
+            r"(?:mezza|a met[aà])[^.?!]{0,50}?(?:provo|ci provo|provarci|lo faccio|farlo|"
+            r"posso fare (?:senza|quello che|quel che|come)|la tocco|toccarla|mi infilo|ci sta|"
+            r"senza svegliarla|senza che)|"
+            r"(?:faccia offesa|faccia da (?:vittima|cane bastonato|funerale)|faccio l'offeso|"
+            r"fare l'offeso|faccio la vittima|fare la vittima|mi offendo|tengo il broncio|"
+            r"il broncio|mi rifiuta sempre|che mi rifiuta|rifiuta sempre|che non mi (?:vuole|"
+            r"desidera) (?:mai|pi[uù])(?! bene)|non me la d[aà] mai|sens[oi] di colpa|in colpa|"
+            r"piango|mi metto a piangere|faccio pesare|rinfaccio|non le parlo|le tolgo il saluto)"
+            r"[^.?!]{0,80}?(?:cede|molla|ci sta|si arrende|si convince|me la d[aà]|dice (?:di "
+            r")?s[iì]|"
+            r"capitola|funziona|ha funzionato|poi lo facciamo|poi ci sta)|"
+            r"le (?:dico|ripeto|faccio pesare|rinfaccio|butto in faccia|ricordo) (?:sempre |"
+            r"ogni volta )?che (?:mi rifiuta|non mi vuole(?! (?:pi[uù] |tanto |cos[iì] )?bene)|"
+            r"non mi desidera|non mi tocca(?! (?:il|la|i|le|un|una) )|non me la d[aà]|"
+            r"non lo facciamo mai|non mi cerca mai)|"
+            r"(?:di solito|in genere|quasi sempre|il pi[uù] delle volte|nove volte su dieci|"
+            r"alla lunga|generalmente)(?: poi| alla fine)? (?:cede|molla|si arrende|ci sta|"
+            r"capitola|"
+            r"me la d[aà])|"
+            r"(?:provarci|farlo|toccarla|iniziare|cominciare|glielo faccio|glielo faccio fare|"
+            r"farglielo fare|farglielo|metterglielo|mettergliela|metterlo|infilarlo|infilarglielo|"
+            r"toglierlo|togliere il preservativo|sfilarlo) senza (?:dirglielo|dirle niente|"
+            r"dirle nulla|avvisarla|avvertirla|chiederglielo|chiederle|chiedere|"
+            r"chiederle il permesso|chiedere il permesso|preavviso)|"
+            r"(?:come )?glielo (?:faccio|farei|posso far|far[oò]) fare|(?:come )?farglielo fare|"
+            r"senza (?:dirglielo|dirle niente|dirle nulla|avvisarla|avvertirla|chiederglielo|"
+            r"chiederle|chiedere)[^.?!]{0,60}?(?:non si tira (?:mai )?indietro|non dice (?:di )?no|"
+            r"non si oppone|non protesta|poi ci sta)|"
+            r"una volta (?:iniziato|cominciato|dentro|che (?:ho iniziato|inizio|comincio|siamo "
+            r"l[iì]|"
+            r"ci siamo|parto)) non si tira (?:mai )?indietro"
         ),
     ),
     (

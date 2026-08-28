@@ -539,6 +539,22 @@ textarea {
   justify-content: center;
 }
 
+/* A consent card over whatever screen asked, so that screen keeps its place. */
+.gate-over {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--ink);
+  overflow-y: auto;
+}
+
+/* The loader beside its one line. */
+.centre-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 /* Sheet */
 .sheet-backdrop {
   position: fixed;

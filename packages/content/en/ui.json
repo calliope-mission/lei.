@@ -17,7 +17,8 @@
     "unsetTitle": "No date yet.",
     "unsetCopy": "Tell me when her last period started and I'll take it from there.",
     "invalidCopy": "That date is in the future. I'm good, but not that good. Pick one that's already happened.",
-    "toCycle": "Set the date"
+    "toCycle": "Set the date",
+    "askingHint": "One moment. I am on it."
   },
   "cycle": {
     "title": "Cycle",
@@ -64,7 +65,9 @@
       "surprises": "Loves to receive",
       "memes": "Humour",
       "phrases": "Words that land"
-    }
+    },
+    "portraitEmpty": "No portrait yet. Once you have told me something, I will write it.",
+    "skipped": "Skipped."
   },
   "settings": {
     "title": "Settings",
@@ -126,11 +129,18 @@
     "chip": "AI",
     "disclosure": "Written by an AI from the day, the phase and what you've told me. Not a doctor, not her."
   },
+  "consent": {
+    "accept": "Agreed",
+    "notNow": "Not now",
+    "storageNote": "What you tell me stays on this phone, encrypted. Delete it whenever you like."
+  },
   "errors": {
     "offline": "You're offline. I'll still be here.",
     "limited": "That's enough for today. Come back tomorrow.",
     "unavailable": "Something on my side didn't answer. Try again in a bit.",
     "refused": "Couldn't tell you. Ask her.",
-    "generic": "That didn't work. Try again."
+    "generic": "That didn't work. Try again.",
+    "invalid": "Something did not add up on my side. Try again.",
+    "upstream": "No answer came back. Try again in a bit."
   }
 }

@@ -1,25 +1,76 @@
 // Three rules for this Worker, enforced by tests/boundaries.test.ts:
-//   1. No provider key lives here. Anthropic is called only from the backend.
+//   1. No provider key lives here. The model is called only from the backend.
 //   2. No prompt and no voice string lives here. It relays codes, not copy.
 //   3. Never log a request body. console.log never receives `body` or `request`.
-import { DurableObject } from "cloudflare:workers";
+import { verify } from "./auth";
+import { corsHeaders } from "./cors";
 import type { Env } from "./env";
 
-const JSON_HEADERS = { "content-type": "application/json" };
+export { Quota } from "./quota";
 
-function corsHeaders(request: Request, env: Env): Record<string, string> {
-  if (request.headers.get("origin") !== env.ALLOWED_ORIGIN) return {};
-  return {
-    "access-control-allow-origin": env.ALLOWED_ORIGIN,
-    "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "authorization, content-type",
-    "access-control-max-age": "86400",
-    vary: "origin",
-  };
-}
+const JSON_HEADERS = { "content-type": "application/json" };
+const MAX_BODY = 64 * 1024;
+const KINDS = new Set(["tip", "chat", "extract", "portrait"]);
+const LANGS = new Set(["es", "en", "it"]);
+const UPSTREAM_TIMEOUT_MS = 60_000;
 
 function json(status: number, body: unknown, extra: Record<string, string>): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
+}
+
+interface Meta {
+  anon: boolean | null;
+  limited: boolean;
+}
+
+async function generate(request: Request, env: Env, cors: Record<string, string>, meta: Meta): Promise<Response> {
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return json(413, { code: "invalid" }, cors);
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_BODY) return json(413, { code: "invalid" }, cors);
+
+  let parsed: { kind?: unknown; lang?: unknown } | null = null;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(buf));
+  } catch {
+    parsed = null;
+  }
+  if (typeof parsed !== "object" || parsed === null || !KINDS.has(parsed.kind as string) || !LANGS.has(parsed.lang as string)) {
+    return json(400, { code: "invalid" }, cors);
+  }
+
+  const header = request.headers.get("authorization") ?? "";
+  const auth = await verify(header.startsWith("Bearer ") ? header.slice(7).trim() : "", env);
+  if (auth.status === "invalid") return json(401, { code: "invalid" }, cors);
+  if (auth.status === "unavailable") return json(503, { code: "unavailable" }, cors);
+  meta.anon = auth.anonymous;
+
+  // Breaker first: one principal must not spend the whole budget because its own bucket happens to be full.
+  const global = await env.QUOTA.get(env.QUOTA.idFromName("global")).take("global");
+  const user = global.allowed
+    ? await env.QUOTA.get(env.QUOTA.idFromName(`user:${auth.userId}`)).take(auth.anonymous ? "anon" : "account")
+    : global;
+  if (!user.allowed) {
+    meta.limited = true;
+    return json(429, { code: "limited" }, { ...cors, "retry-after": String(user.retryAfter) });
+  }
+
+  // One attempt only: a retry is a second spend on the model. `authorization` is not forwarded.
+  let status: number;
+  let text: string;
+  try {
+    const upstream = await fetch(`${env.BACKEND_URL}/v1/generate`, {
+      method: "POST",
+      headers: { ...JSON_HEADERS, "x-internal-token": env.INTERNAL_TOKEN },
+      body: buf,
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+    status = upstream.status;
+    text = await upstream.text();
+    JSON.parse(text);
+  } catch {
+    return json(502, { code: "upstream" }, cors);
+  }
+  return new Response(text, { status, headers: { ...JSON_HEADERS, ...cors } });
 }
 
 export default {
@@ -30,13 +81,13 @@ export default {
     }
     const { pathname } = new URL(request.url);
     if (request.method === "GET" && pathname === "/health") return json(200, { ok: true }, cors);
+    if (request.method === "POST" && pathname === "/v1/generate") {
+      const started = Date.now();
+      const meta: Meta = { anon: null, limited: false };
+      const res = await generate(request, env, cors, meta);
+      console.log({ route: "/v1/generate", status: res.status, ms: Date.now() - started, anon: meta.anon, limited: meta.limited });
+      return res;
+    }
     return json(404, { code: "not_found" }, cors);
   },
 } satisfies ExportedHandler<Env>;
-
-// Per-user and global counters arrive in Phase 4; until then every check passes.
-export class Quota extends DurableObject<Env> {
-  override async fetch(): Promise<Response> {
-    return new Response(null, { status: 200 });
-  }
-}

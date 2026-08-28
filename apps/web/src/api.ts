@@ -1,0 +1,130 @@
+import { bandFor, type CycleState } from '@lei/core/cycle';
+import {
+  AiResponseSchema,
+  GenerateRequestSchema,
+  type ChatTurn,
+  type CycleContext,
+  type Extraction,
+  type GenerateRequest,
+  type PersonalContext,
+  type Portrait,
+  type Tip,
+} from '@lei/core/wire';
+import type { UiKey } from './i18n';
+import { getSession } from './session';
+import type { Vault } from './vault/vault';
+
+/**
+ * The only exit. Every model call in the app goes through `generate`, which
+ * sends a typed intent — never a prompt — with the session's bearer, and
+ * hands back a three-way result. A server message string is never surfaced:
+ * the caller gets a code and maps it to `ui.json`, so the wording on screen
+ * is always lei's, in his language.
+ */
+
+export type AiErrorCode = 'offline' | 'invalid' | 'limited' | 'unavailable' | 'upstream' | 'refused' | 'disabled' | 'no-session';
+
+export interface OutputByKind {
+  tip: Tip;
+  chat: ChatTurn;
+  extract: Extraction;
+  portrait: Portrait;
+}
+
+export type AiResult<K extends GenerateRequest['kind'] = GenerateRequest['kind']> =
+  | { readonly status: 'ok'; readonly output: OutputByKind[K] }
+  /** The safety floor: fixed plain text, rendered verbatim, no chip. */
+  | { readonly status: 'blocked'; readonly category: 'medical' | 'self-harm' | 'coercion' | 'violence'; readonly text: string }
+  | AiError;
+
+export interface AiError {
+  readonly status: 'error';
+  readonly code: AiErrorCode;
+}
+
+const ERROR_CODES: readonly AiErrorCode[] = ['offline', 'invalid', 'limited', 'unavailable', 'upstream', 'refused', 'disabled', 'no-session'];
+const isErrorCode = (v: unknown): v is AiErrorCode => (ERROR_CODES as readonly unknown[]).includes(v);
+
+/** HTTP status → code, for responses whose body carries no code we know. */
+function codeFor(status: number): AiErrorCode {
+  if (status === 400 || status === 413 || status === 422) return 'invalid';
+  if (status === 401 || status === 403) return 'no-session';
+  if (status === 429) return 'limited';
+  if (status === 503) return 'unavailable';
+  return 'upstream';
+}
+
+const error = (code: AiErrorCode): AiError => ({ status: 'error', code });
+
+/** The line for a code. `disabled` and `no-session` have no line of their own: to him they read as unreachable. */
+export function errorKey(code: AiErrorCode): UiKey {
+  if (code === 'disabled' || code === 'no-session') return 'errors.unavailable';
+  return `errors.${code}`;
+}
+
+export async function generate<R extends GenerateRequest>(req: R): Promise<AiResult<R['kind']>> {
+  // Validate before anything leaves the device: a malformed intent is a bug
+  // here, not a round trip.
+  if (!GenerateRequestSchema.safeParse(req).success) return error('invalid');
+  const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
+  if (!gateway) return error('disabled');
+
+  const session = await getSession();
+  if (session.status === 'disabled') return error('disabled');
+  if (session.status === 'offline') return error('no-session');
+
+  let res: Response;
+  try {
+    res = await fetch(`${gateway}/v1/generate`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(req),
+    });
+  } catch {
+    return error('offline');
+  }
+
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // not JSON: the status alone decides
+  }
+
+  if (!res.ok) {
+    const code = (body as { code?: unknown } | null)?.code;
+    return error(isErrorCode(code) ? code : codeFor(res.status));
+  }
+
+  const parsed = AiResponseSchema.safeParse(body);
+  if (!parsed.success) return error('upstream');
+  const data = parsed.data;
+  if (data.status === 'blocked') return { status: 'blocked', category: data.category, text: data.text };
+  if (data.kind !== req.kind) return error('upstream');
+  return { status: 'ok', output: data.output as OutputByKind[R['kind']] };
+}
+
+/** What the model may know about where she is. The anchor date stays on the device. */
+export function cycleContextOf(state: CycleState): CycleContext {
+  const band = bandFor(state);
+  switch (state.status) {
+    case 'confident':
+      return { day: Math.min(state.day, 60), phase: state.phase, band, late: false, stale: false };
+    case 'late':
+      return { day: Math.min(state.day, 60), phase: state.phase, band, late: true, stale: false };
+    case 'stale':
+      return { day: null, phase: null, band, late: false, stale: true };
+    default:
+      return { day: null, phase: null, band, late: false, stale: false };
+  }
+}
+
+/** His account of her, capped as `spec-personalization.md` § 7 says: newest 40 lines, newest 8 closed topics. */
+export function personalContextOf(vault: Vault): PersonalContext {
+  return {
+    name: vault.name ? vault.name.slice(0, 40) : null,
+    portrait: vault.portrait ? vault.portrait.slice(0, 1600) : null,
+    observations: [...vault.observations].sort((a, b) => a.at.localeCompare(b.at)).slice(-40),
+    closedTopics: vault.closedTopics.slice(-8),
+  };
+}

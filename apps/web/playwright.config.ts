@@ -1,9 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
 // Mobile Chromium only: the phone is the product surface, 390×844 is the brand
-// guide's reference frame. The dev server is started here with Supabase unset
-// so the smoke can prove nothing leaves 127.0.0.1; a server you started
-// yourself is reused as-is (see e2e/README.md).
+// guide's reference frame. The dev server is started here with Supabase and
+// the gateway pinned to loopback: the smoke proves nothing leaves 127.0.0.1,
+// and ai.spec needs the bundle to carry a gateway URL (it answers the routes
+// itself). A server you started yourself is reused as-is (see e2e/README.md).
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'e2e/.results',
@@ -32,7 +33,11 @@ export default defineConfig({
     command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: !process.env['CI'],
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', VITE_GATEWAY_URL: '' },
+    env: {
+      VITE_SUPABASE_URL: 'http://127.0.0.1:55321',
+      VITE_SUPABASE_ANON_KEY: 'e2e',
+      VITE_GATEWAY_URL: 'http://127.0.0.1:8787',
+    },
     timeout: 60_000,
   },
 });

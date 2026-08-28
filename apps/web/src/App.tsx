@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { localToday } from '@lei/core/cycle';
 import { LANGS, setLang, t, useLang } from './i18n';
 import { lockEnabled, watchIdle } from './lock';
+import { Consent, settleConsent, usePendingConsent, withConsent } from './screens/Consent';
 import { Cycle } from './screens/Cycle';
 import { Disclosure, isDisclosed } from './screens/Disclosure';
 import { KnowHer } from './screens/KnowHer';
@@ -59,7 +60,8 @@ function useToday() {
 export function App() {
   const lang = useLang();
   const today = useToday();
-  const { vault, ready } = useVault();
+  const { vault, ready, update } = useVault();
+  const consentKind = usePendingConsent();
   const [route, setRoute] = useState<Route>(() => routeFrom(null));
   const [disclosed, setDisclosed] = useState(isDisclosed);
   const [locked, setLocked] = useState(lockEnabled);
@@ -91,8 +93,14 @@ export function App() {
     location.hash = route.tab;
   };
 
+  const acceptConsent = () => {
+    if (consentKind) update(withConsent(consentKind));
+    settleConsent(true);
+  };
+
   return (
     <div className="app">
+      {consentKind && <Consent lang={lang} kind={consentKind} onAccept={acceptConsent} onDecline={() => settleConsent(false)} />}
       <header className="masthead">
         <Wordmark />
         <div className="row">

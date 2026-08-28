@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
 import { markShown, pick } from '@lei/core/rotation';
+import { cycleContextOf, errorKey, generate, personalContextOf, type AiResult } from '../api';
 import { corpus, t, type Lang } from '../i18n';
 import { cycleStateOf, useVault } from '../store';
 import { Arc } from '../ui/Arc';
 import { Card } from '../ui/Card';
+import { AiChip, Chip } from '../ui/Chip';
 import { Dial } from '../ui/Dial';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
+import { ensureConsent } from './Consent';
 
 /**
  * What was shown today, kept outside the vault until the day turns. The
@@ -45,6 +48,30 @@ function writeShown(s: Shown | null): void {
 
 const moveIds = (lang: Lang, band: Band) => corpus[lang].moves.filter((m) => m.band === band).map((m) => m.id);
 
+/**
+ * The band the stored `previousTips` were written in. A new band is a new
+ * day for the generator: yesterday's angles are no constraint on today's, so
+ * the list starts over. A band name, nothing of hers.
+ */
+const TIPS_BAND_KEY = 'lei.tipsBand';
+function readTipsBand(): string | null {
+  try {
+    return localStorage.getItem(TIPS_BAND_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeTipsBand(band: Band): void {
+  try {
+    localStorage.setItem(TIPS_BAND_KEY, band);
+  } catch {
+    // storage blocked: the list is reset on the next ask, which only costs variety
+  }
+}
+
+const TIP_CAP = 12;
+const line = (m: { title: string; body: string }) => `${m.title} — ${m.body}`.slice(0, 400);
+
 /** "Energy's dipping — comfort over plans": the clause after the dash is gold. */
 function RegisterLine({ text }: { text: string }) {
   const i = text.indexOf(' — ');
@@ -77,6 +104,31 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
   useEffect(() => setOffset(0), [today, band]);
   const shownId = order.length ? order[(Math.max(0, order.indexOf(hero)) + offset) % order.length] : undefined;
   const move = c.moves.find((m) => m.id === shownId);
+  const heroMove = c.moves.find((m) => m.id === hero);
+
+  // Never generated on load: `ai` is null until he asks.
+  const [ai, setAi] = useState<AiResult<'tip'> | { status: 'loading' } | null>(null);
+  useEffect(() => setAi(null), [band]);
+
+  const ask = async () => {
+    if (!(await ensureConsent(vault, 'her-context-to-ai'))) return;
+    setAi({ status: 'loading' });
+    const sameBand = readTipsBand() === band;
+    const shownGeneric = [...new Set([heroMove, move].filter((m) => m !== undefined).map(line))].slice(0, 2);
+    const res = await generate({
+      kind: 'tip',
+      lang,
+      cycle: cycleContextOf(state),
+      personal: personalContextOf(vault),
+      previous: sameBand ? vault.previousTips.slice(-TIP_CAP) : [],
+      shownGeneric,
+    });
+    setAi(res);
+    if (res.status !== 'ok') return;
+    const tip = line(res.output);
+    update((prev) => ({ ...prev, previousTips: [...(sameBand ? prev.previousTips : []), tip].slice(-TIP_CAP) }));
+    writeTipsBand(band);
+  };
 
   useEffect(() => {
     if (!ready || !shownId) return;
@@ -174,9 +226,57 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
         <>
           <Arc />
           <p className="label mono">{t(lang, 'today.forHerLabel')}</p>
-          <p className="plain">{t(lang, vault.portrait ? 'today.forHerIdleWithPortrait' : 'today.forHerIdle')}</p>
-          <Pill disabled>{t(lang, 'actions.askLei')}</Pill>
-          <p className="plain muted small">{t(lang, 'today.forHerHint')}</p>
+          {ai === null && (
+            <>
+              <p className="plain">{t(lang, vault.portrait ? 'today.forHerIdleWithPortrait' : 'today.forHerIdle')}</p>
+              <span data-testid="ask-lei">
+                <Pill onClick={ask}>{t(lang, 'actions.askLei')}</Pill>
+              </span>
+              <p className="plain muted small">{t(lang, 'today.forHerHint')}</p>
+            </>
+          )}
+          {ai?.status === 'loading' && (
+            <div className="centre-row">
+              <Ring />
+              <p className="plain muted small">{t(lang, 'today.askingHint')}</p>
+            </div>
+          )}
+          {ai?.status === 'ok' && (
+            <>
+              <div data-testid="ai-result">
+                <Card>
+                  <h2 className="voice subtitle">{ai.output.title}</h2>
+                  <p className="card-body">{ai.output.body}</p>
+                  <div className="row">
+                    {ai.output.tags.slice(0, 2).map((tag) => (
+                      <Chip key={tag}>{tag}</Chip>
+                    ))}
+                    <AiChip lang={lang} />
+                  </div>
+                </Card>
+              </div>
+              <div className="row-end">
+                <Pill variant="ghost" onClick={ask}>
+                  {t(lang, 'actions.tryAnother')}
+                </Pill>
+              </div>
+            </>
+          )}
+          {ai?.status === 'blocked' && (
+            <p className="plain" data-testid="ai-blocked">
+              {ai.text}
+            </p>
+          )}
+          {ai?.status === 'error' && (
+            <>
+              <p className="plain muted" data-testid="ai-error" data-code={ai.code}>
+                {t(lang, errorKey(ai.code))}
+              </p>
+              <Pill variant="secondary" onClick={ask}>
+                {t(lang, 'actions.retry')}
+              </Pill>
+            </>
+          )}
         </>
       )}
     </div>
