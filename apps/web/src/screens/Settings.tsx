@@ -7,7 +7,7 @@ import { getUser, onAuthChange, type User } from '../session';
 import { store, useVault } from '../store';
 import { downloadExport } from '../vault/export';
 import { issueCode, type Issued } from '../vault/recovery';
-import { useSync, writeVersion } from '../vault/sync';
+import { fetchRow, useSync, writeVersion } from '../vault/sync';
 import { Arc } from '../ui/Arc';
 import { Pill } from '../ui/Pill';
 import { Recovery } from './Recovery';
@@ -95,7 +95,24 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
       });
   };
 
-  /** After an upgrade, and again for "new code": rekey, write the row, show the code once. */
+  /**
+   * Just signed in. A device joining an account that already has a vault must
+   * NOT issue a code: that rotates the key and strands the phone holding the
+   * old one. It restores instead. Only an account with no row yet — the first
+   * device, the moment it upgrades — gets a code.
+   */
+  const afterSignIn = () => {
+    setBusy(true);
+    void fetchRow()
+      .then((row) => {
+        if (row) setRestoring(true);
+        else issue();
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(false));
+  };
+
+  /** At upgrade with no row yet, and again for "new code": rekey, write the row, show the code once. */
   const issue = () => {
     setBusy(true);
     setFailed(false);
@@ -112,7 +129,7 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
     void startEmailUpgrade(email.trim())
       .then((outcome) => {
         if (outcome === 'code') setSent(true);
-        else if (outcome === 'done') issue();
+        else if (outcome === 'done') afterSignIn();
         else setFailed(true);
       })
       .finally(() => setBusy(false));
@@ -129,7 +146,7 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
         }
         setSent(false);
         setCode('');
-        issue();
+        afterSignIn();
       })
       .finally(() => setBusy(false));
   };

@@ -71,6 +71,19 @@ describe('merge', () => {
   });
 });
 
+describe('the status line', () => {
+  it('turns on the moment a version is written, and off again with sign-out', async () => {
+    // He ticks "I've saved it" and the row is already his: telling him it is
+    // not syncing until some later write would be a lie he can see.
+    const { readStatus } = await import('../src/vault/sync');
+    expect(readStatus()).toBe('off');
+    writeVersion(7);
+    expect(readStatus()).toBe('synced');
+    writeVersion(null);
+    expect(readStatus()).toBe('off');
+  });
+});
+
 describe('push', () => {
   it('does nothing at all while sync is off', async () => {
     const store = await readyStore();

@@ -74,6 +74,9 @@ const setStatus = (status: SyncStatus) => setSnap({ status });
 
 export const readVersion = (): number | null => snap.version;
 
+/** What the Settings line says, for tests: the hook cannot run outside React. */
+export const readStatus = (): SyncStatus => snap.status;
+
 export function writeVersion(version: number | null): void {
   try {
     if (version === null) localStorage.removeItem(VERSION_KEY);
@@ -81,7 +84,11 @@ export function writeVersion(version: number | null): void {
   } catch {
     // storage blocked: sync lives for this session only
   }
-  setSnap({ version, status: version === null ? 'off' : snap.status });
+  // A version arriving is the moment sync turns on, and at that moment this
+  // device is equal to the server by construction: `issueCode` just wrote the
+  // row, or a pull or restore just merged it. Leaving the line on "off" until
+  // some later write told him it was not syncing while it was.
+  setSnap({ version, status: version === null ? 'off' : snap.status === 'off' ? 'synced' : snap.status });
 }
 
 export function useSync(): SyncSnapshot {

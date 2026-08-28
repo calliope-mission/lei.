@@ -35,7 +35,11 @@ export default defineConfig({
     reuseExistingServer: !process.env['CI'],
     env: {
       VITE_SUPABASE_URL: 'http://127.0.0.1:55321',
-      VITE_SUPABASE_ANON_KEY: 'e2e',
+      // A placeholder is enough for the smoke and for ai.spec, which answer the
+      // gateway themselves and never reach Supabase. sync.spec does reach it, so
+      // it runs only when the local stack's publishable key is exported —
+      // `supabase status -o json` has it. See e2e/README.md.
+      VITE_SUPABASE_ANON_KEY: process.env['SUPABASE_ANON_KEY'] ?? 'e2e',
       VITE_GATEWAY_URL: 'http://127.0.0.1:8787',
     },
     timeout: 60_000,
