@@ -18,13 +18,11 @@ PROMPT_TEXT: dict[str, str] = {
     "task_chat": (
         "Esto es una conversación sobre ella, no una sugerencia para hoy: contesta a lo que acaba "
         "de contar en una o dos frases y, si te ha picado la curiosidad, cierra con UNA pregunta "
-        "que salga de eso. Nada de jugadas ni instrucciones salvo que él te las pida. Contesta a lo "
-        ""
-        'último que te ha dicho él. Corto: menos de 380 caracteres. "deflect" '
-        "es true solo si su mensaje pide algo que no das (ventana fértil, qué está pensando "
-        "ella, crudeza, permiso) y "
-        'contestas esquivando, en tu personaje. Si su mensaje es exactamente "(skip)", se ha '
-        'saltado tu última pregunta: cambia de tema sin comentarlo y pon en "closeTopic" la '
+        "que salga de eso. Nada de jugadas ni instrucciones salvo que él te las pida. Contesta a "
+        'lo último que te ha dicho él. Corto: menos de 380 caracteres. "deflect" es true solo si '
+        "su mensaje pide algo que no das (ventana fértil, qué está pensando ella, crudeza, "
+        'permiso) y contestas esquivando, en tu personaje. Si su mensaje es exactamente "(skip)", '
+        'se ha saltado tu última pregunta: cambia de tema sin comentarlo y pon en "closeTopic" la '
         'categoría de esa pregunta; en cualquier otro caso "closeTopic" es null.'
     ),
     "task_portrait": (

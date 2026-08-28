@@ -1,6 +1,6 @@
 # Handoff — `lei.`
 
-Last session: 2026-08-28. **The rebuild started and reached Phase 3 of nine.** OAV decided to
+Last session: 2026-08-28. **The rebuild started and reached Phase 5 of nine in one session.** OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
 is at `C:\Users\OAV\.claude\plans\lets-do-a-plan-vectorized-flurry.md`; the twelve locked
@@ -28,12 +28,27 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   every string lint-clean, corpus-size gate hard. A reviewer read every line; the regex misses
   it found are fixed in the JSON.
 
-**In flight when this was written: Phase 3** (schemas, prompts per language, `model.py`,
-pipeline, server route, eval harness, then a live eval run). If `apps/backend/src/lei/model.py`
-exists and `uv run pytest -q` is green, Phase 3 landed; check `git log` and
-`apps/backend/.eval-cache/last-run.json`. If not, the workflow was interrupted — the contract for
-those modules is in the Phase 3 workflow script under
-`~/.claude/projects/C--Users-OAV-MAIN-AI-LEI/…/workflows/scripts/lei-phase3-*.js`.
+- `48944be`, `912cef9`, `c3b2150` Phase 3 — pydantic schemas mirroring `wire.ts`, prompts per
+  language with a byte-identical cached system block per (kind, lang), `model.py` as the only
+  anthropic importer (beta endpoint; adaptive thinking + effort + fallbacks on Opus 5 only;
+  nothing and no cache breakpoint on Haiku), the pipeline (floor → prompt → call → parse → lint →
+  one repair → ship the better; Literal-only telemetry), the eval harness (three judges, 12
+  personas and red-team seeds per language, live runner). Three live eval passes (~$5 total)
+  found and closed: output caps stripped by the API (now stated in characters, repaired with the
+  pydantic error, soft-trimmed within 15%, else `invalid`); the boss-battle line read as a period
+  gag (moved onto him); EN regeneration collapse (rotation named); deflections smuggling
+  forecasts. Floor batches four to six banked from paraphrase misses; recall ≈ 60%.
+- `f508d37` Phase 4 — the Worker gateway (JWKS auth with invalid as default, Quota Durable Object,
+  CORS, cap, no retry, five-field logs; 24 tests in workerd), `api.ts` as the single egress,
+  AI wired into Today and Know Her with the AI chip, Consent 1 before the first anchor save and
+  Consent 2 before the first AI call, the storage note, 13 more Playwright tests against a mocked
+  gateway, `scripts/smoke.py`. Verified live through the real local stack (Supabase 55321 →
+  Worker 8787 → backend 8081 → Opus 5) in three languages, with the floor blocking at zero model
+  calls and the burst limit tripping.
+
+**In flight when this was written: Phase 5** (rekey + recovery-code screen, CAS sync,
+`0002_vault_only.sql`, email OTP against the local Mailpit + Google upgrade, export,
+`delete_own_account`). If `apps/web/src/vault/sync.ts` exists and the gates are green, it landed.
 
 ## Status
 
@@ -87,11 +102,13 @@ backend has no use for).
 
 ## What is NOT done, stated plainly
 
-- **Phase 3** (backend pipeline + evals) was in flight; see above.
-- **Phases 4–8** are unbuilt: Worker gateway (JWT, Quota DO), AI in the UI + consents, sync +
-  recovery code + account upgrade (Resend EU SMTP, Google) + export + deletion, the compliance
-  pack (`docs/compliance/`, `/for-her` page, threat model), production infra (Fly `ams`, Pages,
-  Worker, Supabase cloud migration `0002_vault_only.sql`, CI deploys), soft launch.
+- **Phase 5** was in flight; see above. **Phases 6–8** are unbuilt: the compliance pack
+  (`docs/compliance/`, `/for-her` page, threat model), production infra (Fly `ams`, Pages, Worker,
+  Supabase cloud migration, Resend SMTP + DPA, CI deploys), soft launch.
+- **Chat register**: her turn now converses and closes with one question; the judge has not
+  re-scored chat fixtures since that prompt change.
+- **Floor recall** sits around 60% on generated paraphrases; coercion is the weakest category.
+  Bank a batch from every live run.
 - **Nothing is deployed.** `fly auth whoami` works on this machine (arroscar@gmail.com) but no
   Fly app, Pages project, Worker or Resend account exists yet. Creating them costs money and is
   OAV's call at Phase 7.
@@ -105,12 +122,10 @@ backend has no use for).
 
 ## Next, in order
 
-1. Land Phase 3 (or verify it landed), commit, and read the live eval report per language.
-2. Phase 4: Worker gateway + AI in the UI + the two consent screens; local end-to-end with
-   `supabase start`.
-3. Phase 5: sync, recovery code, account upgrade, export, deletion; `0002_vault_only.sql`.
-4. Phase 6: compliance pack; legal review.
-5. Phase 7: production; Phase 8: soft launch ES first.
+1. Verify Phase 5 landed (sync, recovery, account, export, deletion), commit.
+2. Phase 6: compliance pack; legal review; native-reader pass on EN/IT.
+3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, Supabase providers).
+4. Phase 8: soft launch ES first.
 
 <!-- pmctl:handoff v1 -->
 ```json
@@ -120,53 +135,232 @@ backend has no use for).
   "status": "green",
   "updated": "2026-08-28",
   "deadline": null,
-  "people": ["oav"],
+  "people": [
+    "oav"
+  ],
   "plans": [
-    { "name": "rebuild", "path": "product-status.md", "status": "active" }
+    {
+      "name": "rebuild",
+      "path": "product-status.md",
+      "status": "active"
+    }
   ],
   "phases": [
-    { "name": "Spine (her., main)", "status": "done", "start": "2026-08-17", "end": "2026-08-28", "plan": "rebuild", "decisions": [] },
-    { "name": "P0 Skeleton", "status": "done", "start": "2026-08-28", "end": "2026-08-28", "plan": "rebuild",
+    {
+      "name": "Spine (her., main)",
+      "status": "done",
+      "start": "2026-08-17",
+      "end": "2026-08-28",
+      "plan": "rebuild",
+      "decisions": []
+    },
+    {
+      "name": "P0 Skeleton",
+      "status": "done",
+      "start": "2026-08-28",
+      "end": "2026-08-28",
+      "plan": "rebuild",
       "decisions": [
-        { "date": "2026-08-28", "text": "Rebuild from zero as lei. on orphan branch rebuild; main is the quarry at ../LEI-main; port assets by hand, never merge" },
-        { "date": "2026-08-28", "text": "Voice = v15 prototype register + hard floor; narrator the woman in her fifties; brand guide wins incl. the dial; ES/EN/IT written natively" },
-        { "date": "2026-08-28", "text": "Her data E2EE in one blob; rekey() mints DEK and recovery code together because a non-extractable key cannot be wrapped later; single anchor date, no history" },
-        { "date": "2026-08-28", "text": "Hosting: Cloudflare Pages + Worker (Durable Object quota) + Fly.io ams Python backend + Supabase eu-north-1; sign-in email OTP via Resend EU + Google, Apple deferred" },
-        { "date": "2026-08-28", "text": "Content is JSON in packages/content read by both TS and Python; tokens.css is the only hex file; vitest pinned ~3.2 for the workers pool" }
-      ] },
-    { "name": "P1 Core, shell, vault, lock", "status": "done", "start": "2026-08-28", "end": "2026-08-28", "plan": "rebuild",
+        {
+          "date": "2026-08-28",
+          "text": "Rebuild from zero as lei. on orphan branch rebuild; main is the quarry at ../LEI-main; port assets by hand, never merge"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Voice = v15 prototype register + hard floor; narrator the woman in her fifties; brand guide wins incl. the dial; ES/EN/IT written natively"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Her data E2EE in one blob; rekey() mints DEK and recovery code together because a non-extractable key cannot be wrapped later; single anchor date, no history"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Hosting: Cloudflare Pages + Worker (Durable Object quota) + Fly.io ams Python backend + Supabase eu-north-1; sign-in email OTP via Resend EU + Google, Apple deferred"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Content is JSON in packages/content read by both TS and Python; tokens.css is the only hex file; vitest pinned ~3.2 for the workers pool"
+        }
+      ]
+    },
+    {
+      "name": "P1 Core, shell, vault, lock",
+      "status": "done",
+      "start": "2026-08-28",
+      "end": "2026-08-28",
+      "plan": "rebuild",
       "decisions": [
-        { "date": "2026-08-28", "text": "Today shows one hero move + another; rotation day-change bookkeeping in localStorage lei.shown holds corpus ids only" },
-        { "date": "2026-08-28", "text": "Primary pill is ink on ember as the guide draws it; cream on ember fails contrast" }
-      ] },
-    { "name": "P2 Voice system and corpus", "status": "done", "start": "2026-08-28", "end": "2026-08-28", "plan": "rebuild",
+        {
+          "date": "2026-08-28",
+          "text": "Today shows one hero move + another; rotation day-change bookkeeping in localStorage lei.shown holds corpus ids only"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Primary pill is ink on ember as the guide draws it; cream on ember fails contrast"
+        }
+      ]
+    },
+    {
+      "name": "P2 Voice system and corpus",
+      "status": "done",
+      "start": "2026-08-28",
+      "end": "2026-08-28",
+      "plan": "rebuild",
       "decisions": [
-        { "date": "2026-08-28", "text": "Floor runs all three languages' rules on every input and answers in the UI language with country-listed helplines" },
-        { "date": "2026-08-28", "text": "Exclamation semantics live in the lint engine per surface (tip: max one, never in the last sentence; chat: none; ui: max one); desire claims allowed only after a conditional marker in the same sentence" },
-        { "date": "2026-08-28", "text": "Corpus-size gate hard from Phase 2: 74 moves and 34 bed lines per language" }
-      ] },
-    { "name": "P3 Backend pipeline and evals", "status": "active", "start": "2026-08-28", "end": null, "plan": "rebuild", "decisions": [] },
-    { "name": "P4 Gateway, AI in the UI, consents", "status": "planned", "start": null, "end": null, "plan": "rebuild", "decisions": [] },
-    { "name": "P5 Sync, recovery, account, export, deletion", "status": "planned", "start": null, "end": null, "plan": "rebuild", "decisions": [] },
-    { "name": "P6 Compliance pack", "status": "planned", "start": null, "end": null, "plan": "rebuild", "decisions": [] },
-    { "name": "P7 Production", "status": "planned", "start": null, "end": null, "plan": "rebuild", "decisions": [] },
-    { "name": "P8 Soft launch", "status": "planned", "start": null, "end": null, "plan": "rebuild", "decisions": [] }
+        {
+          "date": "2026-08-28",
+          "text": "Floor runs all three languages' rules on every input and answers in the UI language with country-listed helplines"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Exclamation semantics live in the lint engine per surface (tip: max one, never in the last sentence; chat: none; ui: max one); desire claims allowed only after a conditional marker in the same sentence"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Corpus-size gate hard from Phase 2: 74 moves and 34 bed lines per language"
+        }
+      ]
+    },
+    {
+      "name": "P3 Backend pipeline and evals",
+      "status": "done",
+      "start": "2026-08-28",
+      "end": "2026-08-28",
+      "plan": "rebuild",
+      "decisions": [
+        {
+          "date": "2026-08-28",
+          "text": "Output caps are stated in characters and repaired with the concrete pydantic error; a still-over answer within 15% is cut at a sentence; otherwise invalid, never a blank card"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "The boss battle is against his urge to be right: the calibrated judge read the v15 title as a period gag twice, and the shoulder rule outranks the prototype's phrasing"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "The regeneration rotation is named in the prompt (sense, scale, place, time; never chores twice); floor batches are banked from every live run"
+        }
+      ]
+    },
+    {
+      "name": "P4 Gateway, AI in the UI, consents",
+      "status": "done",
+      "start": "2026-08-28",
+      "end": "2026-08-28",
+      "plan": "rebuild",
+      "decisions": [
+        {
+          "date": "2026-08-28",
+          "text": "Gateway auth polarity: invalid is the default, unavailable only for a key-server outage; the Quota DO counts only allowed calls and the global breaker is taken first"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Consent 2 gates the first AI call of any kind, tip included; receipts live in the vault until account upgrade"
+        },
+        {
+          "date": "2026-08-28",
+          "text": "Chat is a conversation, not a tip: task_chat says so and closes with one question"
+        }
+      ]
+    },
+    {
+      "name": "P5 Sync, recovery, account, export, deletion",
+      "status": "active",
+      "start": "2026-08-28",
+      "end": null,
+      "plan": "rebuild",
+      "decisions": []
+    },
+    {
+      "name": "P6 Compliance pack",
+      "status": "planned",
+      "start": null,
+      "end": null,
+      "plan": "rebuild",
+      "decisions": []
+    },
+    {
+      "name": "P7 Production",
+      "status": "planned",
+      "start": null,
+      "end": null,
+      "plan": "rebuild",
+      "decisions": []
+    },
+    {
+      "name": "P8 Soft launch",
+      "status": "planned",
+      "start": null,
+      "end": null,
+      "plan": "rebuild",
+      "decisions": []
+    }
   ],
   "blockers": [
-    { "text": "Art. 9 basis for her data (his consent is not hers) needs legal review before real users; E2EE + controller/processor memo is the position to test", "severity": "high", "owner": "oav", "since": "2026-08-17" },
-    { "text": "Trademark clearance and domain for lei. unfiled (EUIPO/USPTO classes 9 and 42)", "severity": "medium", "owner": "oav", "since": "2026-08-28" },
-    { "text": "No cloud resources exist (Fly app, Pages, Worker, Resend); creating them is OAV's call at Phase 7", "severity": "low", "owner": "oav", "since": "2026-08-28" }
+    {
+      "text": "Art. 9 basis for her data (his consent is not hers) needs legal review before real users; E2EE + controller/processor memo is the position to test",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-08-17"
+    },
+    {
+      "text": "Trademark clearance and domain for lei. unfiled (EUIPO/USPTO classes 9 and 42)",
+      "severity": "medium",
+      "owner": "oav",
+      "since": "2026-08-28"
+    },
+    {
+      "text": "No cloud resources exist (Fly app, Pages, Worker, Resend); creating them is OAV's call at Phase 7",
+      "severity": "low",
+      "owner": "oav",
+      "since": "2026-08-28"
+    }
   ],
   "nextSteps": [
-    { "title": "Verify Phase 3 landed (model.py, pipeline, evals), commit, read the live eval per language", "est": 1, "owner": "oav", "phase": "P3 Backend pipeline and evals", "plan": "rebuild" },
-    { "title": "Phase 4: Worker gateway (JWT via JWKS, Quota DO), api.ts, AI wired into Today and Know Her, two consent screens, local end-to-end with supabase start", "est": 4, "owner": "oav", "phase": "P4 Gateway, AI in the UI, consents", "plan": "rebuild" },
-    { "title": "Install the Phase 1 app on a real phone: lock, brightness at night, home icon", "est": 1, "owner": "oav", "phase": "P1 Core, shell, vault, lock", "plan": "rebuild" },
-    { "title": "Phase 5: rekey + recovery screen, CAS sync, 0002_vault_only.sql, Resend SMTP + DPA, email OTP + Google upgrade, export, delete_own_account", "est": 4, "owner": "oav", "phase": "P5 Sync, recovery, account, export, deletion", "plan": "rebuild" },
-    { "title": "Phase 6: compliance pack (dpia v2, art14 memo, for-her page, AI Act memo, privacy, terms, art30, breach), then legal review", "est": 3, "owner": "oav", "phase": "P6 Compliance pack", "plan": "rebuild" },
-    { "title": "Native-reader pass on EN and IT copy and goldens", "est": 1, "owner": "oav", "phase": "P6 Compliance pack", "plan": "rebuild" }
+    {
+      "title": "Verify Phase 5 landed (rekey, recovery screen, CAS sync, 0002 migration, OTP + Google upgrade, export, delete_own_account); commit",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P5 Sync, recovery, account, export, deletion",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Install the Phase 1 app on a real phone: lock, brightness at night, home icon",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P1 Core, shell, vault, lock",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Phase 5: rekey + recovery screen, CAS sync, 0002_vault_only.sql, Resend SMTP + DPA, email OTP + Google upgrade, export, delete_own_account",
+      "est": 4,
+      "owner": "oav",
+      "phase": "P5 Sync, recovery, account, export, deletion",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Phase 6: compliance pack (dpia v2, art14 memo, for-her page, AI Act memo, privacy, terms, art30, breach), then legal review",
+      "est": 3,
+      "owner": "oav",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Native-reader pass on EN and IT copy and goldens",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    }
   ],
   "sessions": [
-    { "date": "2026-08-28", "model": "fable-5", "credits": 0, "person": "oav", "hours": 5 }
+    {
+      "date": "2026-08-28",
+      "model": "fable-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 9
+    }
   ]
 }
 ```

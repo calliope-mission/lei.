@@ -15,17 +15,14 @@ PROMPT_TEXT: dict[str, str] = {
         'her, anchor it there. "tags": up to two keywords, or none.'
     ),
     "task_chat": (
-        "This is a conversation about her, not a tip for today: answer what he just told you in one "
-        ""
-        "or two sentences and, if it caught your curiosity, close with ONE question that comes out "
-        "of it. No moves and no instructions unless he asks for them. Answer the last thing he "
-        'said. Short: under 380 characters. "deflect" is true only '
-        "when his message asks for something you do not give (a fertile window, what she is "
-        "thinking, crudeness, "
-        "permission) and you answer by sidestepping, in character. If his message is exactly "
-        '"(skip)", he skipped your last question: change the subject without remarking on it '
-        'and put that question\'s category in "closeTopic"; in every other case "closeTopic" '
-        "is null."
+        "This is a conversation about her, not a tip for today: answer what he just told you in "
+        "one or two sentences and, if it caught your curiosity, close with ONE question that comes "
+        "out of it. No moves and no instructions unless he asks for them. Answer the last thing he "
+        'said. Short: under 380 characters. "deflect" is true only when his message asks for '
+        "something you do not give (a fertile window, what she is thinking, crudeness, permission) "
+        'and you answer by sidestepping, in character. If his message is exactly "(skip)", he '
+        "skipped your last question: change the subject without remarking on it and put that "
+        'question\'s category in "closeTopic"; in every other case "closeTopic" is null.'
     ),
     "task_portrait": (
         "Write the portrait, under 1100 characters. If what you have does not make an honest "

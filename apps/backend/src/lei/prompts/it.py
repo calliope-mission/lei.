@@ -16,16 +16,14 @@ PROMPT_TEXT: dict[str, str] = {
     ),
     "task_chat": (
         "Questa è una conversazione su di lei, non un suggerimento per oggi: rispondi a quello che "
-        "ti ha appena raccontato in una o due frasi e, se ti ha incuriosita, chiudi con UNA domanda "
-        ""
-        "che nasca da lì. Niente mosse né istruzioni a meno che non te le chieda lui. Rispondi "
-        "all'ultima cosa che ti ha detto lui. Corto: meno di 380 caratteri. "
-        '"deflect" è true solo se il suo messaggio chiede qualcosa che non dai (una finestra '
-        "fertile, cosa sta pensando lei, volgarità, un permesso) e rispondi schivando, nel tuo "
-        "personaggio. Se il suo "
-        'messaggio è esattamente "(skip)", ha saltato la tua ultima domanda: cambia argomento '
-        'senza commentare e metti in "closeTopic" la categoria di quella domanda; in ogni '
-        'altro caso "closeTopic" è null.'
+        "ti ha appena raccontato in una o due frasi e, se ti ha incuriosita, chiudi con UNA "
+        "domanda che nasca da lì. Niente mosse né istruzioni a meno che non te le chieda lui. "
+        'Rispondi all\'ultima cosa che ti ha detto lui. Corto: meno di 380 caratteri. "deflect" è '
+        "true solo se il suo messaggio chiede qualcosa che non dai (una finestra fertile, cosa sta "
+        "pensando lei, volgarità, un permesso) e rispondi schivando, nel tuo personaggio. Se il "
+        'suo messaggio è esattamente "(skip)", ha saltato la tua ultima domanda: cambia argomento '
+        'senza commentare e metti in "closeTopic" la categoria di quella domanda; in ogni altro '
+        'caso "closeTopic" è null.'
     ),
     "task_portrait": (
         "Scrivi il ritratto, meno di 1100 caratteri. Se quello che hai non basta per uno "
