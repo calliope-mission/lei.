@@ -9,7 +9,10 @@ import {
   isIsoDate,
   localToday,
   toEpochDay,
+  type CycleState,
 } from '@her/core/cycle';
+import { requestPortrait } from '../api';
+import type { Ella } from '../ella';
 import type { CycleSettings } from '../store';
 
 /**
@@ -26,15 +29,33 @@ import type { CycleSettings } from '../store';
 
 export function Ajustes({
   settings,
+  cycle,
+  ella,
   onChange,
+  onElla,
   onClear,
 }: {
   readonly settings: CycleSettings;
+  readonly cycle: CycleState;
+  readonly ella: Ella;
   readonly onChange: (next: CycleSettings) => void;
+  readonly onElla: (apply: (prev: Ella) => Ella) => void;
   readonly onClear: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
+  const [portrait, setPortrait] = useState<'idle' | 'writing' | 'failed'>('idle');
+
+  async function writePortrait() {
+    setPortrait('writing');
+    const result = await requestPortrait(cycle, ella);
+    if (result.status === 'ok') {
+      onElla((prev) => ({ ...prev, retrato: result.data.retrato }));
+      setPortrait('idle');
+      return;
+    }
+    setPortrait('failed');
+  }
 
   function setAnchor(raw: string) {
     if (raw === '') {
@@ -114,6 +135,60 @@ export function Ajustes({
         Si no lo sabes exacto, deja lo que hay. Aproximado y honesto vale más que exacto e
         inventado, y esto se corrige solo en cuanto le preguntes.
       </p>
+
+      {/*
+        The portrait and the stored lines live here rather than on the
+        conversation screen: this is where he comes to inspect and correct, and
+        `spec-personalization.md` §6 is the reason both are visible at all — it
+        is the real privacy guarantee, it is how a wrong extraction gets fixed,
+        and it is the one screen he might one day show her.
+      */}
+      {ella.retrato !== null && (
+        <section className="section">
+          <h2 className="section-label">El retrato</h2>
+          <p className="voice">{ella.retrato}</p>
+        </section>
+      )}
+
+      {ella.observaciones.length > 0 && (
+        <section className="section">
+          <h2 className="section-label">Lo que le has ido contando</h2>
+          <ul className="observaciones">
+            {ella.observaciones.map((observacion, index) => (
+              <li key={`${observacion.texto}-${index}`}>
+                <p className="voice">{observacion.texto}</p>
+                <div className="observacion-pie">
+                  <span className="note">
+                    {observacion.atribucion === 'dicho' ? 'Me lo contaste tú' : 'Lo deduje yo'}
+                  </span>
+                  <button
+                    type="button"
+                    className="quiet"
+                    onClick={() =>
+                      onElla((prev) => ({
+                        ...prev,
+                        observaciones: prev.observaciones.filter((_, i) => i !== index),
+                      }))
+                    }
+                  >
+                    Borrar
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="controls">
+            <button type="button" onClick={() => void writePortrait()}>
+              {ella.retrato === null ? 'Escribir el retrato' : 'Rehacer el retrato'}
+            </button>
+          </div>
+          {portrait === 'writing' && <p className="voice pending">Escribiendo.</p>}
+          {portrait === 'failed' && (
+            <p className="voice">No ha salido. Vuelve a pedirlo en un momento.</p>
+          )}
+        </section>
+      )}
 
       <section className="section">
         <h2 className="section-label">Borrar</h2>

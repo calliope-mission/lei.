@@ -25,6 +25,12 @@ const STORE = 'v1';
 const KEY_ID = 'dek';
 const BLOB_ID = 'ella';
 
+/** One line of the conversation. `el` is him typing; `ella` is the app. */
+export interface Turn {
+  readonly rol: 'el' | 'ella';
+  readonly texto: string;
+}
+
 export interface Ella {
   /** First name or nickname only. No surnames, ever. */
   readonly nombre: string | null;
@@ -34,6 +40,17 @@ export interface Ella {
   readonly temasCerrados: readonly ObservationCategory[];
   /** Prior tips, so the generator can be told to change angle. */
   readonly anteriores: readonly string[];
+  /**
+   * Layer 1 of the memory architecture: what he actually typed, kept so he can
+   * see it and delete it. It is never sent as context beyond the recent window
+   * the chat prompt takes — the portrait is what carries forward, not the
+   * transcript, because a transcript carries his framing forward as fact.
+   *
+   * ponytail: uncapped on purpose — it is his to read and delete, so trimming it
+   * is a product call, not a cleanup. Every `saveElla` re-encrypts the whole
+   * blob, so if writes get slow, page or cap it here rather than anywhere else.
+   */
+  readonly conversacion: readonly Turn[];
 }
 
 export const EMPTY_ELLA: Ella = {
@@ -42,6 +59,7 @@ export const EMPTY_ELLA: Ella = {
   observaciones: [],
   temasCerrados: [],
   anteriores: [],
+  conversacion: [],
 };
 
 function openDb(): Promise<IDBDatabase> {
@@ -72,17 +90,38 @@ function idb<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBReq
 /**
  * The device key. Generated once, never exported, never sent anywhere.
  * `extractable: false` is the whole point — see the note at the top.
+ *
+ * The promise is memoised because get-then-generate-then-put spans three
+ * transactions with nothing holding the gap. Two saves issued in the same tick
+ * would both miss, both generate, and both put: last write wins, and whatever
+ * was encrypted under the losing key is unreadable for good — silently, since
+ * `loadElla` cannot tell a decrypt failure from an empty vault. It cannot be one
+ * transaction instead, because `generateKey` is async and an IndexedDB
+ * transaction closes at the end of the tick.
+ *
+ * ponytail: per-tab. Two tabs opening a keyless vault at once can still race;
+ * a Web Lock is the fix if that ever stops being theoretical.
  */
-async function deviceKey(): Promise<CryptoKey> {
-  const existing = await idb<CryptoKey | undefined>('readonly', (s) => s.get(KEY_ID));
-  if (existing) return existing;
+let keyPromise: Promise<CryptoKey> | null = null;
 
-  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
-    'encrypt',
-    'decrypt',
-  ]);
-  await idb('readwrite', (s) => s.put(key, KEY_ID));
-  return key;
+function deviceKey(): Promise<CryptoKey> {
+  keyPromise ??= (async () => {
+    const existing = await idb<CryptoKey | undefined>('readonly', (s) => s.get(KEY_ID));
+    if (existing) return existing;
+
+    const fresh = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+      'encrypt',
+      'decrypt',
+    ]);
+    await idb('readwrite', (s) => s.put(fresh, KEY_ID));
+    return fresh;
+  })().catch((reason: unknown) => {
+    // A failed attempt must not be cached, or the vault stays unreadable for
+    // the rest of the session over one transient IndexedDB error.
+    keyPromise = null;
+    throw reason;
+  });
+  return keyPromise;
 }
 
 interface StoredBlob {
@@ -112,6 +151,7 @@ export async function loadElla(): Promise<Ella> {
       observaciones: Array.isArray(parsed.observaciones) ? parsed.observaciones : [],
       temasCerrados: Array.isArray(parsed.temasCerrados) ? parsed.temasCerrados : [],
       anteriores: Array.isArray(parsed.anteriores) ? parsed.anteriores : [],
+      conversacion: Array.isArray(parsed.conversacion) ? parsed.conversacion : [],
     };
   } catch {
     return EMPTY_ELLA;
@@ -136,6 +176,9 @@ export async function saveElla(ella: Ella): Promise<void> {
 
 /** Deletion means deletion: the ciphertext AND the key that could read it. */
 export async function clearElla(): Promise<void> {
+  // Drop the memoised key too, or the next save re-encrypts under the key this
+  // just deleted from disk and nothing could read the result back.
+  keyPromise = null;
   try {
     await idb('readwrite', (s) => s.delete(BLOB_ID));
     await idb('readwrite', (s) => s.delete(KEY_ID));

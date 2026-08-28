@@ -69,10 +69,28 @@ def test_the_web_app_has_copy_to_check() -> None:
     assert total > 20, f"only {total} candidate strings — the extractor is broken"
 
 
-_CONTENT_TS = (
-    Path(__file__).parents[3] / "packages" / "core" / "src" / "content" / "phases.es.ts"
-)
+_CONTENT_DIR = Path(__file__).parents[3] / "packages" / "core" / "src" / "content"
+_CONTENT_TS = _CONTENT_DIR / "phases.es.ts"
+_CHAT_TS = _CONTENT_DIR / "chat.es.ts"
 _COPY_FIELD = re.compile(r"(nombre|linea|aOscuras|porQue|titulo|cuerpo):\s*\n?\s*'([^']*)'")
+
+
+def test_chat_copy_passes_the_voice_lint() -> None:
+    """The opener and the intro are the first words he reads on that screen.
+
+    They are also the only strings in the product written to make someone start
+    talking, which is exactly where an app-register slip ("cuéntame más",
+    "no olvides") would be most expensive.
+    """
+    strings = re.findall(r"'([^']{12,})'", _CHAT_TS.read_text(encoding="utf-8"))
+    assert len(strings) >= 6, f"only {len(strings)} strings found in {_CHAT_TS.name}"
+
+    offenders = []
+    for text in strings:
+        violations = lint_voice(text)
+        if violations:
+            offenders.append(f"{text[:60]!r}\n    {describe_violations(violations)}")
+    assert not offenders, "chat.es.ts:\n  " + "\n  ".join(offenders)
 
 
 def test_static_phase_copy_passes_the_voice_lint() -> None:

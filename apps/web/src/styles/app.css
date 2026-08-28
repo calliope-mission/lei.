@@ -127,6 +127,12 @@ body {
   gap: var(--space-1);
 }
 
+/* Three labels, one of them a short sentence, on a 360px phone. */
+.nav button {
+  font-size: var(--size-small);
+  padding-inline: var(--space-2);
+}
+
 .nav button[aria-current='page'] {
   color: var(--ink);
   border-bottom: 2px solid var(--ink);
@@ -166,6 +172,53 @@ body {
   font-size: var(--size-body);
   border-left: 2px solid var(--ink);
   padding-left: var(--space-4);
+}
+
+/*
+ * The conversation.
+ *
+ * No bubbles, no avatars, no tails, no alternating alignment — that is chat-app
+ * furniture and this is paper. It uses the split brand.md proposes instead:
+ * **ink is the app talking, pencil is his own marks.** She is set in the voice
+ * serif at full density; his lines are lighter and indented behind a rule, the
+ * way something written in the margin looks next to something printed.
+ *
+ * It also happens to solve the shoulder test better than bubbles would: nothing
+ * on screen reads as a messaging app someone else is being discussed in.
+ */
+
+.conversacion {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.turno-ella {
+  margin: 0 0 var(--space-6);
+}
+
+.turno-el {
+  margin: 0 0 var(--space-6);
+  padding-left: var(--space-4);
+  border-left: var(--hairline) solid var(--ink-ghost);
+  color: var(--ink-soft);
+  font-size: var(--size-body);
+  line-height: var(--leading-voice);
+  white-space: pre-wrap;
+}
+
+/*
+ * Deliberately NOT sticky. A pinned composer covered the last thing she said —
+ * the one line he is actually there to read — and a bar welded to the bottom of
+ * the screen is messaging-app furniture besides. The box sits after the
+ * conversation, the way a reply sits after a letter.
+ */
+.escribir {
+  padding-top: var(--space-2);
+}
+
+.escribir .field {
+  margin-top: var(--space-2);
 }
 
 /* ── What he has told the app. Visible, plain, individually deletable. ─────── */
@@ -239,6 +292,16 @@ button,
 
 button:hover {
   background: var(--paper-sunk);
+}
+
+button[disabled] {
+  color: var(--ink-ghost);
+  border-color: var(--ink-ghost);
+  cursor: default;
+}
+
+button[disabled]:hover {
+  background: transparent;
 }
 
 button.quiet {

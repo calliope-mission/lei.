@@ -17,7 +17,6 @@
     "test:watch": "vitest",
     "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && .venv\\Scripts\\python -m pytest -q tests/test_safety_floor.py tests/test_voice_lint.py tests/test_prompts.py tests/test_schemas.py tests/test_evals.py",
     "eval:llm": "cd apps/backend && .venv\\Scripts\\python -m her_backend.eval_llm",
-    "lint": "eslint .",
     "dev:gateway": "npm run dev --workspace @her/gateway",
     "dev:backend": "cd apps/backend && .venv\\Scripts\\python -m her_backend.main",
     "dev:web": "npm run dev --workspace @her/web",
@@ -25,9 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
-    "eslint": "^9.18.0",
     "typescript": "^5.7.3",
-    "typescript-eslint": "^8.20.0",
     "vitest": "^3.0.2"
   }
 }

@@ -1,7 +1,7 @@
-import type { Tip, PersonalizationQuestion, Extraction, Portrait } from '@her/core/schemas';
+import type { Tip, ChatTurn, Extraction, Portrait } from '@her/core/schemas';
 import type { CycleState } from '@her/core/cycle';
 import { getClient } from './session';
-import type { Ella } from './ella';
+import type { Ella, Turn } from './ella';
 
 /**
  * The only way out of this app.
@@ -126,18 +126,35 @@ export function requestTip(
   });
 }
 
-export function requestQuestion(
+export function requestChat(
   state: CycleState,
   ella: Ella,
-  historial: readonly { rol: 'el' | 'ella'; texto: string }[],
-): Promise<AiResult<PersonalizationQuestion>> {
-  return post<PersonalizationQuestion>({
-    kind: 'ask',
+  historial: readonly Turn[],
+  mensaje: string,
+): Promise<AiResult<ChatTurn>> {
+  return post<ChatTurn>({
+    kind: 'chat',
     cycle: cycleContext(state),
     personal: personalContext(ella),
+    // Capped at 8 by the client and re-clamped by the backend. The window is
+    // deliberately short: depth comes from the portrait, not from replaying the
+    // whole transcript, which would carry his framing forward as fact.
     historial: historial.slice(-8),
+    mensaje,
   });
 }
+
+/*
+ * NOTE: `askPersonalization` — one of the five AI functions — has no caller here
+ * any more. The conversation surface replaced the question queue, and `chatStep`
+ * already asks at most one thing per turn out of what he just said, which is what
+ * the ask function existed to produce. The backend still implements it and
+ * `test_prompts.py` still pins the count at five. Someone should decide whether
+ * it earns its place or whether the count should drop to four; deleting an AI
+ * function is a spec change, not a cleanup, so it is flagged rather than done.
+ * ponytail: dead client-side call path kept on purpose; drop it, or drop the
+ * function, once the five-function count is re-decided.
+ */
 
 export function requestExtraction(
   state: CycleState,
@@ -149,7 +166,9 @@ export function requestExtraction(
     kind: 'extract',
     cycle: cycleContext(state),
     personal: personalContext(ella),
-    pregunta,
+    // 220 is the gateway's own cap on this field (`requests.ts`), applied here
+    // rather than at the call site so no future caller has to rediscover it.
+    pregunta: pregunta === null ? null : pregunta.slice(0, 220),
     respuesta,
   });
 }

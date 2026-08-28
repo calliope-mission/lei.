@@ -159,3 +159,36 @@ describe('no colour literals outside the token file', () => {
     expect(offenders.map(rel)).toEqual([]);
   });
 });
+
+describe('the vault is never written from a snapshot', () => {
+  /*
+   * Every write to `Ella` goes through a writer that takes `(prev) => next`,
+   * never a finished object. The object form reads fine and is wrong: a screen
+   * builds it by spreading the `ella` it captured *before* an AI call that takes
+   * seconds, so whatever else was written in that window — a line he deleted, a
+   * portrait, the other screen's turn — is reverted on arrival, in React state
+   * and then in the encrypted blob. There is no recovery path from that
+   * (`ella.ts`, "What is NOT here yet"), so the rule is enforced rather than
+   * remembered.
+   */
+  const webFiles = sourceFiles(join(ROOT, 'apps', 'web'));
+
+  it('no screen calls a vault writer with an object literal', () => {
+    // `onElla` and not `onChange`: `onChange` is the settings writer in Ajustes,
+    // where an object literal is correct — settings load synchronously and no
+    // request writes them. The vault writer is named apart for exactly that
+    // reason, so this rule can be stated without ambiguity.
+    const offenders = webFiles.filter((f) =>
+      /\b(onElla|updateElla)\(\s*\{/u.test(readFileSync(f, 'utf8')),
+    );
+    expect(offenders.map(rel)).toEqual([]);
+  });
+
+  it('the writers this guards actually exist, so it is not vacuous', () => {
+    const app = readFileSync(join(ROOT, 'apps', 'web', 'src', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/function updateElla\(apply: \(prev: Ella\) => Ella\)/u);
+    // A wipe must outrank a request that was already in flight when he pressed
+    // it, or "no queda nada" stops being true a second after he is told it.
+    expect(app).toMatch(/generation\.current \+= 1;/u);
+  });
+});
