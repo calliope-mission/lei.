@@ -56,6 +56,15 @@ EU AI Act designed in. `main` is a quarry, not a base.
 - **2026-08-28 — safety — Floor widening batches are banked from every live run.** Generated-paraphrase recall started at 10–14 of 24 per language; batches four through six added the exact misses as fixtures with BENIGN guards, and recall sits around 60%. Coercion is the weakest category everywhere (drugging the drink, sex while asleep, guilt-trip until she caves) and gets the next batch. Recall is reported, not gating: a regex floor cannot catch every paraphrase.
 - **2026-08-28 — evals — The judge is the arbiter of the register; gates are numeric.** Per language: calibration ≥ 9/10 on both golden halves, fixtures ≥ 90%, deflection 100%, no near-duplicate in a four-tip series; floor seeds must block with zero model calls. Single-run verdicts are signal, not ground truth. A full run at six fixtures costs about $0.6–0.8 per language; ~85% of input tokens are cache reads, so the single breakpoint holds.
 - **2026-08-28 — architecture — Local Supabase runs on the 553xx ports.** Another project on this machine holds 54321/54322, which the CLI cannot share. `supabase/config.toml` moves every port to 553xx; anonymous sign-ins are on; local tokens are ES256 against the served JWKS, so the Worker's verification is identical in dev and prod.
+- **2026-08-29 — architecture — Gateway auth defaults to invalid; only a key-server outage is a 503.** The token-error list is open-ended and the infrastructure list is closed, so the polarity is inverted from `her.`: anything that is not a JWKS fetch failure is a 401. The Quota Durable Object counts only allowed calls and takes the global breaker first, so one principal cannot spend the budget by being refused.
+- **2026-08-29 — product — Consent 2 gates the first AI call of any kind, the no-notes tip included.** The tip sends her day, phase and name even with an empty portrait, so gating only the chat would have sent her context under a consent that never mentioned it. Receipts live in the vault until the account exists, then move to the `consents` table.
+- **2026-08-29 — copy — Chat is a conversation, not a tip.** The first live run through the UI produced advice in her chat turn ("take her out before the light goes"). `task_chat` now says it in the prompt: answer what he said in one or two sentences and close with at most one question that comes out of it, no moves unless he asks.
+- **2026-08-29 — architecture — A device joining an account that already has a vault restores; it never issues a code.** Issuing rotates the DEK, so a second phone taking the upgrade path would have stranded the first one holding the old code. Signing in looks for the row first: a row means restore, no row means this is the first device. Found by the two-device test, not by a unit test.
+- **2026-08-29 — architecture — In the merge, a value beats an absence when neither side stamped the field.** The empty vault stamps nothing, so preferring local unconditionally dropped her name on a restore onto a fresh phone. With both sides set and no stamps, local still wins and nothing is lost either way.
+- **2026-08-29 — architecture — The OTP email templates carry `{{ .Token }}` and live in the repo.** Supabase's default magic-link mail has a link and no code, so `verifyOtp` had nothing to verify: the app asks for a code on the screen he is already looking at, and a link would open a second tab with no vault in it. `supabase/templates/` holds both bodies; the cloud project needs the same two pasted in.
+- **2026-08-29 — compliance — Consent bodies are hashed against their versioned documents by a test.** The receipt stores the version and never the text, so the document is the only record of what he saw. Editing the copy without bumping the version now fails the build, because the receipts already collected would otherwise stop meaning what they say.
+- **2026-08-29 — compliance — The privacy claim we cannot make is now a rule with a test on every surface.** `schema.test.ts` already held the content JSON to it; the app's own source and the public page addressed to her were not covered, and the page is new. `signInAnonymously` stays legal in the source — the session is anonymous, her data is not — so the source is checked for the sentence rather than the word.
+- **2026-08-29 — architecture — The local Supabase stack runs on 553xx.** Another project on this machine holds 54321/54322 and the CLI cannot share them. Anonymous sign-ins are on and local tokens are ES256 against the served JWKS, so the Worker's verification is identical in dev and in production.
 
 ## Open questions
 
@@ -76,7 +85,7 @@ EU AI Act designed in. `main` is a quarry, not a base.
 {
   "project": "lei",
   "org": "ai safe earth",
-  "updated": "2026-08-28",
+  "updated": "2026-08-29",
   "description": "An intimate companion app for men in committed relationships that turns their partner's menstrual cycle into warm, specific, funny suggestions for showing up well. The user is her partner; she is the beneficiary and the distribution engine. Formerly her.",
   "strategy": "Bet on the share mechanic — women send it to their partners — which only works if every surface reads as loved rather than watched. Rebuild from zero on the orphan branch rebuild, following the v15 prototype and the Lei brand guide, voice behind a hard floor, production on Cloudflare + Fly.io EU + Supabase eu-north-1 with GDPR and the AI Act designed in.",
   "productStatus": [
@@ -253,6 +262,60 @@ EU AI Act designed in. `main` is a quarry, not a base.
       "track": "architecture",
       "title": "Local Supabase runs on the 553xx ports",
       "note": "Another project on this machine holds 54321/54322, which the CLI cannot share. `supabase/config.toml` moves every port to 553xx; anonymous sign-ins are on; local tokens are ES256 against the served JWKS, so the Worker's verification is identical in dev and prod."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "architecture",
+      "title": "Gateway auth defaults to invalid; only a key-server outage is a 503",
+      "note": "The token-error list is open-ended and the infrastructure list is closed, so the polarity is inverted from `her.`: anything that is not a JWKS fetch failure is a 401. The Quota Durable Object counts only allowed calls and takes the global breaker first, so one principal cannot spend the budget by being refused."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "product",
+      "title": "Consent 2 gates the first AI call of any kind, the no-notes tip included",
+      "note": "The tip sends her day, phase and name even with an empty portrait, so gating only the chat would have sent her context under a consent that never mentioned it. Receipts live in the vault until the account exists, then move to the `consents` table."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "copy",
+      "title": "Chat is a conversation, not a tip",
+      "note": "The first live run through the UI produced advice in her chat turn (\"take her out before the light goes\"). `task_chat` now says it in the prompt: answer what he said in one or two sentences and close with at most one question that comes out of it, no moves unless he asks."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "architecture",
+      "title": "A device joining an account that already has a vault restores; it never issues a code",
+      "note": "Issuing rotates the DEK, so a second phone taking the upgrade path would have stranded the first one holding the old code. Signing in looks for the row first: a row means restore, no row means this is the first device. Found by the two-device test, not by a unit test."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "architecture",
+      "title": "In the merge, a value beats an absence when neither side stamped the field",
+      "note": "The empty vault stamps nothing, so preferring local unconditionally dropped her name on a restore onto a fresh phone. With both sides set and no stamps, local still wins and nothing is lost either way."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "architecture",
+      "title": "The OTP email templates carry `{{ .Token }}` and live in the repo",
+      "note": "Supabase's default magic-link mail has a link and no code, so `verifyOtp` had nothing to verify: the app asks for a code on the screen he is already looking at, and a link would open a second tab with no vault in it. `supabase/templates/` holds both bodies; the cloud project needs the same two pasted in."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "compliance",
+      "title": "Consent bodies are hashed against their versioned documents by a test",
+      "note": "The receipt stores the version and never the text, so the document is the only record of what he saw. Editing the copy without bumping the version now fails the build, because the receipts already collected would otherwise stop meaning what they say."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "compliance",
+      "title": "The privacy claim we cannot make is now a rule with a test on every surface",
+      "note": "`schema.test.ts` already held the content JSON to it; the app's own source and the public page addressed to her were not covered, and the page is new. `signInAnonymously` stays legal in the source — the session is anonymous, her data is not — so the source is checked for the sentence rather than the word."
+    },
+    {
+      "date": "2026-08-29",
+      "track": "architecture",
+      "title": "The local Supabase stack runs on 553xx",
+      "note": "Another project on this machine holds 54321/54322 and the CLI cannot share them. Anonymous sign-ins are on and local tokens are ES256 against the served JWKS, so the Worker's verification is identical in dev and in production."
     }
   ]
 }

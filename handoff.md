@@ -1,6 +1,6 @@
 # Handoff — `lei.`
 
-Last session: 2026-08-28. **The rebuild started and reached Phase 5 of nine in one session.** OAV decided to
+Last session: 2026-08-28/29. **The rebuild reached the end of Phase 6's documents: five of nine phases done.** OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
 is at `C:\Users\OAV\.claude\plans\lets-do-a-plan-vectorized-flurry.md`; the twelve locked
@@ -46,9 +46,26 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   Worker 8787 → backend 8081 → Opus 5) in three languages, with the floor blocking at zero model
   calls and the burst limit tripping.
 
-**In flight when this was written: Phase 5** (rekey + recovery-code screen, CAS sync,
-`0002_vault_only.sql`, email OTP against the local Mailpit + Google upgrade, export,
-`delete_own_account`). If `apps/web/src/vault/sync.ts` exists and the gates are green, it landed.
+- `e9a531b`..`782a883` Phase 5 — `0002_vault_only.sql` (vault + consents, RLS own-row `to
+  authenticated` with explicit grants, `delete_own_account()`, a guarded pg_cron sweep of
+  month-old anonymous users), proven by `scripts/rls_check.py` the way Postgres evaluates it;
+  the E2EE sync layer (CAS push with merge-on-conflict, pull, `rekey()`/recovery code, restore,
+  Art. 20 export, email-OTP and Google upgrade) and the screens that drive it. Verified two ways:
+  59 web unit tests against a fake PostgREST that honours the compare-and-set, and
+  `apps/web/e2e/sync.spec.ts` driving two browser contexts against the real local Supabase —
+  A upgrades and is handed a code, B signs in with the mailed code and restores, her name and day
+  cross devices, a change on B reaches A, and Delete everything leaves no row.
+- `34ef1ad`, `c937417` Phase 6 (documents) — the compliance pack: controller memo, DPIA v2,
+  Art. 14 and Art. 30, breach procedure, DSAR playbook, retention, subprocessors, AI Act memo,
+  threat model, privacy and terms in three languages, the consent texts, the Anthropic retention
+  note; `docs/legal/` archives dated Cloudflare, Resend and Fly copies. The consent bodies are
+  hashed against their versioned documents by a test, the "nobody can see" claim is now a rule
+  with a test on every surface, and Settings opens the public `/for-her/<lang>.html`.
+
+**Phase 6's remaining half is not code**: the ZDR confirmation from Anthropic, the Fly.io DPA
+(dashboard-only download), a native-reader pass on the EN and IT copy, and the legal review
+itself. Privacy and terms are written but not published: where they live is a Phase 7 decision,
+so their Settings entries are deliberately inert rather than pointing at a 404.
 
 ## Status
 
@@ -99,12 +116,19 @@ backend has no use for).
    browser that is not installed; run scripts from inside `apps/web`.
 6. The brand guide draws the primary button as ink text on ember; cream on ember is 3.25:1 and
    fails axe. `brand.md` says so now.
+7. A date built with `toISOString()` is a day out on either side of local midnight; the e2e
+   anchors are computed on the local calendar, like `localToday()`.
+8. The local Supabase runs on 553xx because another project on this machine holds 54321/54322.
+9. `supabase status -o json` gives the publishable key; `apps/web/e2e/sync.spec.ts` skips
+   unless `SUPABASE_ANON_KEY` is exported, so `npm run e2e` stays green without Docker.
 
 ## What is NOT done, stated plainly
 
-- **Phase 5** was in flight; see above. **Phases 6–8** are unbuilt: the compliance pack
-  (`docs/compliance/`, `/for-her` page, threat model), production infra (Fly `ams`, Pages, Worker,
-  Supabase cloud migration, Resend SMTP + DPA, CI deploys), soft launch.
+- **Phase 7 (production) has not started and needs OAV**: no Fly app, Pages project, Worker,
+  Resend account or custom domain exists, `0002` is applied locally but not pushed to the cloud
+  project, and every one of those costs money or a signature. `fly auth whoami` works on this
+  machine; nothing was created.
+- **Phase 8 (soft launch)** unstarted.
 - **Chat register**: her turn now converses and closes with one question; the judge has not
   re-scored chat fixtures since that prompt change.
 - **Floor recall** sits around 60% on generated paraphrases; coercion is the weakest category.
@@ -126,6 +150,9 @@ backend has no use for).
 2. Phase 6: compliance pack; legal review; native-reader pass on EN/IT.
 3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, Supabase providers).
 4. Phase 8: soft launch ES first.
+5. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
+   `supabase db push` for `0002`, and paste the two OTP templates into the project's Auth
+   settings — the sign-in code does not exist without them.
 
 <!-- pmctl:handoff v1 -->
 ```json
@@ -133,7 +160,7 @@ backend has no use for).
   "project": "lei",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-08-28",
+  "updated": "2026-08-29",
   "deadline": null,
   "people": [
     "oav"
@@ -265,19 +292,41 @@ backend has no use for).
     },
     {
       "name": "P5 Sync, recovery, account, export, deletion",
+      "status": "done",
+      "start": "2026-08-28",
+      "end": "2026-08-29",
+      "plan": "rebuild",
+      "decisions": [
+        {
+          "date": "2026-08-29",
+          "text": "A device joining an account that already has a vault restores and never issues a code: issuing rotates the DEK and strands the phone holding the old one"
+        },
+        {
+          "date": "2026-08-29",
+          "text": "In the merge a value beats an absence when neither side stamped the field, or a restore onto a fresh phone drops her name"
+        },
+        {
+          "date": "2026-08-29",
+          "text": "The OTP email templates live in the repo and carry {{ .Token }}: Supabase's default mail has a link and no code, and the app asks for a code"
+        }
+      ]
+    },
+    {
+      "name": "P6 Compliance pack",
       "status": "active",
       "start": "2026-08-28",
       "end": null,
       "plan": "rebuild",
-      "decisions": []
-    },
-    {
-      "name": "P6 Compliance pack",
-      "status": "planned",
-      "start": null,
-      "end": null,
-      "plan": "rebuild",
-      "decisions": []
+      "decisions": [
+        {
+          "date": "2026-08-29",
+          "text": "Consent bodies are hashed against their versioned documents by a test; an unversioned edit fails the build because the receipts already collected would stop meaning what they say"
+        },
+        {
+          "date": "2026-08-29",
+          "text": "Privacy and terms stay unlinked until they are published somewhere; a link to a 404 is worse than one that says it is not ready"
+        }
+      ]
     },
     {
       "name": "P7 Production",
@@ -310,18 +359,38 @@ backend has no use for).
       "since": "2026-08-28"
     },
     {
-      "text": "No cloud resources exist (Fly app, Pages, Worker, Resend); creating them is OAV's call at Phase 7",
-      "severity": "low",
+      "text": "Phase 7 needs OAV: a Fly app, a Cloudflare Pages project and Worker, a Resend account and a domain, plus supabase db push of 0002 and the two OTP templates pasted into the cloud project. All cost money or a signature; none was created",
+      "severity": "medium",
       "owner": "oav",
-      "since": "2026-08-28"
+      "since": "2026-08-29"
+    },
+    {
+      "text": "Fly.io DPA is downloadable only from the dashboard and is the one processor agreement still missing; Fly runs the process that sees her context in plaintext, so it gates the first real user",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-08-29"
     }
   ],
   "nextSteps": [
     {
-      "title": "Verify Phase 5 landed (rekey, recovery screen, CAS sync, 0002 migration, OTP + Google upgrade, export, delete_own_account); commit",
+      "title": "Phase 7: create the cloud resources (Fly ams app, Pages project, Worker, Resend), push 0002 after a db dump, paste the OTP templates, wire the deploy workflows and the spend caps",
+      "est": 3,
+      "owner": "oav",
+      "phase": "P7 Production",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Download the Fly.io DPA from the dashboard and archive it in docs/legal/",
       "est": 1,
       "owner": "oav",
-      "phase": "P5 Sync, recovery, account, export, deletion",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Decide where privacy and terms are published, then wire those two Settings links",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P7 Production",
       "plan": "rebuild"
     },
     {
@@ -359,7 +428,7 @@ backend has no use for).
       "model": "fable-5",
       "credits": 0,
       "person": "oav",
-      "hours": 9
+      "hours": 12
     }
   ]
 }
