@@ -351,12 +351,25 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
         <h4 className="plain">{t(lang, 'settings.aiDisclosure')}</h4>
         <p className="plain muted small">{t(lang, 'ai.disclosure')}</p>
         <ul className="links">
-          {links.map((key) => (
-            <li key={key}>
-              {/* Pages arrive in Phase 6; until then the entries are visible and inert. */}
-              <a aria-disabled="true">{t(lang, key)}</a>
-            </li>
-          ))}
+          {links.map((key) => {
+            // The page addressed to her is written and shipped in public/, and
+            // it is the Art. 14 measure — it opens. Privacy, terms and the
+            // subprocessor list exist as documents in docs/compliance/ but are
+            // not published yet: where they live is a deploy decision, so the
+            // entries stay visible and inert rather than pointing at a 404.
+            const href = key === 'settings.forHer' ? `/for-her/${lang}.html` : undefined;
+            return (
+              <li key={key}>
+                {href ? (
+                  <a href={href} target="_blank" rel="noreferrer">
+                    {t(lang, key)}
+                  </a>
+                ) : (
+                  <a aria-disabled="true">{t(lang, key)}</a>
+                )}
+              </li>
+            );
+          })}
         </ul>
         <p className="mono muted small">
           {t(lang, 'settings.version')} {pkg.version}

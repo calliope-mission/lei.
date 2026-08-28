@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -153,6 +154,32 @@ describe('no privileged key in a shipped app', () => {
       const files = walk(dir, ANY);
       notVacuous(dir, files);
       expect(offenders(files, /service_role|SERVICE_ROLE|SUPABASE_DB_PASSWORD/u)).toEqual([]);
+    }
+  });
+});
+
+describe('the consent he accepted is the consent on file', () => {
+  it('every shipped consent body hashes to what its versioned document records', () => {
+    // The receipt in `consents` stores (kind, text_version, lang, accepted_at)
+    // and never the text, so the document is the only record of what he was
+    // shown. If the copy is edited without bumping the version, the receipts
+    // already collected stop meaning what they say — Art. 7(1) evidence that
+    // has quietly become false. The hash is what makes an edit impossible to
+    // make by accident: change the body, and this fails until a v2 exists.
+    for (const lang of ['es', 'en', 'it']) {
+      const shipped = JSON.parse(readFileSync(join(ROOT, 'packages', 'content', lang, 'consent.json'), 'utf8')) as {
+        kind: string;
+        version: string;
+        body: string;
+      }[];
+      expect(shipped.length, `${lang}: both consents ship`).toBe(2);
+      for (const consent of shipped) {
+        const doc = join(ROOT, 'docs', 'compliance', 'consent-texts', lang, `${consent.version}.md`);
+        expect(existsSync(doc), `${lang}: ${consent.kind} ${consent.version} must have its document`).toBe(true);
+        const recorded = readFileSync(doc, 'utf8').match(/[0-9a-f]{64}/gu) ?? [];
+        const hash = createHash('sha256').update(consent.body, 'utf8').digest('hex');
+        expect(recorded, `${lang}: ${consent.kind} body does not match ${consent.version}.md — bump the version`).toContain(hash);
+      }
     }
   });
 });
