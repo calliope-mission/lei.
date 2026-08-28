@@ -1,0 +1,31 @@
+{
+  "name": "lei",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/web",
+    "apps/gateway"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,gateway,backend \"npm:dev:web\" \"npm:dev:gateway\" \"npm:dev:backend\"",
+    "dev:web": "npm run dev --workspace @lei/web",
+    "dev:gateway": "npm run dev --workspace @lei/gateway",
+    "dev:backend": "cd apps/backend && uv run python -m lei.main",
+    "test": "vitest run && npm run test --workspace @lei/gateway && npm run test:py",
+    "test:py": "cd apps/backend && uv run pytest -q",
+    "typecheck": "tsc -b && tsc -p apps/web --noEmit && tsc -p apps/gateway --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && uv run pytest -q",
+    "build:web": "npm run build --workspace @lei/web",
+    "lint:py": "cd apps/backend && uv run ruff check ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3",
+    "vitest": "~3.2.0"
+  }
+}

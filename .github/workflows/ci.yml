@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main, rebuild]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+        working-directory: apps/backend
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint:py
+      - run: npm run build:web
+      - run: npx wrangler deploy --dry-run
+        working-directory: apps/gateway
+      - run: docker build -f apps/backend/Dockerfile .

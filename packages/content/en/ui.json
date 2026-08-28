@@ -1,0 +1,30 @@
+{
+  "tabs": { "today": "Today", "cycle": "Cycle", "knowHer": "Know Her" },
+  "settings": { "title": "Settings" },
+  "actions": {
+    "save": "Save",
+    "saved": "Saved",
+    "another": "Another",
+    "askLei": "Ask lei.",
+    "tryAnother": "Try another",
+    "send": "Send",
+    "skip": "Skip this one",
+    "restart": "Start over",
+    "retry": "Try again",
+    "knowMore": "Know more",
+    "showLess": "Show less"
+  },
+  "states": {
+    "unset": "No date yet. Tell me when her last period started and I'll take it from there.",
+    "invalid": "That date is in the future. I'm good, but not that good.",
+    "stale": "I don't know where she is. That date is old; give me a fresh one.",
+    "late": "By your count. Nothing to read into it; update the date when it starts."
+  },
+  "labels": { "day": "Day", "phase": "Phase", "late": "late" },
+  "ai": { "chip": "AI" },
+  "errors": {
+    "offline": "You're offline. I'll still be here.",
+    "limited": "That's enough for today. Come back tomorrow.",
+    "unavailable": "Something on my side didn't answer. Try again in a bit."
+  }
+}

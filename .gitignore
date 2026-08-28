@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.dev.vars
+.venv/
+__pycache__/
+.pytest_cache/
+coverage/
+.wrangler/
+.history/
+*.tsbuildinfo
+.DS_Store

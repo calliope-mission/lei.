@@ -1,0 +1,30 @@
+{
+  "tabs": { "today": "Hoy", "cycle": "Ciclo", "knowHer": "Conócela" },
+  "settings": { "title": "Ajustes" },
+  "actions": {
+    "save": "Guardar",
+    "saved": "Guardado",
+    "another": "Otra",
+    "askLei": "Pregúntale a lei.",
+    "tryAnother": "Prueba otra",
+    "send": "Enviar",
+    "skip": "Saltar esta",
+    "restart": "Empezar de nuevo",
+    "retry": "Inténtalo otra vez",
+    "knowMore": "Saber más",
+    "showLess": "Ver menos"
+  },
+  "states": {
+    "unset": "Sin fecha todavía. Dime cuándo empezó su última regla y de ahí sigo yo.",
+    "invalid": "Esa fecha está en el futuro. Soy buena, pero no tanto.",
+    "stale": "No sé dónde está. Esa fecha es vieja; dame una nueva.",
+    "late": "Según tu cuenta. Nada que interpretar; actualiza la fecha cuando empiece."
+  },
+  "labels": { "day": "Día", "phase": "Fase", "late": "de retraso" },
+  "ai": { "chip": "IA" },
+  "errors": {
+    "offline": "Estás sin conexión. Yo sigo aquí.",
+    "limited": "Por hoy ya está. Vuelve mañana.",
+    "unavailable": "Algo de mi lado no ha respondido. Prueba en un rato."
+  }
+}

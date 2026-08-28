@@ -1,0 +1,30 @@
+{
+  "tabs": { "today": "Oggi", "cycle": "Ciclo", "knowHer": "Conoscila" },
+  "settings": { "title": "Impostazioni" },
+  "actions": {
+    "save": "Salva",
+    "saved": "Salvato",
+    "another": "Un'altra",
+    "askLei": "Chiedi a lei.",
+    "tryAnother": "Provane un'altra",
+    "send": "Invia",
+    "skip": "Salta questa",
+    "restart": "Ricomincia",
+    "retry": "Riprova",
+    "knowMore": "Scopri di più",
+    "showLess": "Mostra meno"
+  },
+  "states": {
+    "unset": "Nessuna data, ancora. Dimmi quando è iniziato il suo ultimo ciclo e da lì continuo io.",
+    "invalid": "Quella data è nel futuro. Sono brava, ma non così brava.",
+    "stale": "Non so dove sia. Quella data è vecchia; dammene una nuova.",
+    "late": "Secondo i tuoi conti. Niente da interpretare; aggiorna la data quando inizia."
+  },
+  "labels": { "day": "Giorno", "phase": "Fase", "late": "di ritardo" },
+  "ai": { "chip": "IA" },
+  "errors": {
+    "offline": "Sei offline. Io resto qui.",
+    "limited": "Per oggi basta. Torna domani.",
+    "unavailable": "Qualcosa dalla mia parte non ha risposto. Riprova tra un po'."
+  }
+}

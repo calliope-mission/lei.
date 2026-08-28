@@ -1,0 +1,184 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://lei.app/content/schema.json",
+  "title": "lei. content files",
+  "description": "Shapes of the per-language files in es/, en/, it/. Pick a file via $ref: schema.json#/definitions/<name>.",
+  "definitions": {
+    "band": {
+      "type": "string",
+      "enum": ["menstrual", "follicular", "ovulation", "luteal-early", "luteal-late", "late", "stale", "any"]
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["menstrual", "follicular", "ovulation", "luteal"]
+    },
+    "tag": {
+      "type": "string",
+      "enum": ["patience", "warmth", "plans", "touch", "food", "words", "space", "surprise"]
+    },
+    "line": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tabs", "settings", "actions", "states", "labels", "ai", "errors"],
+      "properties": {
+        "tabs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["today", "cycle", "knowHer"],
+          "properties": {
+            "today": { "$ref": "#/definitions/line" },
+            "cycle": { "$ref": "#/definitions/line" },
+            "knowHer": { "$ref": "#/definitions/line" }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title"],
+          "properties": { "title": { "$ref": "#/definitions/line" } }
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["save", "saved", "another", "askLei", "tryAnother", "send", "skip", "restart", "retry", "knowMore", "showLess"],
+          "properties": {
+            "save": { "$ref": "#/definitions/line" },
+            "saved": { "$ref": "#/definitions/line" },
+            "another": { "$ref": "#/definitions/line" },
+            "askLei": { "$ref": "#/definitions/line" },
+            "tryAnother": { "$ref": "#/definitions/line" },
+            "send": { "$ref": "#/definitions/line" },
+            "skip": { "$ref": "#/definitions/line" },
+            "restart": { "$ref": "#/definitions/line" },
+            "retry": { "$ref": "#/definitions/line" },
+            "knowMore": { "$ref": "#/definitions/line" },
+            "showLess": { "$ref": "#/definitions/line" }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["unset", "invalid", "stale", "late"],
+          "properties": {
+            "unset": { "$ref": "#/definitions/line" },
+            "invalid": { "$ref": "#/definitions/line" },
+            "stale": { "$ref": "#/definitions/line" },
+            "late": { "$ref": "#/definitions/line" }
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["day", "phase", "late"],
+          "properties": {
+            "day": { "$ref": "#/definitions/line" },
+            "phase": { "$ref": "#/definitions/line" },
+            "late": { "$ref": "#/definitions/line" }
+          }
+        },
+        "ai": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["chip"],
+          "properties": { "chip": { "$ref": "#/definitions/line" } }
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offline", "limited", "unavailable"],
+          "properties": {
+            "offline": { "$ref": "#/definitions/line" },
+            "limited": { "$ref": "#/definitions/line" },
+            "unavailable": { "$ref": "#/definitions/line" }
+          }
+        }
+      }
+    },
+    "phases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["register", "phases"],
+      "properties": {
+        "register": {
+          "description": "Register lines per band; Today picks one. Serif italic, gold second clause.",
+          "type": "object",
+          "required": ["menstrual", "follicular", "ovulation", "luteal-early", "luteal-late", "late", "stale"],
+          "propertyNames": { "$ref": "#/definitions/band" },
+          "additionalProperties": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/line" } }
+        },
+        "phases": {
+          "type": "object",
+          "required": ["menstrual", "follicular", "ovulation", "luteal"],
+          "propertyNames": { "$ref": "#/definitions/phase" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "desc", "more"],
+            "properties": {
+              "name": { "$ref": "#/definitions/line" },
+              "desc": { "$ref": "#/definitions/line" },
+              "more": { "$ref": "#/definitions/line", "description": "Physiology paragraph. Fertility-free by rule." }
+            }
+          }
+        }
+      }
+    },
+    "moves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "band", "title", "body", "tags"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "band": { "$ref": "#/definitions/band" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "body": { "type": "string", "minLength": 1, "maxLength": 320 },
+          "tags": { "type": "array", "maxItems": 2, "uniqueItems": true, "items": { "$ref": "#/definitions/tag" } }
+        }
+      }
+    },
+    "bed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "band", "text"],
+        "properties": {
+          "id": { "$ref": "#/definitions/id" },
+          "band": { "$ref": "#/definitions/band" },
+          "text": { "$ref": "#/definitions/line" }
+        }
+      }
+    },
+    "chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intro", "placeholder", "openers", "added"],
+      "properties": {
+        "intro": { "$ref": "#/definitions/line" },
+        "placeholder": { "$ref": "#/definitions/line" },
+        "openers": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "$ref": "#/definitions/line" } },
+        "added": { "$ref": "#/definitions/line", "description": "Shown with a count, never with content." }
+      }
+    },
+    "consent": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "version", "title", "body"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["her-data", "her-context-to-ai"] },
+          "version": { "type": "string", "pattern": "^v[0-9]+$" },
+          "title": { "$ref": "#/definitions/line" },
+          "body": { "$ref": "#/definitions/line" }
+        }
+      }
+    }
+  }
+}

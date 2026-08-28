@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Pre-hydration default; src/i18n.ts sets the stored language at runtime. -->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>lei.</title>
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <!--
+      The single hex outside src/styles/tokens.css: browser chrome is painted
+      before any stylesheet loads, so this cannot be a var(). Must equal --ink.
+    -->
+    <meta name="theme-color" content="#170D0F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="lei." />
+
+    <!-- Never indexed, never previewed, never leaks a referrer. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Fonts are self-hosted via @fontsource (imported in src/main.tsx); no third-party request. -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

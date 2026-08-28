@@ -1,0 +1,104 @@
+/*
+ * The ONLY file in apps/web/src where a colour value may be written.
+ * Everything else says var(--token). A hex (or rgb, or a colour name) in a
+ * component is a bug, not a shortcut — tests/boundaries.test.ts enforces it.
+ * Two raster exceptions live outside src/: the theme-color meta in index.html
+ * and public/ (manifest, icons); both must equal --ink.
+ *
+ * Source: assets/Lei - Brand Guide.dc.html (v1). Ink is the only background.
+ * Ember and gold are the only colours on interactive elements. Oxblood is a
+ * gradient colour: it appears only inside --ring-gradient, --card-gradient,
+ * --arc-divider and the oxblood chip tint, never as a fill.
+ */
+
+:root {
+  /* Ground */
+  --ink: #170D0F;
+  --ink-deep: #0F0809;
+  --ink-tint: #3A2126; /* the ring's fourth arc on ink-deep */
+  --cream: #FBEFE4;
+
+  /* Signals */
+  --ember: #E4572E;
+  --gold: #F2C879;
+  --oxblood: #8C2F45;
+  --clay: #B98B76; /* secondary text, labels */
+  --clay-soft: #C9A392; /* secondary body */
+  --clay-muted: #8A7268; /* captions, mono meta */
+
+  /* Cream tints (rules, dimmed text, hairlines) */
+  --cream-10: rgba(251, 239, 228, 0.1);
+  --cream-25: rgba(251, 239, 228, 0.25);
+  --cream-40: rgba(251, 239, 228, 0.4);
+
+  /* Gold tints (pill backgrounds, secondary button outline) */
+  --gold-12: rgba(242, 200, 121, 0.12);
+  --gold-40: rgba(242, 200, 121, 0.4);
+
+  /* Chips */
+  --chip-ember-bg: rgba(228, 87, 46, 0.18);
+  --chip-ember-fg: #F2A65A;
+  --chip-oxblood-bg: rgba(140, 47, 69, 0.2);
+  --chip-oxblood-fg: #E38FA0;
+  --chip-gold-bg: rgba(242, 200, 121, 0.16);
+  --chip-gold-fg: var(--gold);
+
+  /* Type. Voice is always italic; ui does the doing; mono counts the days. */
+  --font-voice: 'Instrument Serif', serif;
+  --font-ui: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --size-mono-60: 3.75rem;
+  --size-mono-34: 2.125rem;
+  --size-mono-14: 0.875rem;
+  --size-mono-12: 0.75rem;
+  --size-mono-11: 0.6875rem;
+
+  --size-serif-58: 3.625rem;
+  --size-serif-40: 2.5rem;
+  --size-serif-30: 1.875rem;
+  --size-serif-28: 1.75rem;
+  --size-serif-25: 1.5625rem;
+
+  --size-ui-28: 1.75rem;
+  --size-ui-17: 1.0625rem;
+  --size-ui-14: 0.875rem;
+  --size-ui-13: 0.8125rem;
+  --size-ui-12: 0.75rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --track-24: 0.24em;
+  --track-20: 0.2em;
+  --track-16: 0.16em;
+  --track-14: 0.14em;
+  --track-10: 0.1em;
+
+  /* Shape */
+  --radius-pill: 999px;
+  --radius-card: 22px;
+  --radius-card-lg: 30px;
+
+  /* The ring: four arcs, one motif. Dial, divider, loader. */
+  --ring-gradient: conic-gradient(
+    var(--ember) 0deg 90deg,
+    var(--gold) 90deg 180deg,
+    var(--oxblood) 180deg 270deg,
+    var(--ink-tint) 270deg 360deg
+  );
+  --card-gradient: linear-gradient(150deg, rgba(228, 87, 46, 0.14), rgba(140, 47, 69, 0.14));
+  --arc-divider: linear-gradient(90deg, var(--ember), var(--gold), var(--oxblood), transparent);
+
+  /* Layout */
+  --tap: 44px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 22px;
+  --space-6: 28px;
+  --space-7: 40px;
+  --measure: 430px;
+}

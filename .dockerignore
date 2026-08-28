@@ -1,0 +1,23 @@
+# Build context is the repo root (apps/backend/Dockerfile). Keep secrets and
+# junk out of the image and out of Fly's remote builder upload.
+.git
+.github
+node_modules
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/dist
+.wrangler
+**/.wrangler
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+**/.dev.vars
+assets
+docs
+apps/web
+apps/gateway
