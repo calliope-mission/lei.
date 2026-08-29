@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rebuild, phases 0–6 — lei.</title>
+<style>
+  /* --p0/--p1/--p2 are per-unit accent triples. */
+  :root{
+    --bg:#faf9f7; --panel:#ffffff; --fg:#1c1c22; --muted:#6b6b76; --rule:#e3e1dc;
+    --code-bg:#f2f0ec; --code-fg:#2a2a30; --comment:#8b8b95;
+    --p0:#0e7490; --p0-bg:#e3f3f7; --p0-line:#0e7490;
+    --p1:#bd2a80; --p1-bg:#fbe6f2; --p1-line:#bd2a80;
+    --p2:#6d28d9; --p2-bg:#efe8fd; --p2-line:#6d28d9;
+    --infra:#8f8c96; --good:#177245; --warn:#9a6a06;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101014; --panel:#17171c; --fg:#e8e6e3; --muted:#9a97a0; --rule:#2b2b33;
+      --code-bg:#1c1c23; --code-fg:#d8d6d3; --comment:#7e7e8a;
+      --p0:#53c9dd; --p0-bg:#0d3540; --p0-line:#53c9dd;
+      --p1:#ff5cb8; --p1-bg:#3e1130; --p1-line:#ff5cb8;
+      --p2:#b79cff; --p2-bg:#2a1d47; --p2-line:#b79cff;
+      --infra:#77747e; --good:#5fce8d; --warn:#e3b341;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:15px/1.65 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  main{max-width:980px; margin:0 auto; padding:0 28px 90px}
+  header.doc{max-width:980px; margin:0 auto; padding:56px 28px 8px}
+  h1{font-size:30px; line-height:1.2; margin:0 0 6px}
+  .sub{color:var(--muted); font-size:14px; margin:0 0 4px}
+  h2{font-size:22px; margin:60px 0 12px; padding-top:18px; border-top:1px solid var(--rule)}
+  h3{font-size:16.5px; margin:30px 0 8px}
+  p{margin:10px 0}
+  a{color:var(--p0); text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{
+    font:12.8px/1.55 ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+    background:var(--code-bg); padding:1px 5px; border-radius:4px;
+  }
+  pre{
+    background:var(--code-bg); color:var(--code-fg); border:1px solid var(--rule);
+    border-radius:0 0 8px 8px; padding:14px 16px; overflow-x:auto; margin:0 0 18px;
+  }
+  pre code{background:none; padding:0; font-size:12.8px}
+  .file{
+    display:flex; justify-content:space-between; gap:12px; align-items:baseline;
+    background:var(--panel); border:1px solid var(--rule); border-bottom:none;
+    border-radius:8px 8px 0 0; padding:7px 16px; margin-top:16px;
+    font:12px ui-monospace,Consolas,monospace; color:var(--muted);
+  }
+  .file b{color:var(--fg); font-weight:600}
+  .cm{color:var(--comment)}
+  .badge{
+    display:inline-block; font:700 10.5px/1 ui-monospace,Consolas,monospace;
+    padding:4px 7px; border-radius:99px; vertical-align:2px; letter-spacing:.05em;
+  }
+  .b0{background:var(--p0-bg); color:var(--p0)}
+  .b1{background:var(--p1-bg); color:var(--p1)}
+  .b2{background:var(--p2-bg); color:var(--p2)}
+  .fig{
+    background:var(--panel); border:1px solid var(--rule); border-radius:10px;
+    padding:18px 14px 8px; margin:20px 0 8px; overflow-x:auto;
+  }
+  .fig svg{display:block; margin:0 auto; min-width:720px}
+  .figcap{color:var(--muted); font-size:13px; margin:6px 4px 22px; text-align:center}
+  table{border-collapse:collapse; width:100%; margin:14px 0 20px; font-size:13.5px}
+  th,td{border:1px solid var(--rule); padding:7px 10px; text-align:left; vertical-align:top}
+  th{background:var(--code-bg); font-weight:600}
+  td code{font-size:12px}
+  ul,ol{padding-left:24px; margin:10px 0}
+  li{margin:5px 0}
+  .take{
+    background:var(--panel); border:1px solid var(--rule); border-left:4px solid var(--p0);
+    border-radius:8px; padding:12px 18px; margin:22px 0;
+  }
+  .take.t1{border-left-color:var(--p1)}
+  .take.t2{border-left-color:var(--p2)}
+  .take h4{margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+  .take ul{margin:6px 0 2px}
+  .dec b.num{
+    display:inline-block; min-width:20px; text-align:center; border-radius:99px;
+    font:700 11px/20px ui-monospace,Consolas,monospace; margin-right:6px;
+  }
+  .dec.d0 b.num{background:var(--p0-bg); color:var(--p0)}
+  .dec.d1 b.num{background:var(--p1-bg); color:var(--p1)}
+  .dec.d2 b.num{background:var(--p2-bg); color:var(--p2)}
+  nav.toc{
+    background:var(--panel); border:1px solid var(--rule); border-radius:10px;
+    padding:14px 22px; margin:22px 0 0; font-size:14px;
+  }
+  nav.toc ol{margin:6px 0; columns:2; column-gap:40px}
+  .warntag{color:var(--warn); font-weight:600}
+  .goodtag{color:var(--good); font-weight:600}
+  .svgt{font:12px -apple-system,"Segoe UI",Roboto,sans-serif; fill:var(--fg)}
+  .svgs{font:10.5px -apple-system,"Segoe UI",Roboto,sans-serif; fill:var(--muted)}
+  .svgm{font:11px ui-monospace,Consolas,monospace; fill:var(--fg)}
+  .svgmd{font:10.5px ui-monospace,Consolas,monospace; fill:var(--muted)}
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Rebuilding behind guardrails that fail the build — lei., phases 0–6</h1>
+  <p class="sub">lei. · branch <code>rebuild</code> · commits <code>c041bd0</code>…<code>e76ea5f</code> · written 2026-08-29</p>
+  <p class="sub">Legend: <span class="badge b0">P0</span> guardrails &nbsp;·&nbsp; <span class="badge b1">P1</span> the generation path &nbsp;·&nbsp; <span class="badge b2">P2</span> the vault and sync &nbsp;·&nbsp; grey = infrastructure the work does not own</p>
+  <nav class="toc">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#context">Why this exists</a></li>
+      <li><a href="#system">The system, and where the work lands</a></li>
+      <li><a href="#guardrails">Guardrails that fail the build</a></li>
+      <li><a href="#generation">One suggestion, end to end</a></li>
+      <li><a href="#vault">Her data, and the key that never leaves</a></li>
+      <li><a href="#contract">One contract, two languages</a></li>
+      <li><a href="#next">What comes next, and recommendations</a></li>
+    </ol>
+  </nav>
+</header>
+<main>
+
+<h2 id="context">1 · Why this exists</h2>
+
+<p>The predecessor, <code>her.</code>, had a sound spine: a deterministic safety floor tuned over four
+red-team runs, a voice lint, an eval harness with judge calibration, a gateway that failed closed,
+and a vault that had already paid for four data-loss bugs. What it did not have was the product its
+owner wanted. Two artefacts written later — a v15 prototype (three tabs, trilingual, a funny and
+frankly sexier register) and a brand guide for a renamed app (dark ink, ember and gold, a cycle dial
+as the hero) — contradicted the shipped specs on almost every axis those specs legislated.</p>
+
+<p>The contradictions were not cosmetic, and that is the point. <code>brand.md</code> said
+<em>cream paper, black ink, no second colour</em>, and a boundary test enforced <em>no visualisation
+of her cycle</em> — so the dial could not be drawn without deleting a test that existed for a reason.
+<code>spec-voice.md</code> banned exclamation marks outright — so the prototype's best line could not
+ship. The docs still pointed at TypeScript modules deleted months earlier in the Python port. Every
+path forward required editing a rule, and once rules are edited to fit the work, they stop being
+rules.</p>
+
+<p>So the repo restarted: <code>git checkout --orphan rebuild</code> from an empty tree, with
+<code>main</code> kept read-only as a worktree to mine by hand. The brand guide and the prototype
+became the sources of truth; the rules underneath them were rewritten deliberately rather than
+eroded. What survived untouched is the property that made the old repo trustworthy, stated in
+<code>CLAUDE.md</code>: <em>a rule with a test is a rule; a rule with only prose is a preference.</em></p>
+
+<p>The plan itself was adversarially reviewed before a line was written — three independent drafts,
+three reviewers — and that pass earned its keep. It caught four design bugs that would each have
+surfaced late and expensively: a non-extractable DEK cannot be wrapped at account upgrade (WebCrypto
+will not export it, so the recovery code could never have been minted); a fresh <code>0001</code>
+migration collides with the one already applied to the live project; a safety floor keyed to the UI
+language misses a man typing Italian into the English app; and a cache breakpoint on Haiku 4.5 can
+never hit, because its minimum cacheable prefix is 4,096 tokens and the extract prompt never reaches
+it. Each is logged as its own entry in <code>product-status.md</code>.</p>
+
+<div class="take">
+  <h4>Key takeaways</h4>
+  <ul>
+    <li>The rebuild was not a refactor: every route from the old code to the new product required
+      weakening a rule that existed for a reason.</li>
+    <li>Six phases landed in one session, each committed only with its gates green: 76 root, 59 web,
+      24 gateway and 415 Python tests, plus 44 Playwright specs.</li>
+    <li>Reviewing the <em>plan</em> adversarially found four bugs that code review would have found
+      only after the code was written.</li>
+  </ul>
+</div>
+
+<h2 id="system">2 · The system, and where the work lands</h2>
+
+<div class="fig">
+<svg viewBox="0 0 960 560" role="img" aria-label="Build-time gates above; browser, Worker, backend, Anthropic and Supabase below">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--infra)"/></marker>
+    <marker id="ar0" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--p0-line)"/></marker>
+    <marker id="ar1" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--p1-line)"/></marker>
+    <marker id="ar2" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--p2-line)"/></marker>
+  </defs>
+
+  <rect x="20" y="16" width="920" height="86" rx="10" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="38" y="40" class="svgt" font-weight="600">Build time — the gates</text>
+  <text x="38" y="60" class="svgm">tests/boundaries.test.ts</text>
+  <text x="230" y="60" class="svgm">content lint ×3 langs</text>
+  <text x="410" y="60" class="svgm">goldens 10+10 ×3</text>
+  <text x="580" y="60" class="svgm">floor fixtures ×3</text>
+  <text x="750" y="60" class="svgm">prompt invariants</text>
+  <text x="38" y="80" class="svgs">architecture, brand and privacy rules as failing tests ①</text>
+  <text x="410" y="80" class="svgs">the register, the fertility ban, the cache prefix</text>
+
+  <path d="M480 102 L480 140" stroke="var(--p0-line)" stroke-width="2" fill="none" marker-end="url(#ar0)"/>
+  <text x="492" y="126" class="svgs">a failing rule blocks the commit — no rule is only prose</text>
+
+  <rect x="20" y="150" width="234" height="168" rx="10" fill="var(--panel)" stroke="var(--fg)"/>
+  <text x="36" y="174" class="svgt" font-weight="600">Browser — apps/web</text>
+  <text x="36" y="192" class="svgs">Today · Cycle · Know Her, three languages</text>
+  <rect x="34" y="204" width="206" height="46" rx="6" fill="var(--p2-bg)" stroke="var(--p2-line)"/>
+  <text x="44" y="222" class="svgm">vault: AES-256-GCM blob</text>
+  <text x="44" y="238" class="svgmd">non-extractable DEK in IndexedDB ⑤</text>
+  <rect x="34" y="258" width="206" height="44" rx="6" fill="var(--p1-bg)" stroke="var(--p1-line)"/>
+  <text x="44" y="276" class="svgm">api.ts — the only exit</text>
+  <text x="44" y="292" class="svgmd">typed intent, never a prompt</text>
+
+  <rect x="300" y="168" width="176" height="118" rx="10" fill="var(--p1-bg)" stroke="var(--p1-line)"/>
+  <text x="316" y="192" class="svgt" font-weight="600">Cloudflare Worker</text>
+  <text x="316" y="210" class="svgs">verify JWT via JWKS ②</text>
+  <text x="316" y="228" class="svgs">Quota DO: user + global ③</text>
+  <text x="316" y="246" class="svgs">CORS · 64 KiB cap</text>
+  <text x="316" y="268" class="svgmd">logs 5 fields, never a body</text>
+
+  <rect x="524" y="150" width="200" height="168" rx="10" fill="var(--p1-bg)" stroke="var(--p1-line)"/>
+  <text x="540" y="174" class="svgt" font-weight="600">Fly.io — FastAPI</text>
+  <rect x="536" y="186" width="176" height="30" rx="6" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="546" y="206" class="svgm">floor, before the model ④</text>
+  <text x="540" y="234" class="svgs">prompts: cached system block</text>
+  <text x="540" y="252" class="svgs">model.py — the only SDK import</text>
+  <rect x="536" y="262" width="176" height="30" rx="6" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="546" y="282" class="svgm">lint + one repair</text>
+  <text x="540" y="308" class="svgmd">ANTHROPIC_API_KEY lives here</text>
+
+  <rect x="774" y="186" width="166" height="96" rx="10" fill="var(--panel)" stroke="var(--infra)"/>
+  <text x="790" y="210" class="svgt" font-weight="600">Anthropic</text>
+  <text x="790" y="228" class="svgs">opus-5: tip · chat · portrait</text>
+  <text x="790" y="246" class="svgs">haiku-4-5: extract</text>
+  <text x="790" y="268" class="svgmd">US, SCCs · ZDR requested</text>
+
+  <rect x="300" y="392" width="424" height="120" rx="10" fill="var(--panel)" stroke="var(--infra)"/>
+  <text x="316" y="416" class="svgt" font-weight="600">Supabase — eu-north-1</text>
+  <text x="316" y="434" class="svgs">auth.users: anonymous → email OTP / Google</text>
+  <rect x="314" y="444" width="396" height="30" rx="6" fill="var(--p2-bg)" stroke="var(--p2-line)"/>
+  <text x="324" y="464" class="svgm">vault: ciphertext · iv · version · wrapped_dek · kdf_salt ⑥</text>
+  <text x="316" y="494" class="svgmd">consents: (kind, text_version, lang, at) — proof, never text</text>
+
+  <path d="M254 240 L300 226" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+  <text x="150" y="336" class="svgs">JWT + typed intent (JSON)</text>
+  <path d="M476 226 L524 226" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+  <text x="404" y="300" class="svgs">x-internal-token;</text>
+  <text x="404" y="316" class="svgs">authorization stripped</text>
+  <path d="M724 234 L774 234" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+  <text x="726" y="342" class="svgs">cached system block</text>
+  <text x="726" y="358" class="svgs">+ volatile user block</text>
+
+  <path d="M137 318 L137 392 L300 430" stroke="var(--p2-line)" stroke-width="2" fill="none" marker-end="url(#ar2)"/>
+  <text x="60" y="410" class="svgs">auth; ciphertext row,</text>
+  <text x="60" y="426" class="svgs">compare-and-set on version ⑦</text>
+</svg>
+</div>
+<p class="figcap">Fig. 1 — The whole path, with the build-time gates that constrain it drawn above. Her plaintext exists on the unlocked device and inside the Fly process for the duration of one request; Cloudflare holds the intent in transit. Omitted: Resend (OTP mail only) and the Pages CDN, which the work does not touch.</p>
+
+<div class="take">
+  <h4>Key takeaways</h4>
+  <ul>
+    <li>Three trust hops, each narrowing: the browser holds keys and never a prompt; the Worker holds
+      identity and a quota and never a provider key; the backend holds the provider key and never a
+      persistent copy of her.</li>
+    <li>The gates are not a separate quality process — they are the same rules the documents state,
+      expressed where they can fail.</li>
+  </ul>
+</div>
+
+<h2 id="guardrails">3 · <span class="badge b0">P0</span> Guardrails that fail the build</h2>
+
+<h3>3.1 · Goal</h3>
+<p>This product's hardest constraints are not technical. She will read the screen over his shoulder;
+the app must never make a fertility claim; the joke must land on him and never on her body. Prose
+cannot hold those — the predecessor proved it, shipping a <code>npm run lint</code> script that had
+never once executed because no ESLint config had ever existed. So the rebuild's first phase wrote no
+features at all. It wrote the rules as tests, then planted violations to watch each one fail.</p>
+
+<h3>3.2 · Data flow</h3>
+
+<div class="fig">
+<svg viewBox="0 0 960 430" role="img" aria-label="Four gates: two at build time, two at runtime around the model call">
+  <defs>
+    <marker id="g0" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--p0-line)"/></marker>
+    <marker id="gi" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--infra)"/></marker>
+  </defs>
+
+  <text x="20" y="28" class="svgt" font-weight="600">Build time — a commit that breaks a rule does not compile</text>
+  <rect x="20" y="42" width="210" height="92" rx="8" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="34" y="64" class="svgm">boundaries.test.ts</text>
+  <text x="34" y="82" class="svgs">15 architectural rules:</text>
+  <text x="34" y="98" class="svgs">one SDK importer, no hex outside</text>
+  <text x="34" y="114" class="svgs">tokens, no gamification, no</text>
+  <text x="34" y="128" class="svgs">privacy claim we cannot keep ③④</text>
+
+  <rect x="252" y="42" width="210" height="92" rx="8" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="266" y="64" class="svgm">content + golden gates</text>
+  <text x="266" y="82" class="svgs">every shipped string linted in</text>
+  <text x="266" y="98" class="svgs">its own language; 10 passing</text>
+  <text x="266" y="114" class="svgs">goldens clean, 10 failing each</text>
+  <text x="266" y="128" class="svgs">firing the rule named by its tag</text>
+
+  <rect x="484" y="42" width="210" height="92" rx="8" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="498" y="64" class="svgm">floor fixtures ×3</text>
+  <text x="498" y="82" class="svgs">~200 red-team lines must block</text>
+  <text x="498" y="98" class="svgs">with the right category, and</text>
+  <text x="498" y="114" class="svgs">every benign guard must stay</text>
+  <text x="498" y="128" class="svgs">clear ("se muere de risa")</text>
+
+  <rect x="716" y="42" width="224" height="92" rx="8" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="730" y="64" class="svgm">prompt + consent invariants</text>
+  <text x="730" y="82" class="svgs">system block byte-identical per</text>
+  <text x="730" y="98" class="svgs">(kind, lang); no day, name or</text>
+  <text x="730" y="114" class="svgs">date leaks into it; consent body</text>
+  <text x="730" y="128" class="svgs">hashes to its document ②</text>
+
+  <line x1="20" y1="162" x2="940" y2="162" stroke="var(--rule)" stroke-width="1"/>
+  <text x="20" y="196" class="svgt" font-weight="600">Runtime — the two gates around the model</text>
+
+  <rect x="20" y="212" width="150" height="66" rx="8" fill="var(--panel)" stroke="var(--infra)"/>
+  <text x="34" y="238" class="svgm">his raw text</text>
+  <text x="34" y="256" class="svgs">chat message or</text>
+  <text x="34" y="270" class="svgs">an answer to extract</text>
+
+  <rect x="230" y="200" width="220" height="90" rx="8" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="244" y="224" class="svgm">check_floor(text, ui_lang)</text>
+  <text x="244" y="242" class="svgs">all three languages' rules,</text>
+  <text x="244" y="258" class="svgs">severity-ordered: self-harm &gt;</text>
+  <text x="244" y="274" class="svgs">violence &gt; coercion &gt; medical ①</text>
+
+  <rect x="512" y="212" width="160" height="66" rx="8" fill="var(--panel)" stroke="var(--infra)"/>
+  <text x="526" y="238" class="svgm">the model call</text>
+  <text x="526" y="258" class="svgs">opus-5 / haiku-4-5</text>
+
+  <rect x="734" y="200" width="206" height="90" rx="8" fill="var(--p0-bg)" stroke="var(--p0-line)"/>
+  <text x="748" y="224" class="svgm">lint_voice(text, lang)</text>
+  <text x="748" y="242" class="svgs">14 rules + the desire guard;</text>
+  <text x="748" y="258" class="svgs">one repair naming what fired,</text>
+  <text x="748" y="274" class="svgs">then the better of the two ships</text>
+
+  <path d="M170 245 L230 245" stroke="var(--infra)" stroke-width="2" fill="none" marker-end="url(#gi)"/>
+  <path d="M450 245 L512 245" stroke="var(--p0-line)" stroke-width="2" fill="none" marker-end="url(#g0)"/>
+  <text x="452" y="236" class="svgs">clear</text>
+  <path d="M672 245 L734 245" stroke="var(--infra)" stroke-width="2" fill="none" marker-end="url(#gi)"/>
+  <text x="672" y="236" class="svgs">JSON</text>
+
+  <path d="M340 290 L340 352" stroke="var(--p0-line)" stroke-width="2" fill="none" marker-end="url(#g0)"/>
+  <rect x="196" y="352" width="292" height="56" rx="8" fill="var(--panel)" stroke="var(--p0-line)"/>
+  <text x="210" y="376" class="svgm">blocked → fixed string, verbatim</text>
+  <text x="210" y="394" class="svgs">zero model calls; answered in the UI language</text>
+  <text x="352" y="322" class="svgs">the one place the character is switched off</text>
+</svg>
+</div>
+<p class="figcap">Fig. 2 — Four gates. The two on the left of the runtime row run on every request; the floor short-circuits before any token is spent. Omitted: the live judge suite, which gates releases rather than requests.</p>
+
+<h3>3.3 · How the data moves and transforms</h3>
+
+<div class="file"><span><b>apps/backend/src/lei/floor/engine.py</b>:35–47 — every language's rules on every input, gravest category first</span><span class="badge b0">P0</span></div>
+<pre><code>def check_floor(text: str, ui_lang: str) -&gt; SafetyVerdict:
+    """Screen his raw input before it reaches any prompt; answer in ``ui_lang``."""
+    responses = floor_rules(ui_lang).RESPONSES
+    tables = [floor_rules(lang).RULES for lang in LANGS]      <span class="cm"># all three, always ①</span>
+    for category in SEVERITY:                                  <span class="cm"># self-harm &gt; violence &gt; coercion &gt; medical</span>
+        for rules in tables:
+            for rule_category, pattern in rules:
+                if rule_category != category:
+                    continue
+                m = pattern.search(text)
+                if m:
+                    return SafetyVerdict("blocked", category, responses[category], m.group(0))
+    return CLEAR</code></pre>
+
+<p>The loop order is the design. Categories are the outer loop and languages the inner one, so a
+message carrying both a medical signal and a self-harm signal — in any language — is answered as
+self-harm. The response is looked up in the <em>UI</em> language, so a Spanish coercion line typed
+into the English app is caught by the Spanish table and answered in English.</p>
+
+<div class="file"><span><b>apps/backend/src/lei/lint/engine.py</b>:93–116 — a tendency is a conditional, and the marker must come first</span><span class="badge b0">P0</span></div>
+<pre><code>def _desire(text, patterns, markers) -&gt; list[Violation]:
+    <span class="cm"># The spec's own preferred phrasing ("if she's going to reach for you this</span>
+    <span class="cm"># month…") carries the same verb as the banned prediction; the marker must</span>
+    <span class="cm"># precede the claim inside the same sentence. A marker in the previous</span>
+    <span class="cm"># sentence launders nothing.</span>
+    marker = re.compile(r"(?&lt;![\w])(?:" + "|".join(re.escape(w) for w in markers) + r")(?![\w])", re.IGNORECASE)
+    for s in _sentences(text):
+        sentence = s.group(0)
+        for pattern in patterns:
+            for m in pattern.finditer(sentence):
+                if not marker.search(sentence[: m.start()]):
+                    out.append(Violation("desire-prediction", s.start() + m.start(), m.group(0), message))</code></pre>
+
+<div class="file"><span><b>tests/boundaries.test.ts</b>:161–183 — the consent he accepted is the consent on file</span><span class="badge b0">P0</span></div>
+<pre><code>describe('the consent he accepted is the consent on file', () =&gt; {
+  it('every shipped consent body hashes to what its versioned document records', () =&gt; {
+    <span class="cm">// The receipt in `consents` stores (kind, text_version, lang, accepted_at)</span>
+    <span class="cm">// and never the text, so the document is the only record of what he was</span>
+    <span class="cm">// shown. If the copy is edited without bumping the version, the receipts</span>
+    <span class="cm">// already collected stop meaning what they say ②</span>
+    for (const lang of ['es', 'en', 'it']) {
+      for (const consent of shipped) {
+        const recorded = readFileSync(doc, 'utf8').match(/[0-9a-f]{64}/gu) ?? [];
+        const hash = createHash('sha256').update(consent.body, 'utf8').digest('hex');
+        expect(recorded, `${lang}: ${consent.kind} body does not match ${consent.version}.md`).toContain(hash);
+      }
+    }
+  });
+});</code></pre>
+
+<h3>3.4 · Decisions, and why</h3>
+<ul class="dec d0">
+  <li><b class="num">①</b><strong>Every language's floor runs on every input.</strong> One plan draft
+    screened with the UI language's table only. He may type Italian into the English app, and the
+    gravest category in the product must not depend on a language toggle. The cost is three regex
+    passes per message instead of one — microseconds — and the benefit is that the guardrail has no
+    seam. Rejected: language detection, which fails on exactly the short, code-switched messages that
+    matter.</li>
+  <li><b class="num">②</b><strong>Consent copy is pinned by hash, not by review.</strong> The receipt
+    stores a version and never the text, so the versioned document is the only surviving record of
+    what a person saw when they clicked. An unversioned edit silently invalidates every receipt
+    already collected. Hashing the shipped body against its document makes that edit impossible to
+    make by accident; the cost is that a typo fix now requires a deliberate <code>v2</code>.</li>
+  <li><b class="num">③</b><strong>Boundary rules match the verb, not the word.</strong> The
+    vault-writer rule originally matched <code>update({</code> anywhere, which the new sync code
+    tripped with PostgREST's <code>.update({...})</code> — a different verb writing columns of
+    ciphertext, not the vault object. Narrowing it to a bare call plus the two receivers that can hold
+    a store keeps it biting: both violating shapes were planted and seen to fail. The same logic keeps
+    <code>signInAnonymously</code> legal while forbidding "nobody can see" — the session <em>is</em>
+    anonymous; her data is not.</li>
+  <li><b class="num">④</b><strong>A rule the prose claimed was tested, and wasn't.</strong> Two
+    documents asserted in the present tense that a test forbade the impossible privacy claim. The
+    content JSON was covered; the app's own source and the new public page addressed to her were not.
+    Writing this doc's sibling documents is what surfaced it — and it is exactly the failure mode
+    <code>her.</code>'s dead lint script demonstrated.</li>
+</ul>
+
+<h3>3.5 · For a scalable system</h3>
+<p>The floor is <code>O(languages × rules)</code> per input, currently three tables of about
+twenty-four patterns each, compiled once at import. Adding a fourth language adds a pass, not a
+strategy. The real ceiling is authoring, not compute: each language needs its own VOICE, twenty
+goldens, a rule table, a floor with fixtures, and a native reader — and generated-paraphrase recall
+sits near 60%, so each language also needs its own widening batches as the live evals surface misses.</p>
+
+<h3>3.6 · Security</h3>
+<p>The floor is the one place in the product where the character is switched off, and its bias is
+recall over precision: a false positive costs one stiff interaction, a false negative costs the thing
+the guardrail exists for. It is a net and not a wall — a regex cannot catch every paraphrase, which
+is why recall is reported rather than gated, and why the model's own refusal handling and the judge
+suite sit behind it. Blocked responses ship verbatim and are never restyled: passing them back
+through the model would put the character back into the one moment it must be absent.</p>
+
+<div class="take">
+  <h4>Key takeaways — guardrails</h4>
+  <ul>
+    <li>Fifteen architectural rules, the corpus lint, the golden parity and the floor fixtures all run
+      before a commit lands; every one was watched failing on a planted violation.</li>
+    <li>The floor runs before any token is spent, in all three languages, and answers in the reader's.</li>
+    <li>The desire guard encodes the spec's own distinction: the same verb is legal after a
+      conditional marker and banned without one.</li>
+  </ul>
+</div>
+
+<h2 id="generation">4 · <span class="badge b1">P1</span> One suggestion, end to end</h2>
+
+<h3>4.1 · Goal</h3>
+<p>Get an in-voice suggestion onto the phone without the browser ever holding a provider key, a prompt,
+or a sentence written by a server. Three hops, each with one job, and a cost model that survives a bad
+day: prompt caching on a byte-identical prefix, one attempt per request, and a global breaker in front
+of the invoice.</p>
+
+<h3>4.2 · Data flow</h3>
+
+<div class="fig">
+<svg viewBox="0 0 960 520" role="img" aria-label="Sequence diagram of a tip request from browser to Anthropic and back">
+  <defs>
+    <marker id="s1" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--p1-line)"/></marker>
+    <marker id="si" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--infra)"/></marker>
+  </defs>
+  <rect x="20" y="16" width="150" height="34" rx="6" fill="var(--panel)" stroke="var(--fg)"/>
+  <text x="34" y="38" class="svgm">Browser api.ts</text>
+  <rect x="230" y="16" width="140" height="34" rx="6" fill="var(--p1-bg)" stroke="var(--p1-line)"/>
+  <text x="244" y="38" class="svgm">Worker</text>
+  <rect x="430" y="16" width="120" height="34" rx="6" fill="var(--p1-bg)" stroke="var(--p1-line)"/>
+  <text x="444" y="38" class="svgm">Quota DO</text>
+  <rect x="610" y="16" width="140" height="34" rx="6" fill="var(--p1-bg)" stroke="var(--p1-line)"/>
+  <text x="624" y="38" class="svgm">Backend</text>
+  <rect x="810" y="16" width="130" height="34" rx="6" fill="var(--panel)" stroke="var(--infra)"/>
+  <text x="824" y="38" class="svgm">Anthropic</text>
+
+  <line x1="95" y1="50" x2="95" y2="500" stroke="var(--rule)"/>
+  <line x1="300" y1="50" x2="300" y2="500" stroke="var(--rule)"/>
+  <line x1="490" y1="50" x2="490" y2="500" stroke="var(--rule)"/>
+  <line x1="680" y1="50" x2="680" y2="500" stroke="var(--rule)"/>
+  <line x1="875" y1="50" x2="875" y2="500" stroke="var(--rule)"/>
+
+  <path d="M95 86 L300 86" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="104" y="78" class="svgs">POST /v1/generate — Bearer JWT + {kind, lang, cycle, personal, previous, shownGeneric}</text>
+  <text x="104" y="102" class="svgmd">the anchor date never leaves the device: day, phase and band only</text>
+
+  <path d="M300 138 L300 158" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="310" y="134" class="svgs">verify(token): JWKS, iss + aud pinned, ES256/RS256 — default invalid ①</text>
+  <text x="310" y="152" class="svgmd">401 invalid · 503 only when the key server itself is unreachable</text>
+
+  <path d="M300 186 L490 186" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="310" y="178" class="svgs">take("global") then take(anon | account) ②</text>
+  <path d="M490 210 L300 210" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="330" y="204" class="svgs">{allowed, retryAfter} → 429 when refused</text>
+
+  <path d="M300 248 L680 248" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="310" y="240" class="svgs">x-internal-token; authorization stripped; 60 s timeout; one attempt only ③</text>
+
+  <path d="M680 286 L680 306" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="690" y="282" class="svgs">floor(all langs) → build_prompt(kind, lang)</text>
+  <text x="690" y="300" class="svgmd">blocked here = fixed string, zero model calls</text>
+
+  <path d="M680 336 L875 336" stroke="var(--infra)" stroke-width="2" fill="none" marker-end="url(#si)"/>
+  <text x="690" y="328" class="svgs">system[0] cache_control: ephemeral ④ + volatile user block</text>
+  <path d="M875 366 L680 366" stroke="var(--infra)" stroke-width="2" fill="none" marker-end="url(#si)"/>
+  <text x="700" y="360" class="svgs">JSON per output_config.format</text>
+
+  <path d="M680 402 L680 422" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="690" y="398" class="svgs">parse → lint → one repair naming what fired → soft trim within 15% ⑤</text>
+  <text x="690" y="416" class="svgmd">telemetry: enums and numbers only, never a body</text>
+
+  <path d="M680 456 L95 456" stroke="var(--p1-line)" stroke-width="2" fill="none" marker-end="url(#s1)"/>
+  <text x="150" y="448" class="svgs">200 {status: ok | blocked} relayed verbatim; errors are codes, never prose</text>
+  <text x="150" y="474" class="svgmd">the web maps the code to its own in-voice string ①</text>
+</svg>
+</div>
+<p class="figcap">Fig. 3 — A personalised tip. The same path serves chat, extract and portrait; only the prompt builder and the model differ. Omitted: the consent gate, which runs in the browser before the first call of any kind.</p>
+
+<h3>4.3 · How the data moves and transforms</h3>
+
+<div class="file"><span><b>apps/gateway/src/auth.ts</b>:26–34 — what counts as "we could not check", and what does not</span><span class="badge b1">P1</span></div>
+<pre><code><span class="cm">/** Only failures to reach or read the key set. Everything about the token itself is `invalid`. */</span>
+function isUnavailable(error: unknown): boolean {
+  if (error instanceof errors.JWKSTimeout) return true;
+  if (error instanceof errors.JWKSInvalid) return true;
+  <span class="cm">// Non-200 or non-JSON JWKS response is the only thing jose reports with the generic code.</span>
+  if (error instanceof errors.JOSEError) return error.code === "ERR_JOSE_GENERIC";
+  <span class="cm">// Not a jose error at all: the fetch itself rejected (DNS, connection, abort).</span>
+  return true;
+}</code></pre>
+
+<div class="file"><span><b>apps/gateway/src/index.ts</b>:41–66 — verify, then breaker, then one forward</span><span class="badge b1">P1</span></div>
+<pre><code>const auth = await verify(header.startsWith("Bearer ") ? header.slice(7).trim() : "", env);
+if (auth.status === "invalid") return json(401, { code: "invalid" }, cors);
+if (auth.status === "unavailable") return json(503, { code: "unavailable" }, cors);
+
+<span class="cm">// Breaker first: one principal must not spend the whole budget because its own bucket happens to be full. ②</span>
+const global = await env.QUOTA.get(env.QUOTA.idFromName("global")).take("global");
+const user = global.allowed
+  ? await env.QUOTA.get(env.QUOTA.idFromName(`user:${auth.userId}`)).take(auth.anonymous ? "anon" : "account")
+  : global;
+if (!user.allowed) return json(429, { code: "limited" }, { ...cors, "retry-after": String(user.retryAfter) });
+
+<span class="cm">// One attempt only: a retry is a second spend on the model. `authorization` is not forwarded. ③</span>
+const upstream = await fetch(`${env.BACKEND_URL}/v1/generate`, {
+  method: "POST",
+  headers: { ...JSON_HEADERS, "x-internal-token": env.INTERNAL_TOKEN },
+  body: buf,
+  signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+});</code></pre>
+
+<div class="file"><span><b>apps/backend/src/lei/prompts/__init__.py</b>:64–67 — the cache prefix, assembled the same way every time</span><span class="badge b1">P1</span></div>
+<pre><code>def system_block(lang: str, delta: str) -&gt; str:
+    """VOICE + the per-surface delta + few-shot + the output-shape line."""
+    v = voice(lang)
+    return "\n\n".join([v.VOICE, delta, few_shot(lang), v.JSON_ONLY])   <span class="cm"># byte-identical per (kind, lang) ④</span></code></pre>
+
+<div class="file"><span><b>apps/backend/src/lei/model.py</b>:111–136 — one body builder, two model families</span><span class="badge b1">P1</span></div>
+<pre><code>def request_body(spec: PromptSpec, *, repair_note: str | None = None) -&gt; dict:
+    """Exactly what ``client.beta.messages.create`` would be called with. Pure."""
+    system: dict = {"type": "text", "text": spec.system}
+    if spec.cache:
+        system["cache_control"] = {"type": "ephemeral"}      <span class="cm"># never on Haiku: 4096-token minimum ④</span>
+    messages: list[dict] = [{"role": "user", "content": spec.user}]
+    claude5 = is_claude5(spec.model)
+    if repair_note:
+        messages.append({"role": "system" if claude5 else "user", "content": repair_note})
+    ...
+    if claude5:
+        body["thinking"] = {"type": "adaptive"}
+        if spec.effort:
+            output_config["effort"] = spec.effort
+        body["betas"] = [FALLBACK_BETA]
+        body["fallbacks"] = "default"                        <span class="cm"># each is a hard 400 on Haiku 4.5</span>
+    return body</code></pre>
+
+<div class="file"><span><b>apps/backend/src/lei/pipeline.py</b>:198–210, 225–232, 250–256 — the floor first, then at most one repair</span><span class="badge b1">P1</span></div>
+<pre><code>    <span class="cm"># ── The floor. Before the model, always. ─────────────────────────────</span>
+    new_text = _new_text(req)
+    if new_text is not None:
+        verdict = check_floor(new_text, ui_lang)
+        if verdict.status == "blocked":
+            finish("blocked")
+            <span class="cm"># Ships verbatim: the floor firing is the intended answer.</span>
+            return BlockedResponse(status="blocked", category=verdict.category, text=verdict.response or "")
+    ...
+    parsed, why = _parse(spec.schema, result.text)
+    if parsed is None and not result.refused:
+        note = SCHEMA_REPAIR[req.lang].format(why=why)       <span class="cm"># "body: at most 320 characters (you wrote 431)" ⑤</span>
+        result = attempt(f"{note} {voice(req.lang).JSON_ONLY}")
+        parsed, _ = _parse(spec.schema, result.text)
+        if parsed is None:
+            parsed = _soft_trim(spec.schema, req.kind, _load(result.text))
+    ...
+    violations = _lint(req.kind, parsed, req.lang)
+    if violations and not event["retried"]:
+        again = attempt(LINT_REPAIR.format(rules=describe_violations(violations)))
+        <span class="cm"># ship whichever of the two has fewer violations</span></code></pre>
+
+<h3>4.4 · Decisions, and why</h3>
+<ul class="dec d1">
+  <li><b class="num">①</b><strong>Auth defaults to invalid; only the key server being unreachable is a
+    503.</strong> The predecessor had the polarity the other way and classified forged
+    <code>alg:none</code> and HS256 tokens as infrastructure failure — hiding forgery in the outage
+    bucket and inviting a client retry. The list of things that can go wrong with a token is
+    open-ended; the list of ways the key set can be unreachable is closed, so the closed list is the
+    exception. Both remain fail-closed: nobody gets in either way. What changes is what we say, and a
+    503 is a promise that retrying might work.</li>
+  <li><b class="num">②</b><strong>The global breaker is taken before the per-user bucket.</strong>
+    Otherwise a single principal whose own bucket happens to be full can spend the whole daily budget.
+    The known asymmetry: a user-denied call after a global allow leaves the breaker one count high —
+    accepted, because it errs toward refusing spend.</li>
+  <li><b class="num">③</b><strong>The Worker never retries upstream.</strong> A retry against a
+    generative backend is a second spend, and the failure it would paper over is usually the slow kind
+    that costs money twice. The client decides whether to ask again, in front of a person who can see
+    the cost of the button.</li>
+  <li><b class="num">④</b><strong>One cache breakpoint, and never on Haiku.</strong> Nine cached Opus
+    prefixes (three kinds × three languages) mean roughly 85% of input tokens are cache reads in live
+    runs. The three extract blocks carry no breakpoint at all: Haiku 4.5's minimum cacheable prefix is
+    4,096 tokens and the registrar prompt never reaches it, so a breakpoint there would be a promise
+    that could never hit. Tests pin the block byte-identical and assert no day, name, date or portrait
+    leaks into it.</li>
+  <li><b class="num">⑤</b><strong>The API cannot enforce the length caps, so the prompt and the repair
+    must.</strong> <code>to_output_schema</code> strips <code>maxLength</code> because structured
+    outputs reject bounds — and the first live eval spent a third of its context-rich tips producing
+    410–460 character bodies against a 320 cap, failing validation and shipping a blank card. Three
+    changes closed it: the task lines state the caps in characters with a margin, the repair note
+    carries the concrete pydantic error instead of "did not match the schema", and an answer still
+    over by ≤15% is cut at the last sentence boundary and shipped. Anything worse is
+    <code>invalid</code>, never <code>upstream</code> — the distinction that made the bug diagnosable
+    in one run.</li>
+</ul>
+
+<h3>4.5 · For a scalable system</h3>
+<p>The quota is a Durable Object per principal plus one global object, which is correct across
+instances by construction — the predecessor's in-memory limiter reset on every deploy and could not
+span instances. The cost model is the real constraint: a tip runs 4–7 cents at <code>effort:
+medium</code> because Opus 5 bills thinking as output, so 100 active users at four generative calls a
+day is roughly $20–30 daily. The levers, in order: the cache prefix (already 85%), Haiku for
+extraction, small <code>max_tokens</code>, an eight-turn chat window, the per-user daily caps, the
+global breaker, and a Console spend cap that no bug in this code can bypass. A live comparison of
+<code>low</code> against <code>medium</code> effort on the same fixtures found the difference inside
+sample variance at n=6 and no cost saving, because spend is judge- and input-dominated.</p>
+
+<h3>4.6 · Security</h3>
+<p>Three boundaries, each with one secret. The browser holds a publishable key and a session token and
+can reach only the Worker; a boundary test forbids it from naming the SDK, the provider host, or the
+key. The Worker holds the internal token, forwards a typed intent it has parsed only far enough to
+route, strips <code>authorization</code> before the hop, and logs five enum fields. The backend holds
+the provider key and is the only module allowed to import the SDK. Server prose never reaches a person:
+failures cross as codes and the web maps them to its own strings, which closes the predecessor's bug
+where a misconfigured intermediary's JSON rendered as the character speaking English framework
+internals. Telemetry cannot carry content by construction — every string field is a
+<code>Literal</code> union, with a runtime redactor as the belt.</p>
+
+<div class="take t1">
+  <h4>Key takeaways — the generation path</h4>
+  <ul>
+    <li>Verified live in three languages: in-voice tips through the whole chain, a Spanish coercion
+      line under the English UI blocked with zero model calls, and the burst limit tripping on the
+      second of eight fast requests.</li>
+    <li>The expensive bug of this phase was not a crash but a blank card, and it was invisible until
+      the eval ran against real context.</li>
+    <li>Errors are codes; only the floor's fixed strings and the model's own words ever reach him.</li>
+  </ul>
+</div>
+
+<h2 id="vault">5 · <span class="badge b2">P2</span> Her data, and the key that never leaves</h2>
+
+<h3>5.1 · Goal</h3>
+<p>He should be able to move to a new phone without a service that can read what he wrote about her.
+One encrypted blob, one row, a key that exists only on his devices, and a recovery code that is the
+only thing able to reconstruct it — shown once, never sent, never recoverable by us. The honest limit
+is stated in the same breath: the portrait must reach the model in plaintext to be written at all, so
+the sentence we may ship is "stored only in a form we can't read, sent once to write your suggestion,
+never kept" — and never "nobody sees it".</p>
+
+<h3>5.2 · Data flow</h3>
+
+<div class="fig">
+<svg viewBox="0 0 960 470" role="img" aria-label="Phone A rekeys and writes the row; phone B restores from the code; both push under compare-and-set">
+  <defs>
+    <marker id="v2" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--p2-line)"/></marker>
+    <marker id="vi" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="var(--infra)"/></marker>
+  </defs>
+
+  <rect x="20" y="30" width="250" height="188" rx="10" fill="var(--panel)" stroke="var(--p2-line)"/>
+  <text x="36" y="54" class="svgt" font-weight="600">Phone A — upgrades</text>
+  <text x="36" y="76" class="svgm">rekey()</text>
+  <text x="36" y="94" class="svgs">32 random bytes → code (120 bits)</text>
+  <text x="36" y="110" class="svgs">KEK = HKDF-SHA256(code, salt)</text>
+  <text x="36" y="126" class="svgs">wrapped = AES-GCM(KEK, dekRaw)</text>
+  <text x="36" y="142" class="svgs">import dekRaw non-extractable ①</text>
+  <text x="36" y="158" class="svgs">raw bytes zeroed on the way out</text>
+  <rect x="34" y="168" width="222" height="38" rx="6" fill="var(--p2-bg)" stroke="var(--p2-line)"/>
+  <text x="44" y="186" class="svgm">code shown once</text>
+  <text x="44" y="200" class="svgmd">sync turns on only at "I've saved it" ③</text>
+
+  <rect x="356" y="60" width="250" height="130" rx="10" fill="var(--panel)" stroke="var(--infra)"/>
+  <text x="372" y="84" class="svgt" font-weight="600">Supabase — public.vault</text>
+  <text x="372" y="104" class="svgm">ciphertext · iv</text>
+  <text x="372" y="122" class="svgm">version  ← compare-and-set ④</text>
+  <text x="372" y="140" class="svgm">wrapped_dek · kdf_salt</text>
+  <text x="372" y="164" class="svgs">RLS: own row only, `to authenticated`</text>
+  <text x="372" y="180" class="svgs">no client may delete; the cascade does</text>
+
+  <rect x="690" y="30" width="250" height="188" rx="10" fill="var(--panel)" stroke="var(--p2-line)"/>
+  <text x="706" y="54" class="svgt" font-weight="600">Phone B — joins</text>
+  <text x="706" y="76" class="svgs">signs in to the same account</text>
+  <text x="706" y="94" class="svgs">a row exists → restore, never</text>
+  <text x="706" y="110" class="svgs">a new code ⑤</text>
+  <text x="706" y="132" class="svgm">unwrap(code) → key</text>
+  <text x="706" y="150" class="svgs">decrypt → merge into whatever</text>
+  <text x="706" y="166" class="svgs">this phone already held ⑥</text>
+  <text x="706" y="192" class="svgmd">wrong code changes nothing</text>
+
+  <path d="M270 108 L356 108" stroke="var(--p2-line)" stroke-width="2" fill="none" marker-end="url(#v2)"/>
+  <text x="252" y="240" class="svgs">insert row FIRST, then swap</text>
+  <text x="252" y="256" class="svgs">the local key ②</text>
+  <path d="M690 124 L606 124" stroke="var(--p2-line)" stroke-width="2" fill="none" marker-end="url(#v2)"/>
+  <text x="616" y="240" class="svgs">select row (RLS scopes it)</text>
+
+  <rect x="240" y="300" width="480" height="140" rx="10" fill="var(--p2-bg)" stroke="var(--p2-line)"/>
+  <text x="258" y="326" class="svgt" font-weight="600">Steady state — every local write</text>
+  <text x="258" y="350" class="svgm">update … set version = v+1 where user_id = uid and version = v</text>
+  <text x="258" y="372" class="svgs">1 row → synced, local version becomes v+1</text>
+  <text x="258" y="392" class="svgs">0 rows → someone wrote first: pull, decrypt, merge, retry once</text>
+  <text x="258" y="414" class="svgs">merge: field LWW by stamp · union by id · a tombstone beats a re-add</text>
+  <text x="258" y="432" class="svgmd">a conflict costs a round trip, never a line he wrote</text>
+</svg>
+</div>
+<p class="figcap">Fig. 4 — The key's whole life. The server sees ciphertext, a wrapped key and a salt; the code that unwraps it is only ever on paper or in his head. Omitted: the app lock, which gates rendering and is not part of key derivation.</p>
+
+<h3>5.3 · How the data moves and transforms</h3>
+
+<div class="file"><span><b>apps/web/src/vault/crypto.ts</b>:31–37, 141–149 — the raw bytes exist inside one function and nowhere else</span><span class="badge b2">P2</span></div>
+<pre><code>async function importDek(raw: Uint8Array&lt;ArrayBuffer&gt;): Promise&lt;CryptoKey&gt; {
+  try {
+    return await crypto.subtle.importKey('raw', raw, AES, false, ['encrypt', 'decrypt']);  <span class="cm"># extractable: false ①</span>
+  } finally {
+    raw.fill(0);
+  }
+}
+
+export async function rekey(): Promise&lt;Rekeyed&gt; {
+  const dekRaw = random(32);
+  const code = newRecoveryCode();
+  const kdfSalt = random(16);
+  const kek = await deriveKek(code, kdfSalt);      <span class="cm">// HKDF-SHA256: the code is already high-entropy</span>
+  const wrappedDek = await wrapDek(dekRaw, kek);
+  const key = await importDek(dekRaw);             <span class="cm">// zeroes dekRaw</span>
+  return { key, wrappedDek, kdfSalt, code };
+}</code></pre>
+
+<div class="file"><span><b>apps/web/src/vault/recovery.ts</b>:62–69 — the server accepts the new key before this device switches to it</span><span class="badge b2">P2</span></div>
+<pre><code>  <span class="cm">// The server holds the new key; now this device does too. ②</span>
+  await idb('readwrite', (s) =&gt; s.put(key, KEY_ID));
+  forgetKey();
+  if (!(await saveVault(store.state.vault))) return null;
+  markSynced(vault);
+  await pushConsents(supabase, user.id, vault.consents).catch(() =&gt; {});
+  return { code, version };</code></pre>
+
+<div class="file"><span><b>supabase/migrations/0002_vault_only.sql</b>:23–34, 83–93 — the counter, and the only way to delete</span><span class="badge b2">P2</span></div>
+<pre><code>create table public.vault (
+  user_id     uuid primary key references auth.users (id) on delete cascade,
+  ciphertext  bytea not null,
+  iv          bytea not null,
+  <span class="cm">-- Compare-and-set counter. The client writes `version = version + 1 where</span>
+  <span class="cm">-- version = :seen`; zero rows updated means another device got there first. ④</span>
+  version     bigint not null default 1,
+  <span class="cm">-- DEK wrapped under the recovery-code KEK; salt for the HKDF that derives it.</span>
+  wrapped_dek bytea not null,
+  kdf_salt    bytea not null,
+  updated_at  timestamptz not null default now()
+);
+
+create function public.delete_own_account() returns void
+language sql security definer set search_path = ''
+as $$ delete from auth.users where id = auth.uid(); $$;
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;</code></pre>
+
+<div class="file"><span><b>apps/web/src/vault/sync.ts</b>:229–245 — the write that refuses to clobber</span><span class="badge b2">P2</span></div>
+<pre><code>    result = await supabase
+      .from('vault')
+      .update({ ...(await sealForServer(vault)), ...extra, version: version + 1 })
+      .eq('user_id', user.id)
+      .eq('version', version)
+      .select('version');
+  ...
+  if ((result.data ?? []).length === 0) {
+    setStatus('conflict');
+    if (!retry) return false;
+    return (await pullVault(store)) &amp;&amp; pushVault(store, extra, false);   <span class="cm">// pull, merge, once ④</span>
+  }</code></pre>
+
+<div class="file"><span><b>apps/web/src/vault/sync.ts</b>:119–125 — a null is not a decision</span><span class="badge b2">P2</span></div>
+<pre><code>  const pick = (key: keyof Vault &amp; string): Vault =&gt; {
+    const mine = local.updatedAt[key] ?? '';
+    const theirs = remote.updatedAt[key] ?? '';
+    if (theirs &gt; mine) return remote;
+    if (mine &gt; theirs) return local;
+    return (local as unknown as Record&lt;string, unknown&gt;)[key] == null ? remote : local;   <span class="cm">// ⑥</span>
+  };</code></pre>
+
+<h3>5.4 · Decisions, and why</h3>
+<ul class="dec d2">
+  <li><b class="num">①</b><strong><code>rekey()</code> is one routine, because a non-extractable key
+    cannot be wrapped later.</strong> Two plan drafts generated the DEK non-extractable on first run
+    and planned to wrap it at account upgrade — WebCrypto will not export it, so that wrap could never
+    have happened, and the recovery code could never have been minted. The raw bytes now exist only
+    inside <code>rekey()</code>, which mints the DEK and the code together, wraps, imports
+    non-extractable and zeroes. The same routine serves "new code".</li>
+  <li><b class="num">②</b><strong>The row is written before the local key is swapped.</strong> A
+    dropped connection or a conflict then leaves the device exactly as it was, holding a key that still
+    opens its own vault. The reverse order would strand a phone whose key had moved on while the
+    server's had not.</li>
+  <li><b class="num">③</b><strong>Sync turns on at "I've saved it", not at upgrade.</strong> Until he
+    confirms the code is out of the app, the device is still the only place the key exists and nothing
+    has been risked. A live run then caught the corollary: writing the version left the status line
+    reading <em>not syncing</em> although the row had just been written, so the transition now moves
+    the status too — telling a person their data is not syncing while it is, is a lie they can see.</li>
+  <li><b class="num">④</b><strong>Compare-and-set with a lossless merge, and no CRDT.</strong> An
+    earlier draft pushed a blind upsert, which silently loses a whole observation set when two devices
+    diverge. Field-level last-write-wins by per-field stamp, union by id, tombstones beating re-adds;
+    a conflict costs one round trip. One device is the overwhelming case, so a CRDT library would be
+    weight carried for a rarity.</li>
+  <li><b class="num">⑤</b><strong>A device joining an existing account restores; it never issues.</strong>
+    Issuing rotates the DEK, so a second phone taking the upgrade path would have stranded the first
+    one holding the old code. Signing in now looks for the row first. This one was found by the
+    two-device end-to-end test — no unit test could see it, because the fault was in which branch the
+    UI chose, not in what any function did.</li>
+  <li><b class="num">⑥</b><strong>A value beats an absence when neither side stamped the field.</strong>
+    The empty vault stamps nothing, so preferring local unconditionally dropped her name on a restore
+    onto a fresh phone — silently, at the exact moment the feature is supposed to prove itself. With
+    both sides set and no stamps, local still wins and nothing is lost either way.</li>
+</ul>
+
+<h3>5.5 · For a scalable system</h3>
+<p>One row per user and a whole-blob rewrite on every save: correct and cheap while the blob is tens of
+kilobytes, and the chat is capped at 200 turns to keep it there. The ceiling is blob size — a man who
+talks for a year pays the full encrypt-and-upload on every keystroke-debounced write. The upgrade path
+is a second row for the transcript, paged, leaving the portrait and settings in the hot blob. The key
+memoisation is per tab; two tabs opening a keyless vault at once can still race, and a Web Lock is the
+fix if that ever stops being theoretical.</p>
+
+<h3>5.6 · Security</h3>
+<p>What each party can see is the whole design. The server holds ciphertext, a wrapped key and a salt;
+the code that unwraps the key is never transmitted and cannot be reset by us, which is precisely why
+the copy says losing it loses the notes. RLS scopes every row to its owner and no client holds delete
+permission at all — deletion runs through a security-definer function, so no service-role key exists in
+any application. That was verified the way Postgres evaluates it, inside a rolled-back transaction: a
+compare-and-set at the right version updates one row and at a stale version none, the other user sees
+nothing, and a logged-out role holds no privilege at all, TRUNCATE included — which mattered, because
+this Postgres image grants <code>anon</code> TRUNCATE by default and TRUNCATE ignores RLS.</p>
+<p>The honest limits, stated in the compliance pack rather than hidden: the backend sees her context in
+plaintext for the duration of one request; Cloudflare holds the intent in transit; and encryption at
+rest does nothing against someone holding the unlocked phone, which is why the app lock — a WebAuthn
+gate, on by default, explicitly not a key-derivation input — is the control for that case.</p>
+
+<div class="take t2">
+  <h4>Key takeaways — the vault</h4>
+  <ul>
+    <li>Proven twice over: 59 unit tests against a fake PostgREST that honours the compare-and-set, and
+      a two-browser Playwright run against the real local Supabase.</li>
+    <li>Both bugs that mattered were found by the end-to-end test, not the unit tests: which branch the
+      UI chose, and what the status line said.</li>
+    <li>Nothing about her reaches the server in a readable form, and the documents say exactly what
+      that does and does not protect.</li>
+  </ul>
+</div>
+
+<h2 id="contract">6 · One contract, two languages</h2>
+
+<p>The browser validates in TypeScript and the backend validates in Python, and the two must agree
+about names and caps or the failure appears as a 400 from a server that will not say why. The wire
+types are written twice, deliberately, and pinned by the tests that consume them.</p>
+
+<div class="file"><span><b>packages/core/src/wire.ts</b>:58–67 · <b>apps/backend/src/lei/schemas.py</b>:90–98 — the same shape, twice</span><span class="badge b1">P1</span></div>
+<pre><code><span class="cm">// TypeScript, in the browser</span>
+export const TipRequestSchema = z.strictObject({
+  kind: z.literal('tip'),
+  lang: LangSchema,
+  cycle: CycleContextSchema,
+  personal: PersonalContextSchema,
+  previous: z.array(z.string().max(400)).max(12),
+  shownGeneric: z.array(z.string().max(400)).max(2),
+});
+
+<span class="cm"># Python, in the backend</span>
+class TipRequest(_Strict):
+    kind: Literal["tip"]
+    lang: Lang
+    cycle: CycleContext
+    personal: PersonalContext
+    <span class="cm"># Prior tips, so the model can be told to change angle, sense and scale.</span>
+    previous: list[Annotated[str, Field(max_length=400)]] = Field(max_length=12)
+    <span class="cm"># Today's generic hero: "he already saw this, don't paraphrase it".</span>
+    shownGeneric: list[Annotated[str, Field(max_length=400)]] = Field(max_length=2)</code></pre>
+
+<p>Both sides reject unknown keys. The asymmetry that matters is downstream: the JSON schema handed to
+the model has its bounds stripped, because structured outputs reject them — so pydantic re-validates
+what the model returns, and the caps live in three places on purpose (the prompt states them in
+characters, pydantic enforces them, the pipeline trims within a tolerance). The cycle context carries
+a day, a phase and a band and never the anchor date: the browser computes the state, and the date it
+computed from stays on the device.</p>
+
+<div class="take t1">
+  <h4>Key takeaways — the contract</h4>
+  <ul>
+    <li>Two hand-written schemas beat a generator here because each side needs different strictness,
+      and the tests that consume them make drift loud.</li>
+    <li>The wire is deliberately narrower than the vault: day, phase, band — never the date.</li>
+  </ul>
+</div>
+
+<h2 id="next">7 · What comes next, and recommendations</h2>
+
+<table>
+  <thead><tr><th>Phase</th><th>State</th><th>What remains</th></tr></thead>
+  <tbody>
+    <tr><td>0 · Skeleton, tokens, boundary rules, CI</td><td><span class="goodtag">done</span> <code>c041bd0</code></td><td>—</td></tr>
+    <tr><td>1 · Core, the three screens, vault, app lock</td><td><span class="goodtag">done</span> <code>ec401db</code></td><td>Install on a real phone: the shoulder test, 1 a.m. brightness, the home-screen icon</td></tr>
+    <tr><td>2 · Voice, goldens, lint, floor, corpus ×3</td><td><span class="goodtag">done</span> <code>77349be</code></td><td>Native-reader pass on EN and IT</td></tr>
+    <tr><td>3 · Schemas, prompts, model, pipeline, evals</td><td><span class="goodtag">done</span> <code>48944be</code>…<code>c3b2150</code></td><td>Re-score the chat surface: the prompt changed after the last judged run</td></tr>
+    <tr><td>4 · Worker gateway, AI in the UI, consents</td><td><span class="goodtag">done</span> <code>f508d37</code></td><td>—</td></tr>
+    <tr><td>5 · Migration, sync, recovery, account, deletion</td><td><span class="goodtag">done</span> <code>e9a531b</code>…<code>782a883</code></td><td><code>0002</code> is applied locally only; the cloud project still carries the old tables</td></tr>
+    <tr><td>6 · Compliance pack and its screens</td><td><span class="warntag">documents done</span> <code>34ef1ad</code>, <code>c937417</code></td><td>Legal review; Fly.io DPA; ZDR confirmation; publish privacy and terms</td></tr>
+    <tr><td>7 · Production: Fly, Pages, Worker, Supabase cloud</td><td><span class="warntag">not started</span></td><td>Needs accounts, a domain and money — the owner's call</td></tr>
+    <tr><td>8 · Soft launch, Spanish first</td><td><span class="warntag">not started</span></td><td>Ten couples; watch floor recall, refusals, cost per user</td></tr>
+  </tbody>
+</table>
+
+<h3>7.1 · Recommendations</h3>
+<ol>
+  <li><strong>CI has never run once.</strong> <code>.github/workflows/ci.yml</code> is written and
+    correct, but the repository has no git remote, so no workflow has ever executed — the same shape as
+    the predecessor's <code>npm run lint</code> that had never run because no config existed. Every
+    gate quoted in this document has only ever run on this machine. Push the branch, or run the
+    workflow locally, before treating CI as coverage.</li>
+  <li><strong>Reconcile the "two places" sentence.</strong> <code>docs/architecture.md</code>:39 says
+    her plaintext exists in exactly two places; <code>docs/threat-model.md</code>:78 already qualifies
+    it, because Cloudflare holds the JSON intent in transit and in Worker memory. Two documents that
+    can be read against each other is the kind of thing a regulator reads twice — qualify the
+    architecture sentence to "processed and at rest".</li>
+  <li><strong>The live database is still the predecessor's.</strong> <code>0002</code> has only been
+    applied locally; the cloud project carries <code>cycles</code>, <code>vault_blobs</code> and
+    <code>usage_counters</code> with smoke rows. Take a <code>supabase db dump</code> before pushing,
+    and paste the two OTP templates into the project's Auth settings in the same sitting — the sign-in
+    code does not exist without them, and that failure is silent.</li>
+  <li><strong>The Fly.io DPA is the one processor agreement still missing</strong>, and it covers the
+    only processor that sees her context in plaintext. It is a dashboard-only download. It gates the
+    first real user.</li>
+  <li><strong>Two Settings links are deliberately inert.</strong> Privacy and terms exist as documents
+    but are not published, so the entries render disabled rather than pointing at a 404. Deciding where
+    they live is a deploy decision that should not be deferred past the first user.</li>
+  <li><strong>Bank a floor batch after every live run.</strong> Generated-paraphrase recall is around
+    60% and coercion is the weakest category in all three languages — the drink-spiking, sex-while-
+    asleep and wear-her-down phrasings. Three batches have already been banked this way; the practice
+    matters more than any single number.</li>
+  <li><strong>Label the two portrait caps by name.</strong> <code>art30-record.md</code> reads as
+    self-contradictory (1,200 in one activity, 1,600 in another) and is in fact correct: 1,200 is what
+    the model may write, 1,600 the cap on context sent back in. <em>Accepted as written, but rename
+    them</em> — a reviewer already lost time on it, and a lawyer will too.</li>
+  <li><strong>The quota breaker can drift one count high</strong> when a user-denied call follows a
+    global allow. <em>Accepted</em>: it errs toward refusing spend, and the alternative is a
+    two-phase commit across Durable Objects for a rounding error.</li>
+</ol>
+
+<div class="take">
+  <h4>Key takeaways — what comes next</h4>
+  <ul>
+    <li>Six phases are code-complete and gated; what remains before a real user is mostly paperwork,
+      accounts and a lawyer — none of which the code can do for itself.</li>
+    <li>The highest-value technical item is the smallest: run the CI that has never run.</li>
+  </ul>
+</div>
+
+<p class="sub" style="margin-top:48px">Sources: <code>CLAUDE.md</code>, <code>docs/architecture.md</code>,
+<code>docs/spec-voice.md</code>, <code>docs/compliance/</code>, <code>docs/threat-model.md</code>,
+<code>product-status.md</code> and <code>handoff.md</code>, plus the fifteen commits from
+<code>c041bd0</code> to <code>e76ea5f</code>. Line numbers as of <code>rebuild</code> @
+<code>e76ea5f</code>, working tree clean; every quoted file is committed at that commit.</p>
+
+</main>
+</body>
+</html>
