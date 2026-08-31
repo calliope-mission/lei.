@@ -1,6 +1,6 @@
 # Handoff — `lei.`
 
-Last session: 2026-08-28/29. **The rebuild reached the end of Phase 6's documents: five of nine phases done.** OAV decided to
+Last session: 2026-09-01. **Phases 0–6's code is done; what is left before a real user is paperwork, accounts and a lawyer.** OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
 is at `C:\Users\OAV\.claude\plans\lets-do-a-plan-vectorized-flurry.md`; the twelve locked
@@ -62,6 +62,22 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   hashed against their versioned documents by a test, the "nobody can see" claim is now a rule
   with a test on every surface, and Settings opens the public `/for-her/<lang>.html`.
 
+- `1aa3597`, `1dca990`, `0194264` Hardening, 2026-09-01 — the AI Act's Art. 50(2) marker
+  (`generated: Literal[True]` on every ok response, required by the browser's zod contract, pinned
+  by `TestGeneratedMarker`); `deploy.yml` written and unreachable until the secrets exist, plus
+  `docs/runbooks.md` (secrets by home, why `INTERNAL_TOKEN` rotates Fly-first, rollback per target
+  and the one that has none); `npm audit --omit=dev` and `pip-audit` in CI, both clean.
+  **`ci.yml` was run step by step, verbatim** — including `npm ci` and `uv sync` without the dev
+  flag, and pytest with `.env` moved aside — all green; only the GitHub-specific half (checkout,
+  the setup actions, `--with-deps`) is still unexercised, because there is still no remote.
+  Two promises that had never been tested now are: the shipped CSP (`npm run csp` serves the real
+  build with `_headers` and found zod 4 filing a `script-src` violation on every load, fixed with
+  `z.config({ jitless: true })`) and offline (`npm run offline`, the only place a service worker
+  exists, since it registers only in a production build). The app lock is driven by a Chromium
+  virtual authenticator: it enrols, gates, and **stays shut when verification is refused**;
+  `watchIdle` is unit-tested; and "the lock is a gate, not a key" is now a boundary rule —
+  nothing under `src/vault` imports it.
+
 **Phase 6's remaining half is not code**: the ZDR confirmation from Anthropic, the Fly.io DPA
 (dashboard-only download), a native-reader pass on the EN and IT copy, and the legal review
 itself. Privacy and terms are written but not published: where they live is a Phase 7 decision,
@@ -74,7 +90,9 @@ npm install && (cd apps/backend && uv sync --group dev)
 npm run typecheck      # tsc -b, web, gateway, tools, e2e
 npm test               # root vitest + web vitest + gateway (workerd) + pytest
 npm run eval           # boundaries + pytest gates
-npm run e2e            # Playwright smoke (installs: npx playwright install chromium)
+npm run e2e            # Playwright (installs: npx playwright install chromium)
+npm run csp            # the shipped CSP against the real build
+npm run offline        # the service worker and the offline promise
 npm run build:web
 npm run dev            # vite :5173 + wrangler :8787 + backend :8081 (needs apps/backend/.env)
 docker build -f apps/backend/Dockerfile .
@@ -160,7 +178,7 @@ backend has no use for).
   "project": "lei",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-08-29",
+  "updated": "2026-09-01",
   "deadline": null,
   "people": [
     "oav"
@@ -325,6 +343,14 @@ backend has no use for).
         {
           "date": "2026-08-29",
           "text": "Privacy and terms stay unlinked until they are published somewhere; a link to a 404 is worse than one that says it is not ready"
+        },
+        {
+          "date": "2026-09-01",
+          "text": "Art. 50(2) is a Literal[True] on every ok response that the browser's contract requires, so an unmarked response is rejected rather than rendered; the floor's fixed copy stays unmarked because it is ours, not the model's"
+        },
+        {
+          "date": "2026-09-01",
+          "text": "The lock is a gate, not a key, enforced as a boundary rule: nothing under src/vault imports it. A lock woven into key derivation would turn a changed passcode into lost notes"
         }
       ]
     },
@@ -372,6 +398,13 @@ backend has no use for).
     }
   ],
   "nextSteps": [
+    {
+      "title": "Re-score the chat surface with the live eval: task_chat changed after the last judged run (about EUR 2 of Anthropic spend)",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P3 Backend pipeline and evals",
+      "plan": "rebuild"
+    },
     {
       "title": "Phase 7: create the cloud resources (Fly ams app, Pages project, Worker, Resend), push 0002 after a db dump, paste the OTP templates, wire the deploy workflows and the spend caps",
       "est": 3,
@@ -429,6 +462,13 @@ backend has no use for).
       "credits": 0,
       "person": "oav",
       "hours": 12
+    },
+    {
+      "date": "2026-09-01",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 4
     }
   ]
 }
