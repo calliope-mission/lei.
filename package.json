@@ -21,7 +21,8 @@
     "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && uv run pytest -q",
     "build:web": "npm run build --workspace @lei/web",
     "lint:py": "cd apps/backend && uv run ruff check .",
-    "e2e": "npm run e2e --workspace @lei/web"
+    "e2e": "npm run e2e --workspace @lei/web",
+    "csp": "node scripts/csp_check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

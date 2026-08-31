@@ -32,6 +32,10 @@ jobs:
       - run: npm run e2e
         env:
           CI: "1"
+      # The shipped CSP, exercised against the real bundle: Pages applies
+      # `_headers` and the dev server does not, so nothing else would catch a
+      # policy that blocks the app.
+      - run: npm run csp
       - run: npx wrangler deploy --dry-run
         working-directory: apps/gateway
       - run: docker build -f apps/backend/Dockerfile .

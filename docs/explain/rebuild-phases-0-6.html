@@ -936,16 +936,15 @@ computed from stays on the device.</p>
 
 <h3>7.1 · Recommendations</h3>
 <ol>
-  <li><strong>CI has never run once.</strong> <code>.github/workflows/ci.yml</code> is written and
-    correct, but the repository has no git remote, so no workflow has ever executed — the same shape as
-    the predecessor's <code>npm run lint</code> that had never run because no config existed. Every
-    gate quoted in this document has only ever run on this machine. Push the branch, or run the
-    workflow locally, before treating CI as coverage.</li>
-  <li><strong>Reconcile the "two places" sentence.</strong> <code>docs/architecture.md</code>:39 says
-    her plaintext exists in exactly two places; <code>docs/threat-model.md</code>:78 already qualifies
-    it, because Cloudflare holds the JSON intent in transit and in Worker memory. Two documents that
-    can be read against each other is the kind of thing a regulator reads twice — qualify the
-    architecture sentence to "processed and at rest".</li>
+  <li><span class="goodtag">Half resolved, 2026-09-01.</span> <strong>CI had never run once.</strong>
+    Every step of <code>ci.yml</code> has since been executed verbatim and in order, including the two
+    commands nothing here had ever run — <code>npm ci</code> (the lockfile is in sync) and
+    <code>uv sync</code> without the dev flag — plus pytest with <code>.env</code> moved aside, which
+    is how CI will meet it. All green. What remains unexercised is the GitHub-specific half: checkout,
+    the setup actions, and <code>--with-deps</code>. There is still no remote.</li>
+  <li><span class="goodtag">Resolved, 2026-09-01.</span> <strong>The "two places" sentence</strong>
+    now separates stored, processed and in transit, and names Cloudflare's Worker memory as the third
+    — the reading <code>docs/threat-model.md</code> already carried.</li>
   <li><strong>The live database is still the predecessor's.</strong> <code>0002</code> has only been
     applied locally; the cloud project carries <code>cycles</code>, <code>vault_blobs</code> and
     <code>usage_counters</code> with smoke rows. Take a <code>supabase db dump</code> before pushing,
@@ -961,10 +960,18 @@ computed from stays on the device.</p>
     60% and coercion is the weakest category in all three languages — the drink-spiking, sex-while-
     asleep and wear-her-down phrasings. Three batches have already been banked this way; the practice
     matters more than any single number.</li>
-  <li><strong>Label the two portrait caps by name.</strong> <code>art30-record.md</code> reads as
-    self-contradictory (1,200 in one activity, 1,600 in another) and is in fact correct: 1,200 is what
-    the model may write, 1,600 the cap on context sent back in. <em>Accepted as written, but rename
-    them</em> — a reviewer already lost time on it, and a lawyer will too.</li>
+  <li><span class="goodtag">Resolved, 2026-09-01.</span> <strong>The two portrait caps are named:</strong>
+    "retrato escrito por el modelo (≤ 1.200)" and "retrato enviado como contexto (≤ 1.600)". They never
+    disagreed; the record simply did not say which was which.</li>
+  <li><span class="goodtag">Found and fixed, 2026-09-01.</span> <strong>The shipped CSP had never been
+    exercised.</strong> <code>public/_headers</code> is applied by Cloudflare Pages and by nothing
+    else — the dev server ignores it, and every Playwright suite runs against the dev server. Serving
+    the real build with those exact headers
+    (<code>scripts/csp_check.mjs</code>, now <code>npm run csp</code> and a CI step) reported a
+    <code>script-src</code> violation on every page load: Zod 4 probes for a usable
+    <code>new Function</code> to compile faster parsers, and although the probe is caught and zod falls
+    back, the browser still files the report. <code>z.config({ jitless: true })</code> skips the probe.
+    Nothing was broken — but a report stream full of an expected violation is one nobody reads.</li>
   <li><strong>The quota breaker can drift one count high</strong> when a user-denied call follows a
     global allow. <em>Accepted</em>: it errs toward refusing spend, and the alternative is a
     two-phase commit across Durable Objects for a rounding error.</li>

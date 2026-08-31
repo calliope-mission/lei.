@@ -8,7 +8,16 @@ import { PHASES } from './cycle/phases';
  * prompt. Personal context travels in plaintext for one request and is never
  * stored server-side; the anchor date never leaves the device — only day,
  * phase and band do.
+ *
+ * `jitless` is set for the browser's sake, not for speed. Zod 4 probes for a
+ * usable `new Function` to compile faster parsers; the probe is wrapped in a
+ * try/catch, so under our `script-src 'self'` it fails harmlessly and zod
+ * falls back — but the browser still files a `securitypolicyviolation` on
+ * every page load. A CSP report stream full of a violation we expect is a
+ * report stream nobody reads, so the probe is skipped instead.
+ * `scripts/csp_check.mjs` is what found it and is what keeps it fixed.
  */
+z.config({ jitless: true });
 
 export const LangSchema = z.enum(['es', 'en', 'it']);
 export const PhaseSchema = z.enum(PHASES);
