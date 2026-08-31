@@ -36,11 +36,14 @@ names); if they disagree, the test is right and this page is amended.
  Anthropic: claude-opus-5 (tip/chat/portrait) · claude-haiku-4-5 (extract) · structured outputs · caching · ZDR requested
 ```
 
-Her plaintext exists in exactly two places: the unlocked device, and the
-backend process for the duration of one request (plus the provider under its
-retention or ZDR). The server stores ciphertext, consent receipts and an auth
-email. The anchor date never leaves the device: the browser computes day, phase
-and band and sends only those.
+Her plaintext is *stored* in one place — the unlocked device — and *processed*
+in one more: the backend, for the duration of one request (plus the provider
+under its retention or ZDR). It is also *in transit* through Cloudflare, which
+holds the request body in Worker memory while it routes it; `docs/threat-model.md`
+carries that row, and the three documents must keep saying the same thing. The
+server stores ciphertext, consent receipts and an auth email. The anchor date
+never leaves the device: the browser computes day, phase and band and sends
+only those.
 
 ## Boundaries
 

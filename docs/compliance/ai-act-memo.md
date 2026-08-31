@@ -235,7 +235,7 @@ observation):
 | Visible | the `AI` chip (`ai.chip`), mono type, same shape as the other chips | `apps/web`, on every generated component; a render test asserts it |
 | DOM | `data-ai-generated="true"` on the element that carries the text | `apps/web`, beside the chip |
 | Export (Art. 20 GDPR) | `ai: true` on every generated item in the JSON he downloads | `apps/web/src/vault/export.ts` |
-| API | `generated: true` in the backend's JSON response for every generated kind | `apps/backend` — a Phase 6 code item; this memo states the design, and the field is pinned by a schema test once it lands |
+| API | `generated: true` in the backend's JSON response for every generated kind | `apps/backend/src/lei/schemas.py::OkResponse`, a `Literal[True]` that cannot be turned off; pinned by `tests/test_schemas.py::TestGeneratedMarker`, which also asserts the floor's fixed copy is *not* marked. The browser's zod contract requires the field, so a response without it is rejected rather than rendered |
 
 What is deliberately **not** marked: the pre-written corpus (human-authored
 moves, phase cards and bed lines), the floor's fixed strings and the fixed

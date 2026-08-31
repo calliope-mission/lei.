@@ -1,0 +1,113 @@
+name: deploy
+
+# Nothing here runs until the secrets exist, and the secrets do not exist until
+# someone has created the accounts and paid for them. Until then this file is a
+# written intention that `wrangler deploy --dry-run` and `docker build` in ci.yml
+# already exercise the hard parts of.
+#
+# Order matters and is not alphabetical: the backend goes first, because the
+# Worker forwards to it and a Worker pointing at a machine that has not
+# restarted yet is a 502 in front of a person. The database goes before both,
+# because a schema the code has not seen is safer than code the schema has not
+# seen.
+
+on:
+  push:
+    branches: [rebuild]
+  workflow_dispatch:
+
+concurrency:
+  # A second push while the first deploy is mid-flight would race the two
+  # targets against each other; queue instead.
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    # Never deploy something that has not passed the same gates a PR does.
+    uses: ./.github/workflows/ci.yml
+
+  migrate:
+    needs: gate
+    runs-on: ubuntu-latest
+    # Only when a migration actually changed: `db push` is cheap but a dump on
+    # every deploy is not, and neither is the habit of ignoring this job.
+    if: contains(github.event.head_commit.message, '[migrate]') || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # The poor man's point-in-time recovery: a dump kept as an artifact for
+      # 30 days, taken before anything is applied. Restoring it is manual and
+      # documented in docs/runbooks.md.
+      - run: supabase db dump --db-url "$SUPABASE_DB_URL" -f pre-migrate.sql
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pre-migrate-${{ github.sha }}
+          path: pre-migrate.sql
+          retention-days: 30
+      - run: supabase db push
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+  backend:
+    needs: [gate, migrate]
+    # `migrate` is skipped on most pushes; skipped is not failed, and the
+    # backend must still deploy.
+    if: always() && needs.gate.result == 'success' && needs.migrate.result != 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      # The Dockerfile's build context is the repo root, so the corpus in
+      # packages/content ships inside the image.
+      - run: flyctl deploy --config apps/backend/fly.toml --dockerfile apps/backend/Dockerfile --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  gateway:
+    needs: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx wrangler deploy
+        working-directory: apps/gateway
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  web:
+    needs: gateway
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:web
+        env:
+          # Publishable key only. The service-role key exists in the Supabase
+          # dashboard and in no build anywhere — a boundary test enforces that.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_GATEWAY_URL: ${{ secrets.VITE_GATEWAY_URL }}
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/dist --project-name=lei

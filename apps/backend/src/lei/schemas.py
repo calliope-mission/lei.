@@ -181,8 +181,15 @@ OUTPUT_MODELS: dict[str, type[BaseModel]] = {
 
 
 class OkResponse(_Strict):
+    # Art. 50(2) of the AI Act asks that generated text be machine-readable as
+    # generated, not only visible as such. The chip and `data-ai-generated` are
+    # the visible half; this is the half a machine can read, and it travels with
+    # the content rather than being inferred from the endpoint. Always true here:
+    # every `ok` carries model output. Fixed copy answers as `blocked`, unmarked,
+    # because the floor's strings are ours and not the model's.
     status: Literal["ok"]
     kind: Kind
+    generated: Literal[True] = True
     output: dict[str, Any]
 
 

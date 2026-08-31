@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe('generate', () => {
   it('posts the intent to /v1/generate with the session bearer and parses an ok tip', async () => {
-    reply(200, { status: 'ok', kind: 'tip', output: { title: 'Té', body: 'Llévaselo.', tags: ['warmth'] } });
+    reply(200, { status: 'ok', kind: 'tip', generated: true, output: { title: 'Té', body: 'Llévaselo.', tags: ['warmth'] } });
     const res = await generate(tipReq);
     expect(res).toEqual({ status: 'ok', output: { title: 'Té', body: 'Llévaselo.', tags: ['warmth'] } });
     const [url, init] = fetchMock.mock.calls[0]!;

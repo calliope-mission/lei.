@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, rebuild]
   pull_request:
+  # deploy.yml runs these same gates before it ships anything, rather than
+  # trusting that the push that triggered it was already green.
+  workflow_call:
 
 jobs:
   check:
@@ -32,3 +35,8 @@ jobs:
       - run: npx wrangler deploy --dry-run
         working-directory: apps/gateway
       - run: docker build -f apps/backend/Dockerfile .
+      # Production dependencies only: dev advisories are noise we cannot ship,
+      # and a red build for a vitest transitive teaches people to ignore red.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: uv run --with pip-audit pip-audit
+        working-directory: apps/backend

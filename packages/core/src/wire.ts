@@ -126,8 +126,9 @@ export const PortraitSchema = z.strictObject({
   text: z.string().min(1).max(1200),
 });
 
+/** `generated` is the Art. 50(2) machine-readable marker; see the backend's OkResponse. */
 const ok = <K extends string, O extends z.ZodType>(kind: K, output: O) =>
-  z.strictObject({ status: z.literal('ok'), kind: z.literal(kind), output });
+  z.strictObject({ status: z.literal('ok'), kind: z.literal(kind), generated: z.literal(true), output });
 
 /** `blocked` is the safety floor: fixed plain text, no voice, still HTTP 200. */
 export const AiResponseSchema = z.union([

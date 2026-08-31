@@ -86,7 +86,8 @@ off, and it is not optional.
 | `docs/spec-intimacy.md` | What may be said about sex. Rules 1–7. |
 | `docs/spec-personalization.md` | What the app may learn, store, sync and say back. |
 | `docs/architecture.md` | Boundaries, data flow, the AI call shape, E2EE, hosting. |
-| `docs/threat-model.md` | Threats and the control that answers each. (Phase 6) |
+| `docs/threat-model.md` | Threats and the control that answers each. |
+| `docs/runbooks.md` | Secrets by home, rotation, rollback per target, the first deploy. |
 | `docs/compliance/` | GDPR and AI Act pack (Phase 6). `docs/legal/` archives the DPAs. |
 | `product-status.md` | Decision log. Append, never rewrite. |
 

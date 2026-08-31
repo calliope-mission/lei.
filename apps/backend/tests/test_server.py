@@ -99,6 +99,8 @@ def test_200_ok_with_a_fake_client() -> None:
     assert res.json() == {
         "status": "ok",
         "kind": "tip",
+        # Art. 50(2): the marker travels with the content, not with the route.
+        "generated": True,
         "output": {"title": "Reserva mesa un martes.", "body": "Sin motivo.", "tags": []},
     }
 

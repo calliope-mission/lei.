@@ -251,3 +251,34 @@ class TestTelemetryCannotCarryContent:
         assert set(TELEMETRY_KEYS) == set(TelemetryEvent.model_fields)
         assert "portraitChars" in TELEMETRY_KEYS
         assert "text" not in TELEMETRY_KEYS
+
+
+class TestGeneratedMarker:
+    """Art. 50(2) of the AI Act: generated text must be machine-readable as
+    generated. The chip and `data-ai-generated` are the visible half; this is
+    the half a machine reads, and it has to travel with the content rather
+    than be inferred from which endpoint answered.
+    `docs/compliance/ai-act-memo.md` names this test as the pin."""
+
+    def test_every_ok_response_is_marked(self) -> None:
+        from lei.schemas import OkResponse
+
+        for kind in ("tip", "chat", "extract", "portrait"):
+            body = OkResponse(status="ok", kind=kind, output={}).model_dump()
+            assert body["generated"] is True, kind
+
+    def test_the_marker_cannot_be_turned_off(self) -> None:
+        from pydantic import ValidationError
+
+        from lei.schemas import OkResponse
+
+        with pytest.raises(ValidationError):
+            OkResponse(status="ok", kind="tip", generated=False, output={})
+
+    def test_fixed_copy_is_not_marked_as_generated(self) -> None:
+        from lei.schemas import BlockedResponse
+
+        # The floor's strings are ours, not the model's: marking them would be
+        # a false claim in the other direction.
+        blocked = BlockedResponse(status="blocked", category="medical", text="…").model_dump()
+        assert "generated" not in blocked
