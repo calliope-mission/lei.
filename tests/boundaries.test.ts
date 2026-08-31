@@ -158,6 +158,22 @@ describe('no privileged key in a shipped app', () => {
   });
 });
 
+describe('the app lock is a gate, not a key', () => {
+  it('nothing in the vault imports the lock', () => {
+    // The lock gates rendering; the vault key is a random 32 bytes that never
+    // depended on it. Keeping that true matters more than it sounds: a lock
+    // woven into key derivation turns "he changed his passcode" into "her
+    // notes are gone", and the failure would arrive months later. The import
+    // graph is the cheapest place to enforce it — an e2e can only show that
+    // one path did not break the vault today.
+    const vault = join(WEB, 'src', 'vault');
+    expect(existsSync(vault), 'apps/web/src/vault must exist').toBe(true);
+    const files = walk(vault, CODE);
+    notVacuous(vault, files);
+    expect(offenders(files, /from\s+['"][^'"]*lock['"]|require\(['"][^'"]*lock['"]/u)).toEqual([]);
+  });
+});
+
 describe('the consent he accepted is the consent on file', () => {
   it('every shipped consent body hashes to what its versioned document records', () => {
     // The receipt in `consents` stores (kind, text_version, lang, accepted_at)

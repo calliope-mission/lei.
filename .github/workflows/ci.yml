@@ -36,6 +36,9 @@ jobs:
       # `_headers` and the dev server does not, so nothing else would catch a
       # policy that blocks the app.
       - run: npm run csp
+      # The service worker registers only in a production build, so no
+      # Playwright suite has one; this is the only place offline is exercised.
+      - run: npm run offline
       - run: npx wrangler deploy --dry-run
         working-directory: apps/gateway
       - run: docker build -f apps/backend/Dockerfile .

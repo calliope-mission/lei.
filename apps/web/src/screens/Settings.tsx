@@ -288,7 +288,13 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
       <section>
         <h3 className="label mono">{t(lang, 'settings.lock')}</h3>
         <div className="row">
-          <Pill variant={enabled ? 'secondary' : 'ghost'} pressed={enabled} disabled={!supported} onClick={() => void toggleLock()}>
+          <Pill
+            variant={enabled ? 'secondary' : 'ghost'}
+            pressed={enabled}
+            disabled={!supported}
+            testId="lock-toggle"
+            onClick={() => void toggleLock()}
+          >
             {t(lang, enabled ? 'settings.lockOn' : 'settings.lockOff')}
           </Pill>
         </div>

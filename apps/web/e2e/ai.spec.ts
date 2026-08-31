@@ -56,10 +56,10 @@ const PORTRAIT = 'Alguien que prefiere el té al café y el silencio a los plane
 const BLOCKED = { status: 'blocked', category: 'self-harm', text: 'Texto fijo del suelo de seguridad.' };
 
 const OK: Record<Req['kind'], (n: number) => unknown> = {
-  tip: (n) => ({ status: 'ok', kind: 'tip', output: { ...TIP, title: `${TIP.title} ${n}` } }),
-  chat: () => ({ status: 'ok', kind: 'chat', output: { text: HER, deflect: false, closeTopic: null } }),
-  extract: () => ({ status: 'ok', kind: 'extract', output: { observations: [OBSERVATION], closeTopic: null } }),
-  portrait: () => ({ status: 'ok', kind: 'portrait', output: { text: PORTRAIT } }),
+  tip: (n) => ({ status: 'ok', kind: 'tip', generated: true, output: { ...TIP, title: `${TIP.title} ${n}` } }),
+  chat: () => ({ status: 'ok', kind: 'chat', generated: true, output: { text: HER, deflect: false, closeTopic: null } }),
+  extract: () => ({ status: 'ok', kind: 'extract', generated: true, output: { observations: [OBSERVATION], closeTopic: null } }),
+  portrait: () => ({ status: 'ok', kind: 'portrait', generated: true, output: { text: PORTRAIT } }),
 };
 
 interface Gateway {

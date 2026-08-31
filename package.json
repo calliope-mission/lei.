@@ -22,7 +22,8 @@
     "build:web": "npm run build --workspace @lei/web",
     "lint:py": "cd apps/backend && uv run ruff check .",
     "e2e": "npm run e2e --workspace @lei/web",
-    "csp": "node scripts/csp_check.mjs"
+    "csp": "node scripts/csp_check.mjs",
+    "offline": "node scripts/offline_check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

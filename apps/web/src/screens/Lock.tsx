@@ -11,7 +11,9 @@ export function Lock({ lang, onUnlocked }: { lang: Lang; onUnlocked: () => void 
       <Wordmark />
       <Card title={t(lang, 'lock.title')}>
         <p className="plain">{t(lang, 'lock.body')}</p>
-        <Pill onClick={() => void unlock().then((ok) => ok && onUnlocked())}>{t(lang, 'lock.unlock')}</Pill>
+        <Pill testId="lock-unlock" onClick={() => void unlock().then((ok) => ok && onUnlocked())}>
+          {t(lang, 'lock.unlock')}
+        </Pill>
       </Card>
     </div>
   );

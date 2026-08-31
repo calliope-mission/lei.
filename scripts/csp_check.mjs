@@ -8,105 +8,27 @@
  * that blocks the app is invisible until the first deploy, and then it is
  * invisible to everyone except the person whose screen is blank.
  *
- * Run from the repo root:
+ * Run from anywhere:
  *   node scripts/csp_check.mjs
  *
- * It builds the app itself, with production-shaped origins, because a build
- * carrying a developer's `http://127.0.0.1` Supabase URL trips `connect-src`
- * for a reason that will not exist in production and hides the reasons that
- * will. This overwrites `apps/web/dist`, which is gitignored and rebuilt by
- * every other command anyway.
- *
- * It exits non-zero on a violation, so it can go in front of a deploy.
+ * It builds the app itself, with production-shaped origins, and overwrites
+ * `apps/web/dist`, which is gitignored and rebuilt by every other command.
  */
-import { execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { buildWeb, pagesHeaders, repoRoot, serveDist } from './lib/serve.mjs';
 
-/** Walk up from this file until the repo root is under foot. Works wherever it is run from. */
-function repoRoot() {
-  let dir = dirname(fileURLToPath(import.meta.url));
-  for (let i = 0; i < 6; i += 1) {
-    if (existsSync(join(dir, 'apps', 'web', 'public', '_headers'))) return dir;
-    dir = dirname(dir);
-  }
-  throw new Error('repo root not found from ' + fileURLToPath(import.meta.url));
-}
-
-const ROOT = repoRoot();
-const DIST = join(ROOT, 'apps', 'web', 'dist');
-const HEADERS_FILE = join(ROOT, 'apps', 'web', 'public', '_headers');
+const ROOT = repoRoot(import.meta.url);
 const PORT = 4178;
 
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-};
-
-/** The `/*` block of Pages' `_headers`, parsed rather than retyped. */
-function headersFromFile() {
-  const lines = readFileSync(HEADERS_FILE, 'utf8').split('\n');
-  const out = {};
-  let inGlob = false;
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    if (!line.startsWith(' ') && !line.startsWith('\t')) {
-      inGlob = line.trim() === '/*';
-      continue;
-    }
-    if (!inGlob) continue;
-    const at = line.indexOf(':');
-    if (at > 0) out[line.slice(0, at).trim()] = line.slice(at + 1).trim();
-  }
-  return out;
-}
-
-// Production-shaped, and deliberately not real: the check is about which
-// origins the policy admits, not about reaching them.
-const BUILD_ENV = {
-  VITE_SUPABASE_URL: 'https://project.supabase.co',
-  VITE_SUPABASE_ANON_KEY: 'sb_publishable_csp_check',
-  VITE_GATEWAY_URL: 'https://gateway.example.workers.dev',
-};
-console.log('building with production-shaped origins…');
-execFileSync('npm', ['run', 'build:web'], {
-  cwd: ROOT,
-  env: { ...process.env, ...BUILD_ENV },
-  stdio: 'ignore',
-  shell: process.platform === 'win32',
-});
-
-const HEADERS = headersFromFile();
+const HEADERS = pagesHeaders(ROOT);
 if (!HEADERS['Content-Security-Policy']) {
   console.error('no Content-Security-Policy in the /* block of _headers');
   process.exit(1);
 }
 
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
-  let path = join(DIST, normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, ''));
-  if (!existsSync(path) || path.endsWith('/') || path.endsWith('\\')) path = join(DIST, 'index.html');
-  try {
-    const body = await readFile(path);
-    res.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream' });
-    res.end(body);
-  } catch {
-    res.writeHead(404, HEADERS).end('not found');
-  }
-});
-
-await new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve));
+console.log('building with production-shaped origins…');
+buildWeb(ROOT);
+const { base, close } = await serveDist(ROOT, { port: PORT, headers: HEADERS });
 
 const violations = [];
 const errors = [];
@@ -127,7 +49,6 @@ page.on('console', (m) => {
 });
 page.on('pageerror', (e) => errors.push(String(e)));
 
-const base = `http://127.0.0.1:${PORT}`;
 await page.goto(`${base}/`, { waitUntil: 'networkidle' });
 await page.evaluate(() => {
   localStorage.setItem('lei.disclosed', '1');
@@ -142,7 +63,7 @@ for (const path of ['/#today', '/#cycle', '/#knowher', '/#settings', '/for-her/e
 }
 
 await browser.close();
-await new Promise((resolve) => server.close(resolve));
+await close();
 
 const unique = [...new Set(violations)];
 // The dev-server bundle talks to a gateway that is not running here; a failed
