@@ -1,6 +1,7 @@
 # Handoff — `lei.`
 
-Last session: 2026-09-01. **Phases 0–6's code is done; what is left before a real user is paperwork, accounts and a lawyer.** OAV decided to
+Last session: 2026-09-02, a read-only over-engineering audit. **No code changed.** Phases 0–6's
+code is done; what is left before a real user is paperwork, accounts and a lawyer. OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
 is at `C:\Users\OAV\.claude\plans\lets-do-a-plan-vectorized-flurry.md`; the twelve locked
@@ -62,11 +63,11 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   hashed against their versioned documents by a test, the "nobody can see" claim is now a rule
   with a test on every surface, and Settings opens the public `/for-her/<lang>.html`.
 
-- `1aa3597`, `1dca990`, `0194264` Hardening, 2026-09-01 — the AI Act's Art. 50(2) marker
-  (`generated: Literal[True]` on every ok response, required by the browser's zod contract, pinned
-  by `TestGeneratedMarker`); `deploy.yml` written and unreachable until the secrets exist, plus
-  `docs/runbooks.md` (secrets by home, why `INTERNAL_TOKEN` rotates Fly-first, rollback per target
-  and the one that has none); `npm audit --omit=dev` and `pip-audit` in CI, both clean.
+- `1aa3597`, `1dca990`, `0194264`, `368fa9f` Hardening, 2026-09-01 — the AI Act's Art. 50(2)
+  marker (`generated: Literal[True]` on every ok response, required by the browser's zod contract,
+  pinned by `TestGeneratedMarker`); `deploy.yml` written and unreachable until the secrets exist,
+  plus `docs/runbooks.md` (secrets by home, why `INTERNAL_TOKEN` rotates Fly-first, rollback per
+  target and the one that has none); `npm audit --omit=dev` and `pip-audit` in CI, both clean.
   **`ci.yml` was run step by step, verbatim** — including `npm ci` and `uv sync` without the dev
   flag, and pytest with `.env` moved aside — all green; only the GitHub-specific half (checkout,
   the setup actions, `--with-deps`) is still unexercised, because there is still no remote.
@@ -119,6 +120,71 @@ backend has no use for).
   date or portrait (Phase 3, `test_prompts.py`).
 - `packages/core` reads no clock and no environment except `cycle/date.ts`.
 
+## The 2026-09-02 audit — findings only, nothing applied
+
+A repo-wide over-engineering pass (`/ponytail-audit`, two sweeps) over all 279 tracked files.
+Nothing was changed; this is the list, ranked by size, so the next session can take it or leave it.
+The honest headline is that the codebase is lean: **every dependency in all four manifests is
+imported and used, and there is no dead dependency to remove.** What there is, is dead weight
+around the edges.
+
+Worth doing, biggest first:
+
+1. **`assets/cycle-companion-v15.jsx` (1,252 lines) and `assets/support.js` (1,603 lines) are
+   dead.** Neither is referenced by any import, script, test or config in the rebuild, and both
+   are the same bytes as `../LEI-main/assets/` modulo CRLF (76,087 vs 74,835 = exactly 1,252
+   newlines; 59,650 vs 58,047 = exactly 1,603). `support.js` is generated dc-runtime whose only
+   consumer is one `<script src>` in the brand guide. CLAUDE.md already says the quarry is where
+   the prototype lives. Keep `Lei - Brand Guide.dc.html` — `docs/brand.md` and `tokens.css` name
+   it as the source of record.
+2. **`docs/legal/` is 4.7 MB of saved vendor pages** carrying 10–109 `<script>` tags of vendor
+   app JS each (the Anthropic retention page alone is 686 KB / 109 scripts). The evidentiary need
+   is text plus retrieval date plus the hash already recorded. Extracted text would be ~50 KB.
+   Check with the lawyer before trimming — this is the archive that backs the Art. 28 position.
+3. **`supabase/config.toml` is 426 lines of `supabase init` boilerplate** (225 comment lines),
+   carrying `[auth.sms]`, `[auth.sms.twilio]`, `[auth.mfa*]`, `[auth.external.apple]`,
+   `[auth.web3.solana]`, `[auth.third_party.{firebase,auth0,aws_cognito,clerk}]`,
+   `[auth.oauth_server]`, `[storage.{s3_protocol,analytics,vector}]`, `[realtime]`,
+   `[edge_runtime]`, `[analytics]`, `[experimental.pgdelta]` — every one `enabled = false`, which
+   is also the default. Keep the ~15 stanzas actually set.
+4. **Phase scaffolding that outlived its phase.** `tests/test_model_request.py` still carries a
+   local `_Spec` dataclass duplicating `PromptSpec`, `_double_specs()`, an `_specs()` fallback, a
+   `try/except ImportError` around `lei.prompts` and a `pytest.skip("lei.prompts not present
+   yet")` — none of it can execute since Phase 3. Same dead `except ImportError` in
+   `test_output_schema.py:59`. And `tests/boundaries.test.ts:304` has
+   `if (!existsSync(join(src, 'vault'))) return;` — a Phase 1 guard that is now a vacuity hole in
+   the one file whose stated doctrine is that no rule may pass by scanning nothing.
+5. **CI builds the web app three times per run** — `npm run build:web` at `ci.yml:29`, then
+   `buildWeb(ROOT)` inside `csp_check.mjs`, then again inside `offline_check.mjs`. The last two
+   are byte-identical (same `BUILD_ENV`). Build once, skip when `dist/` is fresh.
+6. **`Chip`'s `tone` prop is never passed** at either call site; cutting it also kills
+   `.chip-ember/.chip-gold/.chip-oxblood` and their six tokens.
+7. **Eight tokens are defined and referenced by no rule**: `--ring-gradient`, `--cream-40` (only
+   named in a comment explaining why it fails contrast), `--size-mono-34`, `--size-serif-58`,
+   `--size-serif-28`, `--size-ui-28`, `--track-24`, `--track-16`.
+8. **Eleven `localStorage` read/write sites across seven files**, each with its own try/catch and
+   comment (~66 lines). One `local.get/set/del` module of ~12 lines.
+9. **The category and band lists exist in four places**: `wire.ts`, `schemas.py`,
+   `evals/personas.py:18-40` (three bare tuples) and `screens/KnowHer.tsx:13`. `get_args(Category)`
+   and `CategorySchema.options` already give them.
+10. Smaller: `packages/core/src/index.ts` (the bare `@lei/core` barrel has zero importers — all 14
+    imports use a subpath); `ui/Arc.tsx` (a module and four import lines for `<hr class="arc">`);
+    the three 8-line `__init__.py` lang-module wrappers; `vault.ts`'s private `AAD` and `hex()`
+    duplicating `codec.ts`'s exports plus the test that exists only to pin them equal;
+    `boundaries.test.ts:249-260` duplicating `parity.test.ts:34`; `Settings.tsx` importing the
+    whole `package.json` to render a version permanently `"0.0.0"`; `docker-compose.yml` running
+    what `npm run dev:backend` already runs; `test_floor.py:166` hand-rolling
+    `spec_from_file_location` where `importlib.import_module` would do; the axe pass running
+    3 langs x 3 tabs on a DOM that only differs in string content.
+
+Total if all of it went: about **-3,400 lines and -4.6 MB, and no dependency removed.**
+
+Deliberately **not** cut, and the next session should not "tidy" them: the eval harness (~2,400
+lines) is gated in CI and earns it; `schema.test.ts`'s 50-line JSON Schema checker is the right
+call over pulling in ajv; the zod/pydantic wire mirror is a real two-language boundary and
+`AiResponseSchema` validates untrusted input; the five `ponytail:` markers in `account.ts`,
+`idb.ts`, `recovery.ts` and `sync.ts` are logged deferrals, not oversights.
+
 ## Gotchas that cost time this session
 
 1. A background `until` loop waiting on a Workflow's task output file must test `-s`
@@ -139,6 +205,10 @@ backend has no use for).
 8. The local Supabase runs on 553xx because another project on this machine holds 54321/54322.
 9. `supabase status -o json` gives the publishable key; `apps/web/e2e/sync.spec.ts` skips
    unless `SUPABASE_ANON_KEY` is exported, so `npm run e2e` stays green without Docker.
+10. A `cd` inside one Bash call persists into the next call in this harness. Absolute paths, or
+    an explicit `cd` back to the repo root, or the second call reads the wrong tree.
+11. `grep -rn` across the repo root from Bash walks `apps/backend/.venv` and `node_modules` and
+    times out; use the Grep tool, or scope the path.
 
 ## What is NOT done, stated plainly
 
@@ -147,6 +217,11 @@ backend has no use for).
   project, and every one of those costs money or a signature. `fly auth whoami` works on this
   machine; nothing was created.
 - **Phase 8 (soft launch)** unstarted.
+- **`supabase/config.toml` has no `[auth.external.google]` stanza**, but `account.ts::linkGoogle`
+  calls `linkIdentity({ provider: 'google' })`. The local stack therefore cannot exercise the
+  Google upgrade path at all — it was only ever tested through email OTP. Found during the audit
+  and left alone (out of that pass's scope); worth a correctness review before Phase 7 wires the
+  cloud project's providers.
 - **Chat register**: her turn now converses and closes with one question; the judge has not
   re-scored chat fixtures since that prompt change.
 - **Floor recall** sits around 60% on generated paraphrases; coercion is the weakest category.
@@ -164,9 +239,12 @@ backend has no use for).
 
 ## Next, in order
 
-1. Verify Phase 5 landed (sync, recovery, account, export, deletion), commit.
-2. Phase 6: compliance pack; legal review; native-reader pass on EN/IT.
-3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, Supabase providers).
+1. Decide on the audit list above. The two dead `assets/` files and the phase scaffolding are
+   free; the `docs/legal/` trim should wait for the lawyer, since that archive is the evidence.
+2. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
+   review.
+3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, Supabase providers,
+   including the Google provider the local config never had).
 4. Phase 8: soft launch ES first.
 5. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
    `supabase db push` for `0002`, and paste the two OTP templates into the project's Auth
@@ -178,7 +256,7 @@ backend has no use for).
   "project": "lei",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-09-01",
+  "updated": "2026-09-02",
   "deadline": null,
   "people": [
     "oav"
@@ -399,6 +477,27 @@ backend has no use for).
   ],
   "nextSteps": [
     {
+      "title": "Take the free half of the 2026-09-02 audit: delete assets/cycle-companion-v15.jsx and assets/support.js (dead copies of the quarry), the dead phase scaffolding in test_model_request.py and test_output_schema.py, the vault vacuity guard in boundaries.test.ts, the eight unused tokens and Chip's unused tone prop",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Audit's second half if wanted: trim supabase/config.toml to the stanzas actually set, stop CI building the web app three times, fold the eleven localStorage try/catch sites into one helper, derive the category and band lists instead of keeping four copies",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Correctness review of the Google upgrade path: supabase/config.toml has no [auth.external.google] stanza, so linkGoogle has never run against the local stack",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P7 Production",
+      "plan": "rebuild"
+    },
+    {
       "title": "Re-score the chat surface with the live eval: task_chat changed after the last judged run (about EUR 2 of Anthropic spend)",
       "est": 1,
       "owner": "oav",
@@ -406,17 +505,31 @@ backend has no use for).
       "plan": "rebuild"
     },
     {
-      "title": "Phase 7: create the cloud resources (Fly ams app, Pages project, Worker, Resend), push 0002 after a db dump, paste the OTP templates, wire the deploy workflows and the spend caps",
-      "est": 3,
-      "owner": "oav",
-      "phase": "P7 Production",
-      "plan": "rebuild"
-    },
-    {
       "title": "Download the Fly.io DPA from the dashboard and archive it in docs/legal/",
       "est": 1,
       "owner": "oav",
       "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Native-reader pass on EN and IT copy and goldens",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Ask the lawyer whether docs/legal/ can hold extracted text plus hashes instead of 4.7 MB of saved vendor pages, then trim if yes",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P6 Compliance pack",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Phase 7: create the cloud resources (Fly ams app, Pages project, Worker, Resend), push 0002 after a db dump, paste the OTP templates, wire the deploy workflows and the spend caps",
+      "est": 3,
+      "owner": "oav",
+      "phase": "P7 Production",
       "plan": "rebuild"
     },
     {
@@ -431,27 +544,6 @@ backend has no use for).
       "est": 1,
       "owner": "oav",
       "phase": "P1 Core, shell, vault, lock",
-      "plan": "rebuild"
-    },
-    {
-      "title": "Phase 5: rekey + recovery screen, CAS sync, 0002_vault_only.sql, Resend SMTP + DPA, email OTP + Google upgrade, export, delete_own_account",
-      "est": 4,
-      "owner": "oav",
-      "phase": "P5 Sync, recovery, account, export, deletion",
-      "plan": "rebuild"
-    },
-    {
-      "title": "Phase 6: compliance pack (dpia v2, art14 memo, for-her page, AI Act memo, privacy, terms, art30, breach), then legal review",
-      "est": 3,
-      "owner": "oav",
-      "phase": "P6 Compliance pack",
-      "plan": "rebuild"
-    },
-    {
-      "title": "Native-reader pass on EN and IT copy and goldens",
-      "est": 1,
-      "owner": "oav",
-      "phase": "P6 Compliance pack",
       "plan": "rebuild"
     }
   ],
@@ -469,6 +561,13 @@ backend has no use for).
       "credits": 0,
       "person": "oav",
       "hours": 4
+    },
+    {
+      "date": "2026-09-02",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2
     }
   ]
 }
