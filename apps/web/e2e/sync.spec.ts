@@ -30,6 +30,7 @@ test.skip(!KEY || KEY === 'e2e', 'needs the local Supabase stack: export SUPABAS
 test.describe.configure({ mode: 'serial' });
 
 const email = `sync-${Date.now()}@lei.test`;
+const googleEmail = `google-${Date.now()}@lei.test`;
 /** Local calendar date `daysAgo` days back, as the app's own clock sees it — a
  *  UTC-derived date is a day out either side of midnight. */
 function iso(daysAgo: number): string {
@@ -158,4 +159,49 @@ test('two phones, one account, one vault', async ({ browser }) => {
 
   await contextA.close();
   await contextB.close();
+});
+
+/**
+ * The Google upgrade, as far as a local stack can take it: the browser really
+ * leaves for Google's authorize URL — which GoTrue only hands out when
+ * `enable_manual_linking` and `[auth.external.google]` are both set — and the
+ * return is picked up in Settings. Google itself is stubbed; there is no test
+ * Google account, and none is needed to prove our two halves.
+ */
+test('the Google upgrade leaves for Google and is finished on the way back', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const context = await browser.newContext();
+  const page = await phone(context);
+  await page.route('https://accounts.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'stub' }));
+
+  await settings(page);
+  await page.getByTestId('account-google').click();
+  await page.waitForURL(/accounts\.google\.com/u, { timeout: 30_000 });
+  expect(page.url(), 'the project has a Google client configured').toContain('client_id=');
+
+  // He backed out at Google. Coming back still anonymous has to say so, in
+  // Settings, instead of dropping him on Today with nothing said.
+  await page.goto('/');
+  await expect(page.getByTestId('account-failed')).toBeVisible({ timeout: 30_000 });
+  // And the mark is spent: the next load is an ordinary one.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: es.settings.account })).toHaveCount(0);
+
+  // The other arm, which is the whole point: a return that did upgrade him owes
+  // the same key work the email path does inline. Email gets us an upgraded
+  // device with a row; a marked return on it must offer the restore rather than
+  // do nothing at all, which is what shipped before.
+  await settings(page);
+  await page.getByTestId('account-email').fill(googleEmail);
+  await page.getByTestId('account-send-code').click();
+  await expect(page.getByTestId('recovery')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('recovery-saved').check();
+  await page.getByTestId('recovery-done').click();
+  await expect(page.getByTestId('sync-status')).toHaveText(es.account.synced, { timeout: 30_000 });
+
+  await page.evaluate(() => sessionStorage.setItem('lei.google', '1'));
+  await page.goto('/');
+  await expect(page.getByTestId('restore')).toBeVisible({ timeout: 30_000 });
+
+  await context.close();
 });

@@ -61,7 +61,41 @@ export async function verifyEmailCode(email: string, token: string): Promise<boo
 }
 
 /**
- * Leaves for Google and comes back to `location.origin` upgraded.
+ * Set before we leave for Google, read once when the redirect lands. The email
+ * upgrade finishes inside one handler; Google's finishes on a fresh page load,
+ * with nothing in memory to say what it was for. Session-scoped: it dies with
+ * the tab, which is also the only place the return can arrive.
+ */
+const PENDING = 'lei.google';
+
+/** Something left for Google and has not come back yet. `App` uses it to land him back in Settings. */
+export function pendingGoogle(): boolean {
+  try {
+    return sessionStorage.getItem(PENDING) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** True once, on the load that came back from Google. Clears the mark. */
+export function takeGoogleReturn(): boolean {
+  if (!pendingGoogle()) return false;
+  try {
+    sessionStorage.removeItem(PENDING);
+  } catch {
+    // unreachable: pendingGoogle() just read it
+  }
+  return true;
+}
+
+/**
+ * Leaves for Google and comes back to `location.origin` upgraded. The key work an
+ * upgrade owes — a code on the first device, a restore on a later one — is Settings'
+ * job on the way back in, which is what the mark is for.
+ *
+ * Needs `enable_manual_linking` and `[auth.external.google]` in the project's auth
+ * config; without either, GoTrue refuses and this returns false rather than leaving.
+ *
  * ponytail: linking only. A Google identity already on his account (a second phone) needs `signInWithOAuth`
  * instead; swap the call when a second device via Google is wanted.
  */
@@ -69,9 +103,16 @@ export async function linkGoogle(): Promise<boolean> {
   const supabase = await client();
   if (!supabase) return false;
   try {
+    sessionStorage.setItem(PENDING, '1');
+  } catch {
+    // storage blocked: the upgrade still lands, the code screen waits for his next tap
+  }
+  try {
     const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: location.origin } });
+    if (error) takeGoogleReturn();
     return !error;
   } catch {
+    takeGoogleReturn();
     return false;
   }
 }

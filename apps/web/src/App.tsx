@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { localToday } from '@lei/core/cycle';
+import { pendingGoogle } from './account';
 import { LANGS, setLang, t, useLang } from './i18n';
 import { lockEnabled, watchIdle } from './lock';
 import { Consent, settleConsent, usePendingConsent, withConsent } from './screens/Consent';
@@ -72,6 +73,12 @@ export function App() {
     const onHash = () => setRoute((prev) => routeFrom(prev));
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Google comes back to the app's root, and the rest of that upgrade — the
+  // recovery code, or the restore on a later phone — happens in Settings.
+  useEffect(() => {
+    if (pendingGoogle()) location.hash = 'settings';
   }, []);
 
   useEffect(() => watchIdle(idleMinutes, () => lockEnabled() && setLocked(true)), [idleMinutes]);

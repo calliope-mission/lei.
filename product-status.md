@@ -65,6 +65,7 @@ EU AI Act designed in. `main` is a quarry, not a base.
 - **2026-08-29 — compliance — Consent bodies are hashed against their versioned documents by a test.** The receipt stores the version and never the text, so the document is the only record of what he saw. Editing the copy without bumping the version now fails the build, because the receipts already collected would otherwise stop meaning what they say.
 - **2026-08-29 — compliance — The privacy claim we cannot make is now a rule with a test on every surface.** `schema.test.ts` already held the content JSON to it; the app's own source and the public page addressed to her were not covered, and the page is new. `signInAnonymously` stays legal in the source — the session is anonymous, her data is not — so the source is checked for the sentence rather than the word.
 - **2026-08-29 — architecture — The local Supabase stack runs on 553xx.** Another project on this machine holds 54321/54322 and the CLI cannot share them. Anonymous sign-ins are on and local tokens are ES256 against the served JWKS, so the Worker's verification is identical in dev and in production.
+- **2026-09-08 — architecture — The Google upgrade was dead in two places, and both were silent.** `linkGoogle` calls `linkIdentity` on the anonymous user, which GoTrue answers `manual_linking_disabled` unless manual linking is on; `supabase/config.toml` had it off and carried no `[auth.external.google]` at all, so the button had never once run. And the return, unlike the email path, arrives as a fresh page load: `afterSignIn` was only ever called from the verify handler, so a Google upgrade landed him with an account, no recovery code, no vault row and no restore offer. A session mark set before leaving is read on the way back, `App` lands him in Settings, and Settings does the same key work the email path does inline. Proven against the real local stack, both with the planted violation and without.
 
 ## Open questions
 
@@ -310,6 +311,12 @@ EU AI Act designed in. `main` is a quarry, not a base.
       "track": "compliance",
       "title": "The privacy claim we cannot make is now a rule with a test on every surface",
       "note": "`schema.test.ts` already held the content JSON to it; the app's own source and the public page addressed to her were not covered, and the page is new. `signInAnonymously` stays legal in the source — the session is anonymous, her data is not — so the source is checked for the sentence rather than the word."
+    },
+    {
+      "date": "2026-09-08",
+      "track": "architecture",
+      "title": "The Google upgrade was dead in two places, and both were silent",
+      "note": "GoTrue refuses `linkIdentity` with `manual_linking_disabled` unless manual linking is on, and `config.toml` had it off with no `[auth.external.google]` stanza, so the button had never run. The return also arrives as a page load, and `afterSignIn` was only called from the email verify handler, so a Google upgrade left an account with no recovery code, no vault row and no restore offer. A session mark carries the return; `App` lands him in Settings and Settings does the same key work."
     },
     {
       "date": "2026-08-29",

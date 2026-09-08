@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import pkg from '../../package.json';
-import { deleteAccount, isUpgraded, linkGoogle, signOut, startEmailUpgrade, verifyEmailCode } from '../account';
+import { deleteAccount, isUpgraded, linkGoogle, signOut, startEmailUpgrade, takeGoogleReturn, verifyEmailCode } from '../account';
 import { LANGS, setLang, t, type Lang, type UiKey } from '../i18n';
 import { disableLock, enrollLock, lockEnabled, lockSupported } from '../lock';
 import { getUser, onAuthChange, type User } from '../session';
@@ -61,8 +61,18 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
   const [warning, setWarning] = useState(false);
 
   useEffect(() => {
-    void getUser().then(setUser);
+    // Back from Google. `verify` calls `afterSignIn` inline; this upgrade
+    // arrives as a page load, so the same call has to be made here or the
+    // account is left with no key work done: no code, no row, no restore.
+    const returned = takeGoogleReturn();
+    void getUser().then((u) => {
+      setUser(u);
+      if (!returned) return;
+      if (isUpgraded(u)) afterSignIn();
+      else setFailed(true);
+    });
     return onAuthChange(setUser);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the mount that may be a return
   }, []);
 
   useEffect(() => {
@@ -266,7 +276,14 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
                     disabled={busy}
                     testId="account-google"
                     onClick={() => {
-                      void linkGoogle();
+                      setBusy(true);
+                      setFailed(false);
+                      // On success the page leaves for Google and never resolves here.
+                      void linkGoogle().then((ok) => {
+                        if (ok) return;
+                        setFailed(true);
+                        setBusy(false);
+                      });
                     }}
                   >
                     {t(lang, 'account.google')}

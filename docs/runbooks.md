@@ -100,12 +100,19 @@ The dependency order is the reverse of the rollback order.
 1. **Supabase.** The project exists (eu-north-1) and still carries the
    predecessor's tables. `supabase link`, `supabase db dump` (keep it),
    `supabase db push` to apply `0002_vault_only.sql`. Then, in the dashboard:
-   turn on anonymous sign-ins, set the site URL, add the Google provider if it
-   is wanted, configure Resend as custom SMTP, and paste both bodies from
-   `supabase/templates/` into Authentication → Emails. **The last one is not
-   optional and its failure is silent**: Supabase's default mail carries a link
-   and no code, the app asks for a code, and sign-in on a second phone simply
-   never completes.
+   turn on anonymous sign-ins, set the site URL, configure Resend as custom
+   SMTP, and paste both bodies from `supabase/templates/` into Authentication →
+   Emails. **The last one is not optional and its failure is silent**:
+   Supabase's default mail carries a link and no code, the app asks for a code,
+   and sign-in on a second phone simply never completes.
+
+   The Google button needs two things, and both fail silently in their own way.
+   Add the Google provider with a real OAuth client (the local config carries a
+   placeholder id so the stack boots), and turn on **manual linking** — the
+   upgrade is `linkIdentity` on an anonymous user, and with manual linking off
+   GoTrue answers `manual_linking_disabled` and the button simply does nothing.
+   Google's own console needs `https://<project>.supabase.co/auth/v1/callback`
+   as an authorised redirect URI.
 2. **Fly.** `flyctl launch --config apps/backend/fly.toml --no-deploy` (region
    `ams`), then `flyctl secrets set ANTHROPIC_API_KEY=… INTERNAL_TOKEN=…`, then
    deploy. Check `/health` before going further.
