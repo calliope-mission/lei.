@@ -10,6 +10,7 @@
  * Under Capacitor this must be swapped for native biometrics:
  * `capacitor://localhost` is not a valid WebAuthn RP ID.
  */
+import { local } from './local';
 
 const STORAGE_KEY = 'lei.lock';
 const TIMEOUT_MS = 60_000;
@@ -20,11 +21,12 @@ const toB64 = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 function storedId(): Uint8Array<ArrayBuffer> | null {
+  const raw = local.get(STORAGE_KEY);
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? fromB64(raw) : null;
+    return fromB64(raw);
   } catch {
-    return null;
+    return null; // a mangled id is no id: the gate stays open rather than jammed
   }
 }
 
@@ -65,6 +67,8 @@ export async function enrollLock(): Promise<boolean> {
       },
     });
     if (!(cred instanceof PublicKeyCredential)) return false;
+    // Deliberately not `local.set`: a write that throws here means the
+    // credential exists and we cannot recognise it, so enrolment failed.
     localStorage.setItem(STORAGE_KEY, toB64(cred.rawId));
     return true;
   } catch {
@@ -93,11 +97,8 @@ export async function unlock(): Promise<boolean> {
 }
 
 export function disableLock(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // storage blocked: there was nothing enrolled to remove
-  }
+  // storage blocked: there was nothing enrolled to remove
+  local.del(STORAGE_KEY);
 }
 
 /**

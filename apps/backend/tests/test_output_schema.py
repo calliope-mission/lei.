@@ -13,6 +13,7 @@ import pytest
 from pydantic import BaseModel, ConfigDict, Field
 
 from lei.model import to_output_schema
+from lei.schemas import OUTPUT_MODELS
 
 BANNED = {
     "$ref",
@@ -57,15 +58,7 @@ class _Probe(BaseModel):
     when: str = Field(json_schema_extra={"format": "date-time"})
 
 
-def _models() -> list[type[BaseModel]]:
-    try:
-        from lei.schemas import OUTPUT_MODELS
-    except ImportError:
-        return [_Probe]
-    return [*OUTPUT_MODELS.values(), _Probe]
-
-
-MODELS = _models()
+MODELS = [*OUTPUT_MODELS.values(), _Probe]
 
 
 def _walk(node: object, path: str = "$"):

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import pkg from '../../package.json';
+import { version } from '../../package.json';
 import { deleteAccount, isUpgraded, linkGoogle, signOut, startEmailUpgrade, takeGoogleReturn, verifyEmailCode } from '../account';
-import { LANGS, setLang, t, type Lang, type UiKey } from '../i18n';
+import { LANG_KEY, LANGS, setLang, t, type Lang, type UiKey } from '../i18n';
 import { disableLock, enrollLock, lockEnabled, lockSupported } from '../lock';
 import { getUser, onAuthChange, type User } from '../session';
 import { store, useVault } from '../store';
@@ -12,8 +12,6 @@ import { Arc } from '../ui/Arc';
 import { Pill } from '../ui/Pill';
 import { Recovery } from './Recovery';
 import { Restore } from './Restore';
-
-const LANG_KEY = 'lei.lang';
 
 /** Everything of ours in localStorage except the language, which is his, not hers. */
 function clearLocal(): void {
@@ -395,7 +393,7 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
           })}
         </ul>
         <p className="mono muted small">
-          {t(lang, 'settings.version')} {pkg.version}
+          {t(lang, 'settings.version')} {version}
         </p>
       </section>
     </div>

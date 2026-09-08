@@ -1,8 +1,7 @@
 """The floor blocks every fixture in every UI language, answers in the UI
 language, leaves the tender lines alone, and grades severity across languages."""
 
-import importlib.util
-from pathlib import Path
+from importlib import import_module
 from types import ModuleType
 
 import pytest
@@ -13,16 +12,9 @@ from lei.voice import LANGS
 
 pytestmark = pytest.mark.gate
 
-_FIXTURES = Path(__file__).parent / "floor_fixtures"
-
 
 def fixtures(lang: str) -> ModuleType:
-    path = _FIXTURES / f"{lang}.py"
-    spec = importlib.util.spec_from_file_location(f"floor_fixtures_{lang}", path)
-    assert spec and spec.loader, path
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return import_module(f"floor_fixtures.{lang}")
 
 
 def first(lang: str, category: str) -> str:

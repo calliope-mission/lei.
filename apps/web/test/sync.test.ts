@@ -253,9 +253,9 @@ describe('the export', () => {
 });
 
 it('seals for the server under the same AAD the device uses', async () => {
-  // Two copies of the string, one in vault.ts and one in codec.ts. If they
-  // ever drift, a pushed blob stops opening on the next device and the
-  // failure looks like a wrong recovery code.
+  // One string, imported by both, but the round trip is what matters: the
+  // device seals with `saveVault` and the server copy must open with the
+  // device key. A drift here reads as a wrong recovery code.
   const { saveVault, loadVault } = await import('../src/vault/vault');
   const { sealForServer } = await import('../src/vault/sync');
   const { decodeSealed, VAULT_AAD } = await import('../src/vault/codec');

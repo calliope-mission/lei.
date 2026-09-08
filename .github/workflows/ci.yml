@@ -26,7 +26,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run lint:py
-      - run: npm run build:web
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web
       - run: npm run e2e
@@ -34,7 +33,8 @@ jobs:
           CI: "1"
       # The shipped CSP, exercised against the real bundle: Pages applies
       # `_headers` and the dev server does not, so nothing else would catch a
-      # policy that blocks the app.
+      # policy that blocks the app. This also stands in for a bare
+      # `build:web` step — it builds first, with production-shaped origins.
       - run: npm run csp
       # The service worker registers only in a production build, so no
       # Playwright suite has one; this is the only place offline is exercised.

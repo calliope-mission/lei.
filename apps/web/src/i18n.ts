@@ -14,6 +14,7 @@ import itBed from '@lei/content/it/bed.json';
 import esChat from '@lei/content/es/chat.json';
 import enChat from '@lei/content/en/chat.json';
 import itChat from '@lei/content/it/chat.json';
+import { local } from './local';
 
 export const LANGS = ['es', 'en', 'it'] as const;
 export type Lang = (typeof LANGS)[number];
@@ -53,27 +54,21 @@ export function t(lang: Lang, key: UiKey, vars?: Vars): string {
   return text.replace(/\{(\w+)\}/gu, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
-const LANG_KEY = 'lei.lang';
+export const LANG_KEY = 'lei.lang';
 const isLang = (v: unknown): v is Lang => (LANGS as readonly unknown[]).includes(v);
 
 export function readLang(): Lang {
-  try {
-    const stored = localStorage.getItem(LANG_KEY);
-    if (isLang(stored)) return stored;
-  } catch {
-    // storage blocked: fall through to the browser language
-  }
+  // storage blocked: falls through to the browser language
+  const stored = local.get(LANG_KEY);
+  if (isLang(stored)) return stored;
   const nav = navigator.language.slice(0, 2).toLowerCase();
   return isLang(nav) ? nav : 'en';
 }
 
 export function saveLang(lang: Lang): void {
   if (typeof document !== 'undefined') document.documentElement.lang = lang;
-  try {
-    localStorage.setItem(LANG_KEY, lang);
-  } catch {
-    // storage blocked: the choice lives for this session only
-  }
+  // storage blocked: the choice lives for this session only
+  local.set(LANG_KEY, lang);
 }
 
 // One language for the whole tree, without threading it through every screen.

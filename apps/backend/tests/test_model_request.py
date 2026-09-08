@@ -6,59 +6,24 @@ support the effort parameter"). Every test had passed, because every test
 handed the pipeline a double. The request body is what a 400 is made of, so
 it gets its own test per model.
 
-Specs come from ``lei.prompts.build_prompt`` when that module exists, so a new
-kind cannot skip this file; until then two local doubles stand in.
+Specs come from ``lei.prompts.build_prompt``, so a new kind cannot skip this file.
 """
 
-from dataclasses import dataclass
-
 import pytest
-from pydantic import BaseModel, ConfigDict, Field
 
 from lei.model import FALLBACK_BETA, is_claude5, request_body
+from lei.prompts import build_prompt
+from lei.schemas import (
+    ChatRequest,
+    CycleContext,
+    ExtractRequest,
+    PersonalContext,
+    PortraitRequest,
+    TipRequest,
+)
 
 
-class _Out(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    text: str = Field(max_length=10)
-
-
-@dataclass(frozen=True)
-class _Spec:
-    kind: str
-    lang: str
-    model: str
-    effort: str | None
-    max_tokens: int
-    system: str
-    user: str
-    schema: type[BaseModel]
-    cache: bool
-
-
-def _double_specs() -> list[tuple[str, object]]:
-    return [
-        ("tip", _Spec("tip", "es", "claude-opus-5", "medium", 400, "SYS", "USER", _Out, True)),
-        (
-            "extract",
-            _Spec("extract", "es", "claude-haiku-4-5", None, 600, "SYS", "USER", _Out, False),
-        ),
-    ]
-
-
-def _real_specs() -> list[tuple[str, object]] | None:
-    try:
-        from lei.prompts import build_prompt
-        from lei.schemas import (
-            ChatRequest,
-            CycleContext,
-            ExtractRequest,
-            PersonalContext,
-            PortraitRequest,
-            TipRequest,
-        )
-    except ImportError:
-        return None
+def _specs() -> list[tuple[str, object]]:
     personal = PersonalContext(name=None, portrait=None, observations=[], closedTopics=[])
     cycle = CycleContext(day=12, phase="follicular", band="follicular", late=False, stale=False)
     reqs = [
@@ -79,10 +44,6 @@ def _real_specs() -> list[tuple[str, object]] | None:
         PortraitRequest(kind="portrait", lang="es", personal=personal),
     ]
     return [(r.kind, build_prompt(r)) for r in reqs]
-
-
-def _specs() -> list[tuple[str, object]]:
-    return _real_specs() or _double_specs()
 
 
 SPECS = _specs()
@@ -159,8 +120,5 @@ def test_is_claude5_does_not_match_haiku_4_5() -> None:
     assert not is_claude5("claude-opus-4-8")
 
 
-def test_real_prompts_cover_four_kinds() -> None:
-    real = _real_specs()
-    if real is None:
-        pytest.skip("lei.prompts not present yet; ran on doubles")
-    assert sorted(k for k, _ in real) == ["chat", "extract", "portrait", "tip"]
+def test_prompts_cover_four_kinds() -> None:
+    assert sorted(k for k, _ in SPECS) == ["chat", "extract", "portrait", "tip"]

@@ -6,8 +6,9 @@ import type { Sealed } from './crypto';
  * nowhere else.
  *
  * `VAULT_AAD` is the string every vault blob is sealed under, on the device
- * and on the server alike; `vault.ts` keeps its own copy and `sync.test.ts`
- * pins the two equal by round-tripping a blob through `loadVault()`.
+ * and on the server alike. It lives here only: a second copy that drifts
+ * stops a pushed blob opening on the next device, and the failure looks
+ * like a wrong recovery code.
  */
 
 export const VAULT_AAD = 'lei.vault.v1';

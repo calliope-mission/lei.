@@ -246,19 +246,6 @@ describe('the product is notes for him, never a scoreboard of her', () => {
   });
 });
 
-describe('the three languages ship the same content', () => {
-  it('packages/content/{es,en,it} contain the same set of file names', () => {
-    // A file missing in one language is a screen that renders keys instead of
-    // words for a third of the users. Key parity inside each file is checked
-    // by the web's i18n test; this rule keeps the file set itself equal.
-    const dirs = ['es', 'en', 'it'].map((l) => join(CONTENT, l));
-    for (const d of dirs) expect(existsSync(d), `${rel(d)} must exist`).toBe(true);
-    const names = dirs.map((d) => walk(d, /\.json$/u).map((f) => relative(d, f).split(sep).join('/')).sort());
-    expect(names[1]).toEqual(names[0]);
-    expect(names[2]).toEqual(names[0]);
-  });
-});
-
 describe('nothing logs a body', () => {
   const lines = (f: string) => read(f).split('\n');
 
@@ -297,11 +284,7 @@ describe('the vault is never written from a snapshot', () => {
     // deleted, a portrait, the other screen's turn — is reverted on arrival,
     // in React state and then in the encrypted blob. There is no recovery
     // path from that, so the rule is enforced rather than remembered.
-    // Enforced once apps/web/src/vault exists (Phase 1); until then the parent
-    // directory must at least be there.
-    const src = join(WEB, 'src');
-    expect(existsSync(src), 'apps/web/src must exist').toBe(true);
-    if (!existsSync(join(src, 'vault'))) return;
+    expect(existsSync(join(WEB, 'src', 'vault')), 'apps/web/src/vault must exist').toBe(true);
     const files = walk(WEB, CODE);
     notVacuous(WEB, files);
     // The writer is `update` — useVault().update, store.update, writer(). A

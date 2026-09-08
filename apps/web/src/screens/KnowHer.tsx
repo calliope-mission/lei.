@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { toEpochDay, type IsoDate } from '@lei/core/cycle';
 import { cycleContextOf, errorKey, generate, personalContextOf, type AiErrorCode } from '../api';
 import { corpus, t, type Lang } from '../i18n';
+import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
+import { CategorySchema } from '@lei/core/wire';
 import type { Category, Observation, Turn } from '../vault/vault';
 import { Arc } from '../ui/Arc';
 import { AiChip, Chip } from '../ui/Chip';
@@ -10,25 +12,18 @@ import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
 import { ensureConsent } from './Consent';
 
-const CATEGORIES: readonly Category[] = ['general', 'food', 'music', 'series', 'events', 'surprises', 'memes', 'phrases'];
+const CATEGORIES: readonly Category[] = CategorySchema.options;
 const HISTORY = 8;
 /** The literal the skip button sends; `extract` answers it with `closeTopic`. */
 const SKIP = '(skip)';
 
 const NOTE_KEY = 'lei.storageNoteSeen';
 function noteSeen(): boolean {
-  try {
-    return localStorage.getItem(NOTE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return local.get(NOTE_KEY) === '1';
 }
 function markNoteSeen(): void {
-  try {
-    localStorage.setItem(NOTE_KEY, '1');
-  } catch {
-    // storage blocked: shown again next time, which is the safe direction
-  }
+  // storage blocked: shown again next time, which is the safe direction
+  local.set(NOTE_KEY, '1');
 }
 
 const turn = (role: Turn['role'], text: string): Turn => ({ id: crypto.randomUUID(), role, text, at: new Date().toISOString() });

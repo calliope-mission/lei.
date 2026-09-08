@@ -3,6 +3,7 @@ import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/c
 import { markShown, pick } from '@lei/core/rotation';
 import { cycleContextOf, errorKey, generate, personalContextOf, type AiResult } from '../api';
 import { corpus, t, type Lang } from '../i18n';
+import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
 import { Arc } from '../ui/Arc';
 import { Card } from '../ui/Card';
@@ -26,9 +27,9 @@ interface Shown {
 }
 
 function readShown(): Shown | null {
+  const raw = local.get(SHOWN_KEY);
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(SHOWN_KEY);
-    if (!raw) return null;
     const s = JSON.parse(raw) as Partial<Shown>;
     if (typeof s.day !== 'string' || !(BANDS as readonly unknown[]).includes(s.band) || !Array.isArray(s.ids)) return null;
     return s as Shown;
@@ -38,12 +39,9 @@ function readShown(): Shown | null {
 }
 
 function writeShown(s: Shown | null): void {
-  try {
-    if (s) localStorage.setItem(SHOWN_KEY, JSON.stringify(s));
-    else localStorage.removeItem(SHOWN_KEY);
-  } catch {
-    // storage blocked: the rotation forgets today, which only risks a repeat
-  }
+  // storage blocked: the rotation forgets today, which only risks a repeat
+  if (s) local.set(SHOWN_KEY, JSON.stringify(s));
+  else local.del(SHOWN_KEY);
 }
 
 const moveIds = (lang: Lang, band: Band) => corpus[lang].moves.filter((m) => m.band === band).map((m) => m.id);
@@ -54,19 +52,10 @@ const moveIds = (lang: Lang, band: Band) => corpus[lang].moves.filter((m) => m.b
  * the list starts over. A band name, nothing of hers.
  */
 const TIPS_BAND_KEY = 'lei.tipsBand';
-function readTipsBand(): string | null {
-  try {
-    return localStorage.getItem(TIPS_BAND_KEY);
-  } catch {
-    return null;
-  }
-}
+const readTipsBand = (): string | null => local.get(TIPS_BAND_KEY);
 function writeTipsBand(band: Band): void {
-  try {
-    localStorage.setItem(TIPS_BAND_KEY, band);
-  } catch {
-    // storage blocked: the list is reset on the next ask, which only costs variety
-  }
+  // storage blocked: the list is reset on the next ask, which only costs variety
+  local.set(TIPS_BAND_KEY, band);
 }
 
 const TIP_CAP = 12;

@@ -1,6 +1,7 @@
 import type { IsoDate } from '@lei/core/cycle';
 import type { RotationState } from '@lei/core/rotation';
 import type { Category, Observation } from '@lei/core/wire';
+import { VAULT_AAD } from './codec';
 import { decrypt, encrypt, type Sealed } from './crypto';
 import { BLOB_ID, KEY_ID, deviceKey, forgetKey, idb } from './idb';
 
@@ -52,7 +53,6 @@ export interface Vault {
 }
 
 export const CHAT_CAP = 200;
-const AAD = 'lei.vault.v1';
 
 export const EMPTY_VAULT: Vault = {
   schema: 1,
@@ -97,7 +97,7 @@ export async function loadVault(): Promise<{ vault: Vault; readable: boolean }> 
   }
   if (!blob) return { vault: freshVault(), readable: true };
   try {
-    const parsed = await decrypt<Partial<Vault>>(await deviceKey(), AAD, blob);
+    const parsed = await decrypt<Partial<Vault>>(await deviceKey(), VAULT_AAD, blob);
     unreadable = false;
     return { vault: { ...EMPTY_VAULT, ...parsed, schema: 1 }, readable: true };
   } catch {
@@ -111,7 +111,7 @@ export async function saveVault(vault: Vault): Promise<boolean> {
   if (unreadable) return false;
   try {
     const pruned = vault.chat.length > CHAT_CAP ? { ...vault, chat: vault.chat.slice(-CHAT_CAP) } : vault;
-    const sealed = await encrypt(await deviceKey(), AAD, pruned);
+    const sealed = await encrypt(await deviceKey(), VAULT_AAD, pruned);
     await idb('readwrite', (s) => s.put(sealed, BLOB_ID));
     return true;
   } catch {

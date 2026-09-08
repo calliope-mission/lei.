@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { readLang } from '../i18n';
+import { local } from '../local';
 import { getClient, getUser } from '../session';
 import type { VaultStore } from '../store';
 import { VAULT_AAD, decodeSealed, encodeSealed } from './codec';
@@ -50,12 +51,8 @@ export interface SyncSnapshot {
 }
 
 function storedVersion(): number | null {
-  try {
-    const raw = localStorage.getItem(VERSION_KEY);
-    return raw === null ? null : Number(raw);
-  } catch {
-    return null;
-  }
+  const raw = local.get(VERSION_KEY);
+  return raw === null ? null : Number(raw);
 }
 
 let snap: SyncSnapshot = { status: 'off', version: storedVersion() };
@@ -78,12 +75,9 @@ export const readVersion = (): number | null => snap.version;
 export const readStatus = (): SyncStatus => snap.status;
 
 export function writeVersion(version: number | null): void {
-  try {
-    if (version === null) localStorage.removeItem(VERSION_KEY);
-    else localStorage.setItem(VERSION_KEY, String(version));
-  } catch {
-    // storage blocked: sync lives for this session only
-  }
+  // storage blocked: sync lives for this session only
+  if (version === null) local.del(VERSION_KEY);
+  else local.set(VERSION_KEY, String(version));
   // A version arriving is the moment sync turns on, and at that moment this
   // device is equal to the server by construction: `issueCode` just wrote the
   // row, or a pull or restore just merged it. Leaving the line on "off" until

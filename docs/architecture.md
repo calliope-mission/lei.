@@ -76,7 +76,7 @@ packages/content/{es,en,it}/ ui.json phases.json moves.json bed.json chat.json c
 apps/web/                    Vite 7 + React 19 + TS, PWA, Capacitor-ready (no SSR, no Node APIs)
   src/screens/{Today,Cycle,KnowHer,Settings,Lock,Consent,Disclosure}.tsx
   src/ui/{Dial,Ring,Arc,Pill,Chip,Card,Wordmark,Sheet,Tabs}.tsx
-  src/vault/{crypto,idb,vault,sync,recovery,export}.ts  src/{api,session,lock,i18n}.ts
+  src/vault/{crypto,codec,idb,vault,sync,recovery,export}.ts  src/{api,session,lock,i18n,local}.ts
   src/styles/{tokens.css,app.css}  public/{manifest.webmanifest,fonts/,icons/,_headers,for-her/}
 apps/gateway/src/{index,auth,quota}.ts  wrangler.toml   (Durable Object `Quota`)
 apps/backend/                uv, FastAPI; Dockerfile (context = repo root); fly.toml

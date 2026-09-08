@@ -13,29 +13,15 @@ No clock, no randomness: the matrix is a pure function.
 """
 
 from dataclasses import dataclass
+from typing import get_args
 
-# Mirrors packages/core/src/wire.ts; lei.schemas is the validating copy.
-CATEGORIES: tuple[str, ...] = (
-    "general",
-    "food",
-    "music",
-    "series",
-    "events",
-    "surprises",
-    "memes",
-    "phrases",
-)
-ATTRIBUTIONS: tuple[str, ...] = ("said", "inferred")
-BANDS: tuple[str, ...] = (
-    "menstrual",
-    "follicular",
-    "ovulation",
-    "luteal-early",
-    "luteal-late",
-    "late",
-    "stale",
-    "any",
-)
+from lei.schemas import Attribution, Band, Category
+
+# From the validating copy, so a new band or category cannot be evaluated
+# against a list that has not heard of it. `wire.ts` is the other half.
+CATEGORIES: tuple[str, ...] = get_args(Category)
+ATTRIBUTIONS: tuple[str, ...] = get_args(Attribution)
+BANDS: tuple[str, ...] = get_args(Band)
 
 # A representative (day, phase) per band, so the cycle context is coherent.
 _CYCLE: dict[str, tuple[int | None, str | None]] = {

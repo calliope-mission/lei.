@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { localToday } from '@lei/core/cycle';
 import { pendingGoogle } from './account';
 import { LANGS, setLang, t, useLang } from './i18n';
+import { local } from './local';
 import { lockEnabled, watchIdle } from './lock';
 import { Consent, settleConsent, usePendingConsent, withConsent } from './screens/Consent';
 import { Cycle } from './screens/Cycle';
@@ -36,12 +37,9 @@ function routeFrom(prev: Route | null): Route {
 const IDLE_KEY = 'lei.lockIdle';
 const IDLE_DEFAULT = 2;
 function readIdle(): number {
-  try {
-    const n = Number(localStorage.getItem(IDLE_KEY));
-    return n >= 1 ? n : IDLE_DEFAULT;
-  } catch {
-    return IDLE_DEFAULT;
-  }
+  // Number(null) is 0, so a missing or blocked key takes the default.
+  const n = Number(local.get(IDLE_KEY));
+  return n >= 1 ? n : IDLE_DEFAULT;
 }
 
 /** Today's date, refreshed when the tab comes back and once a minute, so midnight is noticed. */
@@ -90,11 +88,8 @@ export function App() {
 
   const saveIdle = (n: number) => {
     setIdleMinutes(n);
-    try {
-      localStorage.setItem(IDLE_KEY, String(n));
-    } catch {
-      // storage blocked: the default returns next open
-    }
+    // storage blocked: the default returns next open
+    local.set(IDLE_KEY, String(n));
   };
 
   if (!disclosed) return <Disclosure lang={lang} onDone={() => setDisclosed(true)} />;

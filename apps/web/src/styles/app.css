@@ -140,7 +140,7 @@ main {
   min-height: var(--tap);
   font-size: var(--size-ui-13);
   font-weight: var(--weight-medium);
-  color: var(--clay); /* --cream-40 on ink is 3.5:1; clay reads at 6.4:1 */
+  color: var(--clay); /* cream at 40% on ink is 3.5:1; clay reads at 6.4:1 */
   text-decoration: none;
   border-radius: var(--radius-pill);
 }
@@ -333,18 +333,6 @@ main {
   font-size: var(--size-ui-12);
   text-transform: lowercase;
   vertical-align: middle;
-}
-.chip-ember {
-  background: var(--chip-ember-bg);
-  color: var(--chip-ember-fg);
-}
-.chip-gold {
-  background: var(--chip-gold-bg);
-  color: var(--chip-gold-fg);
-}
-.chip-oxblood {
-  background: var(--chip-oxblood-bg);
-  color: var(--chip-oxblood-fg);
 }
 .chip-ai {
   font-size: var(--size-mono-11);
