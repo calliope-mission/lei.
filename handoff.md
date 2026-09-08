@@ -1,6 +1,8 @@
 # Handoff — `lei.`
 
-Last session: 2026-09-02, a read-only over-engineering audit. **No code changed.** Phases 0–6's
+Last session: 2026-09-08, the Google upgrade path. It had never worked, in two independent ways,
+and both failed silently; both are fixed and proven against the real local stack. The 2026-09-02
+over-engineering audit below is still findings only — nothing from it has been applied. Phases 0–6's
 code is done; what is left before a real user is paperwork, accounts and a lawyer. OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
@@ -78,6 +80,19 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   virtual authenticator: it enrols, gates, and **stays shut when verification is refused**;
   `watchIdle` is unit-tested; and "the lock is a gate, not a key" is now a boundary rule —
   nothing under `src/vault` imports it.
+
+- `a52ef9c` The Google upgrade, 2026-09-08 — it had never once run: `linkGoogle` calls
+  `linkIdentity` on the anonymous user, which GoTrue refuses with `manual_linking_disabled` unless
+  manual linking is on, and `supabase/config.toml` had it off with no `[auth.external.google]`
+  stanza at all. And the return did nothing: the email upgrade finishes inside one handler, which
+  is where `afterSignIn` was called from, while Google's finishes as a fresh page load — so an
+  upgrade through Google left him with an account and no recovery code, no vault row and no
+  restore offer on a later phone. A session mark set before leaving is read on the way back, `App`
+  lands him in Settings, and Settings does the same key work the email path does inline; the
+  button also reports the failure it had been swallowing. One e2e test covers both arms against
+  the real stack, and was watched to fail with `takeGoogleReturn` planted to return false. The
+  authorize endpoint was probed directly both ways. `docs/runbooks.md` now names the two dashboard
+  settings Phase 7 needs, because each fails in its own quiet way.
 
 **Phase 6's remaining half is not code**: the ZDR confirmation from Anthropic, the Fly.io DPA
 (dashboard-only download), a native-reader pass on the EN and IT copy, and the legal review
@@ -209,6 +224,11 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
     an explicit `cd` back to the repo root, or the second call reads the wrong tree.
 11. `grep -rn` across the repo root from Bash walks `apps/backend/.venv` and `node_modules` and
     times out; use the Grep tool, or scope the path.
+12. `supabase start` began failing on `supabase_analytics_lei container is not ready: unhealthy`
+    partway through 2026-09-08, after three clean starts the same day. Logflare boots and logs
+    normally; only its health check times out, and the CLI then tears the whole stack down.
+    `supabase start -x logflare,vector` works every time. Nothing in this repo reads Logflare —
+    it is the Studio log viewer — so `[analytics] enabled = false` is the other way out.
 
 ## What is NOT done, stated plainly
 
@@ -217,11 +237,12 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
   project, and every one of those costs money or a signature. `fly auth whoami` works on this
   machine; nothing was created.
 - **Phase 8 (soft launch)** unstarted.
-- **`supabase/config.toml` has no `[auth.external.google]` stanza**, but `account.ts::linkGoogle`
-  calls `linkIdentity({ provider: 'google' })`. The local stack therefore cannot exercise the
-  Google upgrade path at all — it was only ever tested through email OTP. Found during the audit
-  and left alone (out of that pass's scope); worth a correctness review before Phase 7 wires the
-  cloud project's providers.
+- **The Google path is now exercisable locally but never completes a real Google sign-in**:
+  the provider carries placeholder credentials so the stack boots, and the e2e stubs
+  `accounts.google.com`. What is proven is our two halves — the authorize URL is issued, and the
+  return is finished in Settings. A real round trip waits for a Google OAuth client at Phase 7.
+  `linkGoogle` is still linking only: a second phone whose account already carries the Google
+  identity needs `signInWithOAuth`, which is the standing `ponytail:` marker in `account.ts`.
 - **Chat register**: her turn now converses and closes with one question; the judge has not
   re-scored chat fixtures since that prompt change.
 - **Floor recall** sits around 60% on generated paraphrases; coercion is the weakest category.
@@ -243,8 +264,9 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
    free; the `docs/legal/` trim should wait for the lawyer, since that archive is the evidence.
 2. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
    review.
-3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, Supabase providers,
-   including the Google provider the local config never had).
+3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
+   settings the Google button depends on — the provider with a real OAuth client, and manual
+   linking on; `docs/runbooks.md` § 4 has both).
 4. Phase 8: soft launch ES first.
 5. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
    `supabase db push` for `0002`, and paste the two OTP templates into the project's Auth
@@ -256,7 +278,7 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
   "project": "lei",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-09-02",
+  "updated": "2026-09-09",
   "deadline": null,
   "people": [
     "oav"
@@ -429,6 +451,10 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
         {
           "date": "2026-09-01",
           "text": "The lock is a gate, not a key, enforced as a boundary rule: nothing under src/vault imports it. A lock woven into key derivation would turn a changed passcode into lost notes"
+        },
+        {
+          "date": "2026-09-08",
+          "text": "The Google upgrade needs manual linking on and a provider stanza, and its return is a page load: the mark set before leaving is what makes Settings do the key work the email path does inline"
         }
       ]
     },
@@ -491,13 +517,6 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
       "plan": "rebuild"
     },
     {
-      "title": "Correctness review of the Google upgrade path: supabase/config.toml has no [auth.external.google] stanza, so linkGoogle has never run against the local stack",
-      "est": 1,
-      "owner": "oav",
-      "phase": "P7 Production",
-      "plan": "rebuild"
-    },
-    {
       "title": "Re-score the chat surface with the live eval: task_chat changed after the last judged run (about EUR 2 of Anthropic spend)",
       "est": 1,
       "owner": "oav",
@@ -526,7 +545,7 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
       "plan": "rebuild"
     },
     {
-      "title": "Phase 7: create the cloud resources (Fly ams app, Pages project, Worker, Resend), push 0002 after a db dump, paste the OTP templates, wire the deploy workflows and the spend caps",
+      "title": "Phase 7: create the cloud resources (Fly ams app, Pages project, Worker, Resend), push 0002 after a db dump, paste the OTP templates, turn on manual linking and add the Google provider with a real OAuth client, wire the deploy workflows and the spend caps",
       "est": 3,
       "owner": "oav",
       "phase": "P7 Production",
@@ -564,6 +583,13 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
     },
     {
       "date": "2026-09-02",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2
+    },
+    {
+      "date": "2026-09-08",
       "model": "opus-5",
       "credits": 0,
       "person": "oav",
