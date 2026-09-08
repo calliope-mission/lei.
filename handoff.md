@@ -1,8 +1,9 @@
 # Handoff — `lei.`
 
-Last session: 2026-09-08, the Google upgrade path. It had never worked, in two independent ways,
-and both failed silently; both are fixed and proven against the real local stack. The 2026-09-02
-over-engineering audit below is still findings only — nothing from it has been applied. Phases 0–6's
+Last session: 2026-09-09, the over-engineering audit applied. It had sat as findings for a week;
+OAV's call was all of it except `docs/legal/`, which waits for the lawyer. About 1,700 lines went,
+four findings were rejected on inspection, and every gate was re-run — including the two Playwright
+sync specs against the real local Supabase, which is what proves the vault change. Phases 0–6's
 code is done; what is left before a real user is paperwork, accounts and a lawyer. OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
@@ -93,6 +94,8 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   the real stack, and was watched to fail with `takeGoogleReturn` planted to return false. The
   authorize endpoint was probed directly both ways. `docs/runbooks.md` now names the two dashboard
   settings Phase 7 needs, because each fails in its own quiet way.
+- `ab4fad4` The audit, 2026-09-09 — see the section below for what was applied and what was
+  rejected. Nothing user-facing changed; the one new file is `apps/web/src/local.ts`.
 
 **Phase 6's remaining half is not code**: the ZDR confirmation from Anthropic, the Fly.io DPA
 (dashboard-only download), a native-reader pass on the EN and IT copy, and the legal review
@@ -135,70 +138,73 @@ backend has no use for).
   date or portrait (Phase 3, `test_prompts.py`).
 - `packages/core` reads no clock and no environment except `cycle/date.ts`.
 
-## The 2026-09-02 audit — findings only, nothing applied
+## The 2026-09-02 audit — applied 2026-09-09, `ab4fad4`
 
-A repo-wide over-engineering pass (`/ponytail-audit`, two sweeps) over all 279 tracked files.
-Nothing was changed; this is the list, ranked by size, so the next session can take it or leave it.
-The honest headline is that the codebase is lean: **every dependency in all four manifests is
-imported and used, and there is no dead dependency to remove.** What there is, is dead weight
-around the edges.
+The headline from the audit stands and is worth repeating: **every dependency in all four manifests
+is imported and used, and no dependency was removed.** What went was dead weight around the edges,
+about 1,700 lines and one file.
 
-Worth doing, biggest first:
+Applied:
 
-1. **`assets/cycle-companion-v15.jsx` (1,252 lines) and `assets/support.js` (1,603 lines) are
-   dead.** Neither is referenced by any import, script, test or config in the rebuild, and both
-   are the same bytes as `../LEI-main/assets/` modulo CRLF (76,087 vs 74,835 = exactly 1,252
-   newlines; 59,650 vs 58,047 = exactly 1,603). `support.js` is generated dc-runtime whose only
-   consumer is one `<script src>` in the brand guide. CLAUDE.md already says the quarry is where
-   the prototype lives. Keep `Lei - Brand Guide.dc.html` — `docs/brand.md` and `tokens.css` name
-   it as the source of record.
-2. **`docs/legal/` is 4.7 MB of saved vendor pages** carrying 10–109 `<script>` tags of vendor
-   app JS each (the Anthropic retention page alone is 686 KB / 109 scripts). The evidentiary need
-   is text plus retrieval date plus the hash already recorded. Extracted text would be ~50 KB.
-   Check with the lawyer before trimming — this is the archive that backs the Art. 28 position.
-3. **`supabase/config.toml` is 426 lines of `supabase init` boilerplate** (225 comment lines),
-   carrying `[auth.sms]`, `[auth.sms.twilio]`, `[auth.mfa*]`, `[auth.external.apple]`,
-   `[auth.web3.solana]`, `[auth.third_party.{firebase,auth0,aws_cognito,clerk}]`,
-   `[auth.oauth_server]`, `[storage.{s3_protocol,analytics,vector}]`, `[realtime]`,
-   `[edge_runtime]`, `[analytics]`, `[experimental.pgdelta]` — every one `enabled = false`, which
-   is also the default. Keep the ~15 stanzas actually set.
-4. **Phase scaffolding that outlived its phase.** `tests/test_model_request.py` still carries a
-   local `_Spec` dataclass duplicating `PromptSpec`, `_double_specs()`, an `_specs()` fallback, a
-   `try/except ImportError` around `lei.prompts` and a `pytest.skip("lei.prompts not present
-   yet")` — none of it can execute since Phase 3. Same dead `except ImportError` in
-   `test_output_schema.py:59`. And `tests/boundaries.test.ts:304` has
-   `if (!existsSync(join(src, 'vault'))) return;` — a Phase 1 guard that is now a vacuity hole in
-   the one file whose stated doctrine is that no rule may pass by scanning nothing.
-5. **CI builds the web app three times per run** — `npm run build:web` at `ci.yml:29`, then
-   `buildWeb(ROOT)` inside `csp_check.mjs`, then again inside `offline_check.mjs`. The last two
-   are byte-identical (same `BUILD_ENV`). Build once, skip when `dist/` is fresh.
-6. **`Chip`'s `tone` prop is never passed** at either call site; cutting it also kills
-   `.chip-ember/.chip-gold/.chip-oxblood` and their six tokens.
-7. **Eight tokens are defined and referenced by no rule**: `--ring-gradient`, `--cream-40` (only
-   named in a comment explaining why it fails contrast), `--size-mono-34`, `--size-serif-58`,
-   `--size-serif-28`, `--size-ui-28`, `--track-24`, `--track-16`.
-8. **Eleven `localStorage` read/write sites across seven files**, each with its own try/catch and
-   comment (~66 lines). One `local.get/set/del` module of ~12 lines.
-9. **The category and band lists exist in four places**: `wire.ts`, `schemas.py`,
-   `evals/personas.py:18-40` (three bare tuples) and `screens/KnowHer.tsx:13`. `get_args(Category)`
-   and `CategorySchema.options` already give them.
-10. Smaller: `packages/core/src/index.ts` (the bare `@lei/core` barrel has zero importers — all 14
-    imports use a subpath); `ui/Arc.tsx` (a module and four import lines for `<hr class="arc">`);
-    the three 8-line `__init__.py` lang-module wrappers; `vault.ts`'s private `AAD` and `hex()`
-    duplicating `codec.ts`'s exports plus the test that exists only to pin them equal;
-    `boundaries.test.ts:249-260` duplicating `parity.test.ts:34`; `Settings.tsx` importing the
-    whole `package.json` to render a version permanently `"0.0.0"`; `docker-compose.yml` running
-    what `npm run dev:backend` already runs; `test_floor.py:166` hand-rolling
-    `spec_from_file_location` where `importlib.import_module` would do; the axe pass running
-    3 langs x 3 tabs on a DOM that only differs in string content.
+- `assets/cycle-companion-v15.jsx` deleted — zero importers, byte-identical to `../LEI-main/assets/`
+  modulo CRLF. The quarry is where the prototype lives.
+- `supabase/config.toml` 437 -> 225 lines. Twenty-one `supabase init` stanzas went whose every key
+  was the upstream default and whose feature this project does not use: `sms`, `sms.twilio`, the
+  three `mfa`, `external.apple`, `web3.solana`, the four `third_party`, `oauth_server`, `api.tls`,
+  `db.network_restrictions`, `realtime`, the three `storage` sub-stanzas, `edge_runtime`, both
+  `experimental`. Every stanza carrying a shifted 553xx port or a value we set was kept. Verified
+  three ways: the effective key list before and after is deletions only, the stack was stopped and
+  restarted on the trimmed file, and `/auth/v1/authorize?provider=google` still issues its redirect.
+- Phase scaffolding: `test_model_request.py` lost `_Spec`, `_double_specs()`, the `_specs()`
+  fallback and the `try/except ImportError` (166 -> 124 lines); `test_output_schema.py` lost the
+  same dead `except ImportError`; `test_floor.py` uses `import_module` instead of a hand-rolled
+  `spec_from_file_location`.
+- `tests/boundaries.test.ts` lost `if (!existsSync(join(src, 'vault'))) return;` — a Phase 1 guard
+  that had turned into a vacuity hole in the one file whose doctrine is that no rule may pass by
+  scanning nothing. It asserts the directory instead. It also lost the content-file-set rule, which
+  `packages/content/parity.test.ts` already states. 16 rules -> 15.
+- CI builds the web app twice, not three times. The bare `build:web` step went: `npm run csp` builds
+  first, and with production-shaped origins, which is the more realistic of the two builds.
+- `Chip`'s `tone` prop (never passed at either call site) with `.chip-{ember,gold,oxblood}` and
+  their six tokens, plus the eight tokens no rule referenced.
+- **`apps/web/src/local.ts`** — `local.get/set/del`, a blocked store reads empty and writes nothing.
+  Eleven `localStorage` sites with a try/catch each now route through it. Two keep their own on
+  purpose: the lock's enrolment write, where a throw means the credential exists and we cannot
+  recognise it, so `false` is the honest answer, and the Settings sweep over `Object.keys`. The
+  guards around `fromB64` and `JSON.parse` stayed — those never were storage guards.
+- `evals/personas.py` derives CATEGORIES/ATTRIBUTIONS/BANDS with `get_args` from `lei.schemas`;
+  `KnowHer.tsx` derives its list from `CategorySchema.options`. Four copies down to the two that
+  validate.
+- One `VAULT_AAD`, imported by `vault.ts` rather than held twice. The round-trip test stays — it
+  proves the seal, which is the part that matters.
+- Smaller: the `@lei/core` barrel and its `"."` export (all fourteen imports use a subpath);
+  `Settings.tsx` imports `version` rather than the whole `package.json`, so Vite can shake it, and
+  takes `LANG_KEY` from `i18n` rather than keeping a second copy of the string.
 
-Total if all of it went: about **-3,400 lines and -4.6 MB, and no dependency removed.**
+**Five findings were rejected on inspection. Do not re-apply them:**
 
-Deliberately **not** cut, and the next session should not "tidy" them: the eval harness (~2,400
-lines) is gated in CI and earns it; `schema.test.ts`'s 50-line JSON Schema checker is the right
-call over pulling in ajv; the zod/pydantic wire mirror is a real two-language boundary and
-`AiResponseSchema` validates untrusted input; the five `ponytail:` markers in `account.ts`,
-`idb.ts`, `recovery.ts` and `sync.ts` are logged deferrals, not oversights.
+1. `assets/support.js` is **not** dead. It is the dc-runtime the brand guide loads
+   (`<script src="./support.js">`), and the guide is what `CLAUDE.md` calls the source of record on
+   any visual question. Without it `<helmet>` is never hoisted and `<x-dc>` is an unknown element.
+2. `vault.ts`'s private `hex()` is **not** a duplicate of `codec.ts`'s `toHex()`: the latter
+   prefixes `\x` for a PostgREST `bytea` column. Only the AAD was ever duplicated.
+3. `docker-compose.yml` is named in `docs/runbooks.md` and runs the shipped image, which
+   `npm run dev:backend` does not.
+4. The three 8-line `__init__.py` wrappers buy `floor_rules(lang)` over
+   `lang_module('lei.floor', lang)` at every call site. 24 lines for a typo-proof API is a good
+   trade.
+5. The axe pass stays at three languages. It is accessibility coverage, and fifteen seconds of CI
+   is not a reason to cut it.
+
+Also left alone, deliberately, as the audit itself recommended: the eval harness (~2,400 lines,
+gated in CI and earning it), `schema.test.ts`'s 50-line JSON Schema checker (the right call over
+pulling in ajv), the zod/pydantic wire mirror, `ui/Arc.tsx` (a named brand element; eleven
+`<hr class="arc">` at the call sites is not an improvement), and the five `ponytail:` markers in
+`account.ts`, `idb.ts`, `recovery.ts` and `sync.ts`, which are logged deferrals.
+
+**Still not applied, waiting on the lawyer:** `docs/legal/` is 4.7 MB of saved vendor pages carrying
+10-109 `<script>` tags each. Extracted text plus retrieval date plus the hash already recorded would
+be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer's call.
 
 ## Gotchas that cost time this session
 
@@ -260,15 +266,13 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
 
 ## Next, in order
 
-1. Decide on the audit list above. The two dead `assets/` files and the phase scaffolding are
-   free; the `docs/legal/` trim should wait for the lawyer, since that archive is the evidence.
-2. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
+1. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
    review.
-3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
+2. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
    settings the Google button depends on — the provider with a real OAuth client, and manual
    linking on; `docs/runbooks.md` § 4 has both).
-4. Phase 8: soft launch ES first.
-5. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
+3. Phase 8: soft launch ES first.
+4. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
    `supabase db push` for `0002`, and paste the two OTP templates into the project's Auth
    settings — the sign-in code does not exist without them.
 
@@ -455,6 +459,10 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
         {
           "date": "2026-09-08",
           "text": "The Google upgrade needs manual linking on and a provider stanza, and its return is a page load: the mark set before leaving is what makes Settings do the key work the email path does inline"
+        },
+        {
+          "date": "2026-09-09",
+          "text": "The over-engineering audit is applied except docs/legal/, which waits for the lawyer because it is the Art. 28 evidence. Five findings were rejected and are recorded as rejected in handoff.md: support.js is the brand guide runtime, vault.ts hex() is not codec toHex(), docker-compose runs the shipped image, the __init__ wrappers buy a typo-proof API, and the axe pass stays trilingual"
         }
       ]
     },
@@ -502,20 +510,6 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
     }
   ],
   "nextSteps": [
-    {
-      "title": "Take the free half of the 2026-09-02 audit: delete assets/cycle-companion-v15.jsx and assets/support.js (dead copies of the quarry), the dead phase scaffolding in test_model_request.py and test_output_schema.py, the vault vacuity guard in boundaries.test.ts, the eight unused tokens and Chip's unused tone prop",
-      "est": 1,
-      "owner": "oav",
-      "phase": "P6 Compliance pack",
-      "plan": "rebuild"
-    },
-    {
-      "title": "Audit's second half if wanted: trim supabase/config.toml to the stanzas actually set, stop CI building the web app three times, fold the eleven localStorage try/catch sites into one helper, derive the category and band lists instead of keeping four copies",
-      "est": 1,
-      "owner": "oav",
-      "phase": "P6 Compliance pack",
-      "plan": "rebuild"
-    },
     {
       "title": "Re-score the chat surface with the live eval: task_chat changed after the last judged run (about EUR 2 of Anthropic spend)",
       "est": 1,
@@ -590,6 +584,13 @@ call over pulling in ajv; the zod/pydantic wire mirror is a real two-language bo
     },
     {
       "date": "2026-09-08",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 2
+    },
+    {
+      "date": "2026-09-09",
       "model": "opus-5",
       "credits": 0,
       "person": "oav",
