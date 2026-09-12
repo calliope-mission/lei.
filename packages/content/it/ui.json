@@ -1,6 +1,12 @@
 {
-  "masthead": { "settings": "Impostazioni" },
-  "tabs": { "today": "Oggi", "cycle": "Ciclo", "knowHer": "Conoscila" },
+  "masthead": {
+    "settings": "Impostazioni"
+  },
+  "tabs": {
+    "today": "Oggi",
+    "cycle": "Ciclo",
+    "knowHer": "Conoscila"
+  },
   "today": {
     "header": "{name} · Giorno {day}",
     "headerNoName": "Giorno {day}",
@@ -38,16 +44,10 @@
   },
   "knowHer": {
     "title": "Conoscila",
-    "intro": "Parlami di lei. Niente di tutto questo è un modulo.",
     "placeholder": "Quello che ti viene, come ti viene",
     "send": "Invia",
     "skip": "Salta questa",
     "restart": "Ricomincia",
-    "thinking": "Ci penso.",
-    "addedToProfile": "Aggiunto al suo profilo ({n})",
-    "portraitTitle": "Ritratto",
-    "writePortrait": "Scrivi il ritratto",
-    "rewritePortrait": "Riscrivilo",
     "toldTitle": "Quello che mi hai raccontato ({n})",
     "noItems": "Niente ancora. Va bene così; parla.",
     "edit": "Modifica",
@@ -66,7 +66,6 @@
       "memes": "Umorismo",
       "phrases": "Parole che funzionano"
     },
-    "portraitEmpty": "Nessun ritratto, ancora. Quando mi avrai raccontato qualcosa, lo scrivo.",
     "skipped": "Saltata."
   },
   "settings": {
@@ -154,7 +153,11 @@
     "stale": "Non so dove sia. Quella data è vecchia; dammene una nuova.",
     "late": "Secondo i tuoi conti. Niente da interpretare; aggiorna la data quando inizia."
   },
-  "labels": { "day": "Giorno", "phase": "Fase", "late": "di ritardo" },
+  "labels": {
+    "day": "Giorno",
+    "phase": "Fase",
+    "late": "di ritardo"
+  },
   "ai": {
     "chip": "IA",
     "disclosure": "Scritto da un'IA a partire dal giorno, dalla fase e da quello che mi hai raccontato. Non una dottoressa, non lei."

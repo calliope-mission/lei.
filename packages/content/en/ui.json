@@ -1,6 +1,12 @@
 {
-  "masthead": { "settings": "Settings" },
-  "tabs": { "today": "Today", "cycle": "Cycle", "knowHer": "Know Her" },
+  "masthead": {
+    "settings": "Settings"
+  },
+  "tabs": {
+    "today": "Today",
+    "cycle": "Cycle",
+    "knowHer": "Know Her"
+  },
   "today": {
     "header": "{name} · Day {day}",
     "headerNoName": "Day {day}",
@@ -38,16 +44,10 @@
   },
   "knowHer": {
     "title": "Know Her",
-    "intro": "Talk to me about her. Nothing here is a form.",
     "placeholder": "Anything, however it comes out",
     "send": "Send",
     "skip": "Skip this one",
     "restart": "Start over",
-    "thinking": "Thinking.",
-    "addedToProfile": "Added to her profile ({n})",
-    "portraitTitle": "Portrait",
-    "writePortrait": "Write the portrait",
-    "rewritePortrait": "Write it again",
     "toldTitle": "What you've told me ({n})",
     "noItems": "Nothing yet. That's fine; talk.",
     "edit": "Edit",
@@ -66,7 +66,6 @@
       "memes": "Humour",
       "phrases": "Words that land"
     },
-    "portraitEmpty": "No portrait yet. Once you have told me something, I will write it.",
     "skipped": "Skipped."
   },
   "settings": {
@@ -154,7 +153,11 @@
     "stale": "I don't know where she is. That date is old; give me a fresh one.",
     "late": "By your count. Nothing to read into it; update the date when it starts."
   },
-  "labels": { "day": "Day", "phase": "Phase", "late": "late" },
+  "labels": {
+    "day": "Day",
+    "phase": "Phase",
+    "late": "late"
+  },
   "ai": {
     "chip": "AI",
     "disclosure": "Written by an AI from the day, the phase and what you've told me. Not a doctor, not her."

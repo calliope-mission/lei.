@@ -20,7 +20,7 @@ type Lang = (typeof LANGS)[number];
 type Ui = {
   tabs: { today: string; cycle: string; knowHer: string };
   today: { askingHint: string; moveLabel: string };
-  knowHer: { placeholder: string; send: string; writePortrait: string; addedToProfile: string };
+  knowHer: { placeholder: string; send: string; delete: string };
   actions: { save: string; saved: string; askLei: string; tryAnother: string; retry: string };
   consent: { accept: string; notNow: string };
   errors: { limited: string; unavailable: string };
@@ -309,7 +309,9 @@ test.describe('es', () => {
     await expect(turns.nth(0).locator(chip)).toHaveCount(0);
     await expect.poll(() => gateway.calls.map((c) => c.kind)).toEqual(['chat', 'extract']);
     expect(gateway.calls[0]?.['message']).toBe('Toma té, nunca café.');
-    await expect(page.getByText(OBSERVATION.text)).toBeVisible();
+    // The registrar ran and said nothing: no line about her, no count of them.
+    // Where it went, and how he deletes it, is the Settings test below.
+    await expect(page.getByText(OBSERVATION.text)).toHaveCount(0);
   });
 
   test('a blocked chat rolls his line back', async ({ page, gateway }) => {
@@ -326,23 +328,26 @@ test.describe('es', () => {
     await expect(page.getByLabel(s.knowHer.placeholder, { exact: true })).toHaveValue('Una línea que no debe quedar.');
   });
 
-  test('writing the portrait renders it with the chip, from what he gave', async ({ page, gateway }) => {
+  test('Know Her holds a conversation and shows no file; what it stores is in Settings', async ({ page, gateway }) => {
+    // The screen she is likeliest to read over his shoulder. A portrait of her
+    // and a list of her habits under the chat is a file being kept, whatever
+    // the lines say, so neither is here — and both are still stored, and still
+    // his to correct or delete, one screen away.
     await open(page, lang, 'knowher');
-    const write = page.getByTestId('portrait-write').getByRole('button');
-    await expect(write).toBeDisabled();
     await sendChat(page, s, 'Toma té, nunca café.');
     await accept(page);
-    await expect(page.getByText(OBSERVATION.text)).toBeVisible();
-    await expect(write).toBeEnabled();
-    await write.click();
-    const portrait = page.getByTestId('portrait');
-    await expect(portrait).toContainText(PORTRAIT);
-    await expect(portrait.locator(chip)).toHaveText(s.ai.chip);
-    const call = gateway.calls.find((c) => c.kind === 'portrait');
-    const personal = call?.['personal'] as { observations: { text: string }[] };
-    expect(personal.observations.map((o) => o.text)).toEqual([OBSERVATION.text]);
+    await expect(page.getByTestId('chat-turn')).toHaveCount(2);
+    await expect(page.getByTestId('portrait')).toHaveCount(0);
+    await expect(page.getByText(OBSERVATION.text)).toHaveCount(0);
+    expect(gateway.calls.some((c) => c.kind === 'portrait')).toBe(false);
+
+    await page.goto('/#settings');
+    const remembered = page.getByTestId('remembered');
+    await expect(remembered.getByText(OBSERVATION.text)).toBeVisible();
+    await remembered.getByRole('button', { name: s.knowHer.delete, exact: true }).first().click();
+    await expect(remembered.getByText(OBSERVATION.text)).toHaveCount(0);
     await page.reload();
-    await expect(page.getByTestId('portrait')).toContainText(PORTRAIT);
+    await expect(page.getByTestId('remembered').getByText(OBSERVATION.text)).toHaveCount(0);
   });
 
   test('Consent 1 appears before the first anchor save; Not now saves nothing, accept saves', async ({ page }) => {

@@ -1,6 +1,12 @@
 {
-  "masthead": { "settings": "Ajustes" },
-  "tabs": { "today": "Hoy", "cycle": "Ciclo", "knowHer": "Conócela" },
+  "masthead": {
+    "settings": "Ajustes"
+  },
+  "tabs": {
+    "today": "Hoy",
+    "cycle": "Ciclo",
+    "knowHer": "Conócela"
+  },
   "today": {
     "header": "{name} · Día {day}",
     "headerNoName": "Día {day}",
@@ -38,16 +44,10 @@
   },
   "knowHer": {
     "title": "Conócela",
-    "intro": "Háblame de ella. Nada de esto es un formulario.",
     "placeholder": "Lo que sea, como te salga",
     "send": "Enviar",
     "skip": "Saltar esta",
     "restart": "Empezar de nuevo",
-    "thinking": "Pensando.",
-    "addedToProfile": "Añadido a su perfil ({n})",
-    "portraitTitle": "Retrato",
-    "writePortrait": "Escribe el retrato",
-    "rewritePortrait": "Escríbelo otra vez",
     "toldTitle": "Lo que me has contado ({n})",
     "noItems": "Nada todavía. No pasa nada; habla.",
     "edit": "Editar",
@@ -66,7 +66,6 @@
       "memes": "Humor",
       "phrases": "Palabras que funcionan"
     },
-    "portraitEmpty": "Todavía no hay retrato. Cuando me hayas contado algo, lo escribo.",
     "skipped": "Saltada."
   },
   "settings": {
@@ -154,7 +153,11 @@
     "stale": "No sé dónde está. Esa fecha es vieja; dame una nueva.",
     "late": "Según tu cuenta. Nada que interpretar; actualiza la fecha cuando empiece."
   },
-  "labels": { "day": "Día", "phase": "Fase", "late": "de retraso" },
+  "labels": {
+    "day": "Día",
+    "phase": "Fase",
+    "late": "de retraso"
+  },
   "ai": {
     "chip": "IA",
     "disclosure": "Escrito por una IA a partir del día, la fase y lo que me has contado. Ni médica, ni ella."

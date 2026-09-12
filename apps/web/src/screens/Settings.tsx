@@ -9,6 +9,7 @@ import { downloadExport } from '../vault/export';
 import { issueCode, type Issued } from '../vault/recovery';
 import { fetchRow, useSync, writeVersion } from '../vault/sync';
 import { Arc } from '../ui/Arc';
+import { Remembered } from './Remembered';
 import { Pill } from '../ui/Pill';
 import { Recovery } from './Recovery';
 import { Restore } from './Restore';
@@ -330,6 +331,13 @@ export function Settings({ lang, idleMinutes, onIdleMinutes }: SettingsProps) {
           />
           {idleAfter}
         </label>
+      </section>
+
+      <Arc />
+
+      {/* Next to the export and the delete: the three places he controls what is held. */}
+      <section data-testid="remembered">
+        <Remembered lang={lang} />
       </section>
 
       <Arc />
