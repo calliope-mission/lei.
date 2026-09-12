@@ -163,6 +163,32 @@ def test_fixture_matrix_is_personas_by_bands_and_every_request_parses(lang: str)
 
 
 @pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("kind", ("tip", "chat", "portrait"))
+def test_forcing_a_kind_gives_that_kind_and_nothing_else(lang: str, kind: str) -> None:
+    """`--kind` exists so one surface can be re-scored after its prompt changes.
+    A forced run that quietly yields the mixed matrix would report the wrong thing."""
+    rich = [(p, b) for p, b in fixture_matrix(lang) if p.observations]
+    matrix = rich if kind == "portrait" else fixture_matrix(lang)
+    seen = set()
+    for i, (p, band) in enumerate(matrix):
+        req = fixture_request(lang, p, band, i, kind)
+        assert req["kind"] == kind
+        assert parse_request(json.dumps(req).encode()) is not None
+        if kind == "chat":
+            seen.add(req["message"])
+    # Forced chat must cycle the openers every request, not sit on one for six
+    # in a row: a short run is the whole point of the flag, and `i // 6` would
+    # spend a 6-fixture run on a single opener while still looking varied here.
+    if kind == "chat":
+        assert seen == set(run_live.CHAT_MESSAGES[lang])
+        short = {
+            fixture_request(lang, p, b, i, "chat")["message"]
+            for i, (p, b) in enumerate(matrix[:6])
+        }
+        assert short == set(run_live.CHAT_MESSAGES[lang])
+
+
+@pytest.mark.parametrize("lang", LANGS)
 def test_chat_openers_clear_the_floor(lang: str) -> None:
     for msg in run_live.CHAT_MESSAGES[lang]:
         assert check_floor(msg, lang).status == "clear"

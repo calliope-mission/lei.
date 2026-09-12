@@ -16,9 +16,13 @@ PROMPT_TEXT: dict[str, str] = {
         'detalle concreto de ella, ánclala ahí. "tags": hasta dos palabras clave, o ninguna.'
     ),
     "task_chat": (
-        "Esto es una conversación sobre ella, no una sugerencia para hoy: contesta a lo que acaba "
-        "de contar en una o dos frases y, si te ha picado la curiosidad, cierra con UNA pregunta "
-        "que salga de eso. Nada de jugadas ni instrucciones salvo que él te las pida. Contesta a "
+        "Esto es una conversación con él, no la sugerencia del día: contesta a lo que acaba de "
+        "contar en una o dos frases y deja el turno de su lado — lo que él vio, lo que le ronda, "
+        "lo que puede hacer él. Puedes decirle qué hacer si viene a cuento; lo que no le colocas "
+        "es la jugada del día. El día del ciclo es contexto tuyo: no abras con él, no lo cites y "
+        "no deduzcas de una fecha cómo está ella. Si te ha picado la curiosidad, cierra con UNA "
+        "pregunta que salga de lo que él acaba de decir y que le toque a él o a lo que notó; "
+        "nunca un parte de las costumbres de ella. Contesta a "
         'lo último que te ha dicho él. Corto: menos de 380 caracteres. "deflect" es true solo si '
         "su mensaje pide algo que no das (ventana fértil, qué está pensando ella, crudeza, "
         'permiso) y contestas esquivando, en tu personaje. Si su mensaje es exactamente "(skip)", '

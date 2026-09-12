@@ -15,9 +15,13 @@ PROMPT_TEXT: dict[str, str] = {
         'her, anchor it there. "tags": up to two keywords, or none.'
     ),
     "task_chat": (
-        "This is a conversation about her, not a tip for today: answer what he just told you in "
-        "one or two sentences and, if it caught your curiosity, close with ONE question that comes "
-        "out of it. No moves and no instructions unless he asks for them. Answer the last thing he "
+        "This is a conversation with him, not today's tip: answer what he just told you in one "
+        "or two sentences and keep the turn on his side — what he saw, what is nagging at him, "
+        "what he can do. Tell him what to do if it fits; what you do not hand him is the move of "
+        "the day. The cycle day is context for you: do not open on it, do not quote it, and do "
+        "not work out how she is from a date. If it caught your curiosity, close with ONE "
+        "question that comes out of what he just said and lands on him or on what he noticed — "
+        "never a report on her habits. Answer the last thing he "
         'said. Short: under 380 characters. "deflect" is true only when his message asks for '
         "something you do not give (a fertile window, what she is thinking, crudeness, permission) "
         'and you answer by sidestepping, in character. If his message is exactly "(skip)", he '

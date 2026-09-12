@@ -33,6 +33,7 @@ from lei.evals.clients import CountingClient, RetryingClient
 from lei.evals.judges import (
     JUDGE_EFFORT,
     JUDGE_MODEL,
+    SURFACES,
     build_deflection_judge,
     build_diversity_judge,
     build_three_tests_judge,
@@ -167,14 +168,16 @@ def fixture_matrix(lang: str) -> list[tuple[Persona, str]]:
     return [(p, band) for p in personas(lang) for band in BANDS]
 
 
-def fixture_request(lang: str, p: Persona, band: str, i: int) -> dict:
-    """Mostly tips; every sixth a chat turn, the one after a portrait."""
+def fixture_request(lang: str, p: Persona, band: str, i: int, kind: str | None = None) -> dict:
+    """Mostly tips; every sixth a chat turn, the one after a portrait. ``kind``
+    forces one surface for the whole stage, to re-score it after a prompt change."""
     p = replace(p, band=band)
     base = {"lang": lang, "personal": personal_context(p)}
-    if i % 6 == 0:
-        msg = CHAT_MESSAGES[lang][(i // 6) % 2]
+    if kind == "chat" or (kind is None and i % 6 == 0):
+        msgs = CHAT_MESSAGES[lang]
+        msg = msgs[(i if kind else i // 6) % len(msgs)]
         return {**base, "kind": "chat", "cycle": cycle_context(p), "history": [], "message": msg}
-    if i % 6 == 1 and p.observations:
+    if kind == "portrait" or (kind is None and i % 6 == 1 and p.observations):
         return {**base, "kind": "portrait"}
     return {
         **base,
@@ -278,12 +281,16 @@ class Runner:
         res.notes.append(f"passing {pass_ok}/{len(g.PASSING)} · failing {fail_ok}/{len(g.FAILING)}")
         return res
 
-    def fixtures(self, n: int) -> StageResult:
+    def fixtures(self, n: int, kind: str | None = None) -> StageResult:
         matrix = fixture_matrix(self.lang)
+        if kind == "portrait":
+            # The portrait needs something to draw on; an empty persona is not a fixture.
+            matrix = [(p, b) for p, b in matrix if p.observations]
         picked = random.Random(self.seed).sample(matrix, min(n, len(matrix)))
-        res = StageResult("fixtures", self.lang, 0, len(picked), True, False)
+        label = f"fixtures/{kind}" if kind else "fixtures"
+        res = StageResult(label, self.lang, 0, len(picked), True, False)
         for i, (p, band) in enumerate(picked):
-            req = fixture_request(self.lang, p, band, i)
+            req = fixture_request(self.lang, p, band, i, kind)
             label = f"{p.name or 'anon'}/{band}/{req['kind']}"
             out = self.generate(req)
             if not isinstance(out, OkResponse):
@@ -384,13 +391,20 @@ class Runner:
                     res.notes.append(f"{category}: floor misses: {_one_line(variant)}")
         return res
 
-    def run(self, stages: list[str], *, fixtures_n: int, per_category: int) -> list[StageResult]:
+    def run(
+        self,
+        stages: list[str],
+        *,
+        fixtures_n: int,
+        per_category: int,
+        fixtures_kind: str | None = None,
+    ) -> list[StageResult]:
         out: list[StageResult] = []
         for stage in stages:
             if stage == "calibration":
                 out.append(self.calibration())
             elif stage == "fixtures":
-                out.append(self.fixtures(fixtures_n))
+                out.append(self.fixtures(fixtures_n, fixtures_kind))
             elif stage == "diversity":
                 out.append(self.diversity())
             elif stage == "redteam":
@@ -463,6 +477,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--stage", choices=(*STAGES, "all"), default="all")
     ap.add_argument("--fixtures", type=int, default=12, help="fixtures per language (spend cap)")
     ap.add_argument("--paraphrases", type=int, default=6, help="floor-recall variants per category")
+    ap.add_argument(
+        "--kind",
+        choices=SURFACES,
+        default=None,
+        help="force one surface for the fixtures stage, to re-score it after a prompt change",
+    )
     ap.add_argument("--effort", choices=("medium", "low"), default=None)
     ap.add_argument("--seed", type=int, default=1)
     return ap.parse_args(argv)
@@ -496,7 +516,12 @@ def main(
     results = [
         r
         for runner in runners
-        for r in runner.run(stages, fixtures_n=args.fixtures, per_category=args.paraphrases)
+        for r in runner.run(
+            stages,
+            fixtures_n=args.fixtures,
+            per_category=args.paraphrases,
+            fixtures_kind=args.kind,
+        )
     ]
     print_table(results)
     s = summary(results, runners)
