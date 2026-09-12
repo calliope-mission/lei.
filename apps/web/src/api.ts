@@ -81,7 +81,13 @@ export async function generate<R extends GenerateRequest>(req: R): Promise<AiRes
       body: JSON.stringify(req),
     });
   } catch {
-    return error('offline');
+    // A fetch that throws is not proof he is offline. An unreachable gateway is
+    // our problem, and "you're offline" sends him to check his wifi for a fault
+    // that is ours — which is exactly what it did on 2026-09-12. Only
+    // `onLine === false` is trustworthy: a browser that says offline is offline,
+    // one that says online may still not reach us.
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return error(offline ? 'offline' : 'unavailable');
   }
 
   let body: unknown = null;

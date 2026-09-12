@@ -82,9 +82,20 @@ describe('generate', () => {
     expect(await generate(tipReq)).toEqual({ status: 'error', code: 'upstream' });
   });
 
-  it('is offline when fetch throws, and no-session / disabled from the session', async () => {
+  it('blames our side, not his connection, when fetch throws and the browser says it is online', async () => {
+    // "You're offline. I'll still be here." is a claim about his machine. A
+    // refused gateway is a claim about ours, and `unavailable` already says so.
+    vi.stubGlobal('navigator', { onLine: true });
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    expect(await generate(tipReq)).toEqual({ status: 'error', code: 'unavailable' });
+
+    vi.stubGlobal('navigator', { onLine: false });
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     expect(await generate(tipReq)).toEqual({ status: 'error', code: 'offline' });
+    vi.unstubAllGlobals();
+  });
+
+  it('is no-session / disabled from the session', async () => {
     session.value = { status: 'offline' };
     expect(await generate(tipReq)).toEqual({ status: 'error', code: 'no-session' });
     session.value = { status: 'disabled' };
@@ -92,7 +103,9 @@ describe('generate', () => {
     vi.stubEnv('VITE_GATEWAY_URL', '');
     session.value = { status: 'ok', token: 't', userId: 'u', anonymous: true };
     expect(await generate(tipReq)).toEqual({ status: 'error', code: 'disabled' });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // None of these reach the network: no session and no gateway are both
+    // answered before anything leaves the device.
+    expect(fetchMock).toHaveBeenCalledTimes(0);
   });
 
   it('a 200 that fails the output schema or answers another kind is upstream', async () => {
