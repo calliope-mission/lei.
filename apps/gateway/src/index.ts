@@ -68,7 +68,18 @@ async function generate(request: Request, env: Env, cors: Record<string, string>
     text = await upstream.text();
     JSON.parse(text);
   } catch {
+    // No refund here. This is our own fetch throwing or timing out, and the
+    // model may well have run and been billed on the other side of it.
     return json(502, { code: "upstream" }, cors);
+  }
+  if (status >= 500) {
+    // The backend answered, and what it answered is that he got nothing. An
+    // anonymous session has eight of these a day; a bad afternoon on our side
+    // must not be what spends them. Both counters were taken to get here.
+    await Promise.all([
+      env.QUOTA.get(env.QUOTA.idFromName("global")).refund(),
+      env.QUOTA.get(env.QUOTA.idFromName(`user:${auth.userId}`)).refund(),
+    ]);
   }
   return new Response(text, { status, headers: { ...JSON_HEADERS, ...cors } });
 }

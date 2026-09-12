@@ -181,6 +181,41 @@ describe("POST /v1/generate", () => {
     expect(retry).toBeLessThanOrEqual(86_400);
   });
 
+  it("a 5xx from the backend refunds the day but still costs a burst slot", async () => {
+    // Reported 2026-09-12: the Anthropic credit balance was empty, the backend
+    // answered 502 on every call, and eight of those spent an anonymous
+    // session's whole day. He got nothing and paid for it.
+    backend().reply(502, { code: "upstream" }).times(3);
+    const token = await jwt();
+    for (let i = 0; i < 3; i += 1) expect((await post(token)).status).toBe(502);
+
+    const day = `d:${new Date().toISOString().slice(0, 10)}`;
+    const minute = (n: number) => n;
+    await runInDurableObject(userStub(), (_, state) => {
+      const row = (k: string) =>
+        state.storage.sql.exec<{ n: number }>("SELECT n FROM counts WHERE key = ?", k).toArray()[0]?.n ?? 0;
+      expect(row(day), "the day is given back").toBe(0);
+      const burst = state.storage.sql
+        .exec<{ n: number }>("SELECT n FROM counts WHERE key LIKE 'm:%'")
+        .toArray()
+        .reduce((a, r) => a + r.n, 0);
+      expect(minute(burst), "the burst counter is not").toBe(3);
+    });
+    await runInDurableObject(globalStub(), (_, state) => {
+      const n = state.storage.sql.exec<{ n: number }>("SELECT n FROM counts WHERE key = ?", day).toArray()[0]?.n ?? 0;
+      expect(n, "the breaker is given back too: no model call, no spend").toBe(0);
+    });
+  });
+
+  it("a 200 still spends the day", async () => {
+    backend().reply(200, { status: "ok" });
+    expect((await post(await jwt())).status).toBe(200);
+    const day = `d:${new Date().toISOString().slice(0, 10)}`;
+    await runInDurableObject(userStub(), (_, state) => {
+      expect(state.storage.sql.exec<{ n: number }>("SELECT n FROM counts WHERE key = ?", day).toArray()[0]?.n).toBe(1);
+    });
+  });
+
   it("an account gets 30 a day", async () => {
     await seed(userStub(), 29);
     expect((await userStub().take("account")).allowed).toBe(true);
