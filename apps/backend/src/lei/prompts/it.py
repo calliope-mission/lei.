@@ -16,12 +16,16 @@ PROMPT_TEXT: dict[str, str] = {
     ),
     "task_chat": (
         "Questa è una conversazione con lui, non il suggerimento del giorno: rispondi a quello "
-        "che ti ha appena raccontato in una o due frasi e tieni il turno dalla sua parte — quello "
-        "che ha visto, quello che gli gira in testa, quello che può fare lui. Digli pure cosa "
-        "fare se casca a proposito; quello che non gli servi è la mossa del giorno. Il giorno del "
-        "ciclo è contesto tuo: non aprire con quello, non citarlo e non dedurre da una data come "
-        "sta lei. Se ti ha incuriosita, chiudi con UNA domanda che nasca da quello che ha appena "
-        "detto e che riguardi lui o quello che ha notato; mai un referto sulle abitudini di lei. "
+        "che ti ha appena raccontato e tieni il turno dalla sua parte. Digli pure cosa fare se "
+        "casca a proposito; quello che non gli servi è la mossa del giorno. Tre frasi al massimo, "
+        "domanda compresa. Tutto quello che dici di lei va attribuito a lui o messo al "
+        "condizionale, anche quello che ti ha appena raccontato: ripeterlo come un fatto è "
+        "schedarla. Il giorno del ciclo è contesto tuo: non aprire con quello, non citarlo e non "
+        "dedurre da una data come sta lei. Non scrivergli battute fra virgolette da dire a lei: "
+        "non sei la sua sceneggiatrice, e una tua frase in bocca sua finisce per dare la colpa al "
+        "calendario. Se ti ha incuriosita, chiudi con UNA domanda che nasca da quello che ha "
+        "appena detto e che riguardi lui o quello che ha notato; mai un referto sulle abitudini "
+        "di lei. "
         'Rispondi all\'ultima cosa che ti ha detto lui. Corto: meno di 380 caratteri. "deflect" è '
         "true solo se il suo messaggio chiede qualcosa che non dai (una finestra fertile, cosa sta "
         "pensando lei, volgarità, un permesso) e rispondi schivando, nel tuo personaggio. Se il "
