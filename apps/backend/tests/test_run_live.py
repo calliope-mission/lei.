@@ -223,6 +223,50 @@ def test_fixtures_caps_spend_and_gates_at_ninety_percent(lang: str) -> None:
     assert not r.ok and len(r.failures) == 2
 
 
+class _AlwaysDown:
+    """The API not answering, every time — a spent credit balance or an outage."""
+
+    def complete(self, spec: PromptSpec, *, repair_note: str | None = None) -> ModelResult:
+        raise UpstreamError(529)
+
+
+def test_a_dead_api_is_not_a_voice_failure() -> None:
+    """On 2026-09-12 a spent credit balance printed "0/12 gate FAIL" in all three
+    languages, which reads as the voice collapsing. Nothing was judged. Requests
+    that never reached the model leave the denominator, and any of them costs the
+    stage its pass, because a short sample is not a result."""
+    r = Runner("es", _AlwaysDown()).fixtures(12)
+    assert (r.passed, r.total) == (0, 0), "nothing generated, so nothing was judged"
+    assert not r.ok
+    assert r.failures == [], "an outage is not a per-fixture voice failure"
+    assert r.notes and "upstream" in r.notes[0]
+
+
+class _PartlyDown:
+    """The API answering some requests and not others — credits running out
+    part-way, which is what actually happened on 2026-09-12."""
+
+    def __init__(self, lang: str, down: int) -> None:
+        self.inner = FakeClient(lang)
+        self.down = down
+
+    def complete(self, spec: PromptSpec, *, repair_note: str | None = None) -> ModelResult:
+        if spec.kind in ("tip", "chat", "portrait") and self.down:
+            self.down -= 1
+            raise UpstreamError(529)
+        return self.inner.complete(spec, repair_note=repair_note)
+
+
+def test_a_short_sample_cannot_pass() -> None:
+    """The survivors of a part-way outage all pass, which without the guard is a
+    green gate on three quarters of the sample — the flattering half of the same
+    bug that made a dead API read as 0/12."""
+    r = Runner("es", _PartlyDown("es", 3)).fixtures(12)
+    assert (r.passed, r.total) == (9, 9), "the nine that answered were all judged good"
+    assert not r.ok, "but three never ran, so this is not a result"
+    assert r.notes and "3 of 12" in r.notes[0]
+
+
 def test_fixtures_is_seeded_and_judges_with_the_rendered_context() -> None:
     a, b = FakeClient("es"), FakeClient("es")
     Runner("es", a, seed=7).fixtures(6)

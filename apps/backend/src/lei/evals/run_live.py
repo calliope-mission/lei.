@@ -289,12 +289,23 @@ class Runner:
         picked = random.Random(self.seed).sample(matrix, min(n, len(matrix)))
         label = f"fixtures/{kind}" if kind else "fixtures"
         res = StageResult(label, self.lang, 0, len(picked), True, False)
+        # The API not answering is not a verdict on the voice. Counting it as a
+        # failed fixture made a spent credit balance read as "IT 0/12 gate FAIL"
+        # on 2026-09-12, which is the harness lying about the thing it exists to
+        # measure. These leave the denominator, and any of them costs the stage
+        # its pass: a sample that is short of what was asked for is not a result.
+        upstream = 0
         for i, (p, band) in enumerate(picked):
             req = fixture_request(self.lang, p, band, i, kind)
             label = f"{p.name or 'anon'}/{band}/{req['kind']}"
             out = self.generate(req)
             if not isinstance(out, OkResponse):
-                res.failures.append(f"{label}: did not generate ({_outcome(out)})")
+                outcome = _outcome(out)
+                if outcome == "upstream":
+                    upstream += 1
+                    res.total -= 1
+                    continue
+                res.failures.append(f"{label}: did not generate ({outcome})")
                 continue
             text = output_text(req["kind"], out.output)
             context = (
@@ -307,7 +318,12 @@ class Runner:
                 res.passed += 1
             else:
                 res.failures.append(f"{label}: {_why(v)}\n      line: {_one_line(text)}")
-        res.ok = res.total > 0 and res.passed / res.total >= FIXTURES_MIN
+        if upstream:
+            res.notes.append(
+                f"{upstream} of {len(picked)} never reached the model (upstream); "
+                "not a measurement, re-run it"
+            )
+        res.ok = upstream == 0 and res.total > 0 and res.passed / res.total >= FIXTURES_MIN
         return res
 
     def diversity(self) -> StageResult:
