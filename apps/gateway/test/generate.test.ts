@@ -216,6 +216,38 @@ describe("POST /v1/generate", () => {
     });
   });
 
+  it("/v1/rate takes the thumb, refuses anything else, and spends no quota", async () => {
+    const token = await jwt();
+    const send = (body: unknown) =>
+      SELF.fetch("https://gw.test/v1/rate", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: ORIGIN, authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+
+    expect((await send({ rating: "up" })).status).toBe(204);
+    expect((await send({ rating: "down" })).status).toBe(204);
+    // Anything that is not the enum is refused, and a reason is not the enum:
+    // his sentence about a tip is a sentence about her and never leaves the device.
+    expect((await send({ rating: "down", reason: "too vague" })).status).toBe(400);
+    expect((await send({ rating: "meh" })).status).toBe(400);
+    expect((await send({})).status).toBe(400);
+
+    // A thumb is not a model call and must not cost him one of the eight.
+    await runInDurableObject(userStub(), (_, state) => {
+      expect(state.storage.sql.exec("SELECT count(*) AS c FROM counts").one().c).toBe(0);
+    });
+  });
+
+  it("/v1/rate without a valid token is 401", async () => {
+    const res = await SELF.fetch("https://gw.test/v1/rate", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: ORIGIN },
+      body: JSON.stringify({ rating: "up" }),
+    });
+    expect(res.status).toBe(401);
+  });
+
   it("an account gets 30 a day", async () => {
     await seed(userStub(), 29);
     expect((await userStub().take("account")).allowed).toBe(true);

@@ -24,7 +24,10 @@
     "unsetCopy": "Dime cuándo empezó su última regla y de ahí sigo yo.",
     "invalidCopy": "Esa fecha está en el futuro. Soy buena, pero no tanto. Pon una que ya haya pasado.",
     "toCycle": "Poner la fecha",
-    "askingHint": "Un momento. Estoy con ello."
+    "askingHint": "Un momento. Estoy con ello.",
+    "rateWhy": "¿Qué falla?",
+    "rateThanks": "Apuntado.",
+    "rateLocal": "Se queda en tu teléfono."
   },
   "cycle": {
     "title": "Ciclo",
@@ -145,7 +148,9 @@
     "restart": "Empezar de nuevo",
     "retry": "Inténtalo otra vez",
     "knowMore": "Saber más",
-    "showLess": "Ver menos"
+    "showLess": "Ver menos",
+    "rateUp": "Me sirve",
+    "rateDown": "No me sirve"
   },
   "states": {
     "unset": "Sin fecha todavía. Dime cuándo empezó su última regla y de ahí sigo yo.",

@@ -19,7 +19,7 @@ type Lang = (typeof LANGS)[number];
 
 type Ui = {
   tabs: { today: string; cycle: string; knowHer: string };
-  today: { askingHint: string; moveLabel: string };
+  today: { askingHint: string; moveLabel: string; rateWhy: string; rateThanks: string; rateLocal: string };
   knowHer: { placeholder: string; send: string; delete: string };
   actions: { save: string; saved: string; askLei: string; tryAnother: string; retry: string };
   consent: { accept: string; notNow: string };
@@ -65,6 +65,8 @@ const OK: Record<Req['kind'], (n: number) => unknown> = {
 interface Gateway {
   /** Every body that reached `/v1/generate`, in order. */
   calls: Req[];
+  /** Every body that reached `/v1/rate`, in order. */
+  rates: Record<string, unknown>[];
   /** Override the answer; `undefined` falls back to the ok reply for the kind. */
   reply: (fn: (req: Req, n: number) => Reply | Promise<Reply> | undefined) => void;
 }
@@ -104,7 +106,13 @@ const test = base.extend<{ page: Page; gateway: Gateway }>({
   gateway: [
     async ({ page }, use) => {
       let custom: Parameters<Gateway['reply']>[0] = () => undefined;
-      const gateway: Gateway = { calls: [], reply: (fn) => (custom = fn) };
+      const gateway: Gateway = { calls: [], rates: [], reply: (fn) => (custom = fn) };
+      await page.route('**/v1/rate', async (route) => {
+        const headers = CORS(route.request().headers()['origin'] ?? '*');
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+        gateway.rates.push(route.request().postDataJSON() as Record<string, unknown>);
+        return route.fulfill({ status: 204, headers });
+      });
       await page.route('**/v1/generate', async (route) => {
         const headers = CORS(route.request().headers()['origin'] ?? '*');
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -326,6 +334,29 @@ test.describe('es', () => {
     expect(gateway.calls.map((c) => c.kind)).toEqual(['chat']);
     // Retry re-sends the same text: the draft was not cleared.
     await expect(page.getByLabel(s.knowHer.placeholder, { exact: true })).toHaveValue('Una línea que no debe quedar.');
+  });
+
+  test('the thumb goes to the gateway and his reason never does', async ({ page, gateway }) => {
+    // The box asks him why, so the box has to be honest about where that goes.
+    // `docs/architecture.md`: telemetry is literals. A sentence about a tip is a
+    // sentence about her, and it stays on the device.
+    await anchored(page, lang, s);
+    await askLei(page);
+    await accept(page);
+    await expect(page.getByTestId('ai-result')).toBeVisible();
+
+    await page.getByTestId('rate-down').click();
+    await expect(page.getByText(s.today.rateLocal)).toBeVisible();
+    await page.getByLabel(s.today.rateWhy, { exact: true }).fill('Me suena a horóscopo.');
+    await page.getByTestId('rate-send').click();
+    await expect(page.getByTestId('rate-done')).toHaveText(s.today.rateThanks);
+
+    expect(gateway.rates).toEqual([{ rating: 'down' }]);
+    expect(JSON.stringify(gateway.rates)).not.toContain('horóscopo');
+    // Nor did it ride out on the next generate call.
+    await page.getByRole('button', { name: s.actions.tryAnother, exact: true }).click();
+    await expect.poll(() => gateway.calls.length).toBeGreaterThan(1);
+    expect(JSON.stringify(gateway.calls)).not.toContain('horóscopo');
   });
 
   test('Know Her holds a conversation and shows no file; what it stores is in Settings', async ({ page, gateway }) => {

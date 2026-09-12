@@ -24,7 +24,10 @@
     "unsetCopy": "Dimmi quando è iniziato il suo ultimo ciclo e da lì continuo io.",
     "invalidCopy": "Quella data è nel futuro. Sono brava, ma non così brava. Mettine una già passata.",
     "toCycle": "Metti la data",
-    "askingHint": "Un momento. Ci sto."
+    "askingHint": "Un momento. Ci sto.",
+    "rateWhy": "Cosa non va?",
+    "rateThanks": "Annotato.",
+    "rateLocal": "Resta sul tuo telefono."
   },
   "cycle": {
     "title": "Ciclo",
@@ -145,7 +148,9 @@
     "restart": "Ricomincia",
     "retry": "Riprova",
     "knowMore": "Scopri di più",
-    "showLess": "Mostra meno"
+    "showLess": "Mostra meno",
+    "rateUp": "Utile",
+    "rateDown": "Non utile"
   },
   "states": {
     "unset": "Nessuna data, ancora. Dimmi quando è iniziato il suo ultimo ciclo e da lì continuo io.",

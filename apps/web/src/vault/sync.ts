@@ -7,7 +7,7 @@ import type { VaultStore } from '../store';
 import { VAULT_AAD, decodeSealed, encodeSealed } from './codec';
 import { decrypt, encrypt } from './crypto';
 import { deviceKey } from './idb';
-import { CHAT_CAP, EMPTY_VAULT, type Consent, type Vault } from './vault';
+import { CHAT_CAP, EMPTY_VAULT, RATING_CAP, type Consent, type Vault } from './vault';
 
 /**
  * The one vault row, kept equal across his devices. `docs/architecture.md` § Sync.
@@ -153,6 +153,7 @@ export function merge(local: Vault, remote: Vault): Vault {
     portrait: pick('portrait').portrait,
     chat: byId(local.chat, remote.chat, 'chat').slice(-CHAT_CAP),
     previousTips: uniq([...local.previousTips, ...remote.previousTips]).slice(-12),
+    ratings: byId(local.ratings, remote.ratings, 'rating').slice(-RATING_CAP),
     rotation: { salt: salts[0] ?? '', seen, round },
     consents: [...consents.values()],
     updatedAt,

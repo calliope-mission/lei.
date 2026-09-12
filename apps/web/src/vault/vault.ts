@@ -22,6 +22,21 @@ export interface Turn {
   readonly at: string;
 }
 
+/**
+ * What he thought of a generated tip. His judgement of her, never hers: the
+ * reason is his own words about a line the app wrote, and it never leaves the
+ * device — only the thumb itself is counted, and only as an enum.
+ */
+export interface Rating {
+  readonly id: string;
+  readonly at: string;
+  readonly rating: 'up' | 'down';
+  /** Only on a thumbs down, and only if he wrote one. ≤ 500. */
+  readonly reason?: string;
+  /** The title of the tip he rated, so the list means something to him later. */
+  readonly tip: string;
+}
+
 export interface Consent {
   readonly kind: 'her-data' | 'her-context-to-ai';
   readonly version: string;
@@ -43,6 +58,8 @@ export interface Vault {
   readonly chat: readonly Turn[];
   /** Prior tips, so the generator can be told to change angle. */
   readonly previousTips: readonly string[];
+  /** His thumbs on generated tips, newest 50. Local; the reason never syncs out as text he did not send. */
+  readonly ratings: readonly Rating[];
   readonly rotation: RotationState;
   /** Art. 7(1) receipts. For anonymous users this is the only copy. */
   readonly consents: readonly Consent[];
@@ -53,6 +70,7 @@ export interface Vault {
 }
 
 export const CHAT_CAP = 200;
+export const RATING_CAP = 50;
 
 export const EMPTY_VAULT: Vault = {
   schema: 1,
@@ -65,6 +83,7 @@ export const EMPTY_VAULT: Vault = {
   portrait: null,
   chat: [],
   previousTips: [],
+  ratings: [],
   rotation: { salt: '', seen: {}, round: {} },
   consents: [],
   updatedAt: {},

@@ -24,7 +24,10 @@
     "unsetCopy": "Tell me when her last period started and I'll take it from there.",
     "invalidCopy": "That date is in the future. I'm good, but not that good. Pick one that's already happened.",
     "toCycle": "Set the date",
-    "askingHint": "One moment. I am on it."
+    "askingHint": "One moment. I am on it.",
+    "rateWhy": "What is wrong with it?",
+    "rateThanks": "Noted.",
+    "rateLocal": "It stays on your phone."
   },
   "cycle": {
     "title": "Cycle",
@@ -145,7 +148,9 @@
     "restart": "Start over",
     "retry": "Try again",
     "knowMore": "Know more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "rateUp": "Useful",
+    "rateDown": "Not useful"
   },
   "states": {
     "unset": "No date yet. Tell me when her last period started and I'll take it from there.",

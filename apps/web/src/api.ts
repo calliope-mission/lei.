@@ -110,6 +110,28 @@ export async function generate<R extends GenerateRequest>(req: R): Promise<AiRes
   return { status: 'ok', output: data.output as OutputByKind[R['kind']] };
 }
 
+/**
+ * The thumb, and only the thumb. His reason, if he wrote one, stays in the
+ * vault: `docs/architecture.md` says telemetry is literals, and a sentence
+ * about a tip is a sentence about her. Best effort — a rating that does not
+ * arrive is not worth a line of error copy.
+ */
+export async function rate(rating: 'up' | 'down'): Promise<void> {
+  const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
+  if (!gateway) return;
+  const session = await getSession();
+  if (session.status !== 'ok') return;
+  try {
+    await fetch(`${gateway}/v1/rate`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ rating }),
+    });
+  } catch {
+    // The ratio loses one vote. He is told nothing, because nothing is owed to him here.
+  }
+}
+
 /** What the model may know about where she is. The anchor date stays on the device. */
 export function cycleContextOf(state: CycleState): CycleContext {
   const band = bandFor(state);

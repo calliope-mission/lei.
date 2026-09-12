@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
 import { markShown, pick } from '@lei/core/rotation';
-import { cycleContextOf, errorKey, generate, personalContextOf, type AiResult } from '../api';
+import { cycleContextOf, errorKey, generate, personalContextOf, rate, type AiResult } from '../api';
 import { corpus, t, type Lang } from '../i18n';
 import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
@@ -11,6 +11,7 @@ import { AiChip, Chip } from '../ui/Chip';
 import { Dial } from '../ui/Dial';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
+import { RATING_CAP } from '../vault/vault';
 import { ensureConsent } from './Consent';
 
 /**
@@ -244,6 +245,7 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
                   </div>
                 </Card>
               </div>
+              <Rate key={ai.output.title} lang={lang} tip={ai.output.title} />
               <div className="row-end">
                 <Pill variant="ghost" onClick={ask}>
                   {t(lang, 'actions.tryAnother')}
@@ -268,6 +270,80 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * What he made of the tip. The thumb is a literal and goes to the gateway so
+ * there is a ratio to look at; the reason is his own words and stays in the
+ * vault, on his phone, which the line under the box says plainly. A box whose
+ * contents quietly went nowhere would be worse than no box.
+ *
+ * Keyed on the tip title upstream, so asking for another resets it.
+ */
+function Rate({ lang, tip }: { lang: Lang; tip: string }) {
+  const { update } = useVault();
+  const [given, setGiven] = useState<'up' | 'down' | null>(null);
+  const [reason, setReason] = useState('');
+  const [sent, setSent] = useState(false);
+
+  const keep = (rating: 'up' | 'down', why?: string) =>
+    update((prev) => ({
+      ...prev,
+      ratings: [...prev.ratings, { id: crypto.randomUUID(), at: new Date().toISOString(), rating, tip, ...(why ? { reason: why } : {}) }].slice(-RATING_CAP),
+    }));
+
+  const give = (rating: 'up' | 'down') => {
+    setGiven(rating);
+    void rate(rating);
+    if (rating === 'up') {
+      keep('up');
+      setSent(true);
+    }
+  };
+
+  if (sent) {
+    return (
+      <p className="mono muted small" role="status" data-testid="rate-done">
+        {t(lang, 'today.rateThanks')}
+      </p>
+    );
+  }
+
+  return (
+    <div data-testid="rate">
+      {given === null ? (
+        <div className="row">
+          <Pill variant="ghost" testId="rate-up" onClick={() => give('up')}>
+            {t(lang, 'actions.rateUp')}
+          </Pill>
+          <Pill variant="ghost" testId="rate-down" onClick={() => give('down')}>
+            {t(lang, 'actions.rateDown')}
+          </Pill>
+        </div>
+      ) : (
+        <div className="composer">
+          <textarea
+            rows={2}
+            maxLength={500}
+            placeholder={t(lang, 'today.rateWhy')}
+            aria-label={t(lang, 'today.rateWhy')}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <Pill
+            testId="rate-send"
+            onClick={() => {
+              keep('down', reason.trim().slice(0, 500) || undefined);
+              setSent(true);
+            }}
+          >
+            {t(lang, 'actions.send')}
+          </Pill>
+        </div>
+      )}
+      {given === 'down' && <p className="plain muted small">{t(lang, 'today.rateLocal')}</p>}
     </div>
   );
 }

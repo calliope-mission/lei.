@@ -84,6 +84,38 @@ async function generate(request: Request, env: Env, cors: Record<string, string>
   return new Response(text, { status, headers: { ...JSON_HEADERS, ...cors } });
 }
 
+/**
+ * The thumb, and only the thumb.
+ *
+ * `up` or `down` and nothing else — no tip, no reason, no id. Whatever he
+ * types to explain a thumbs down stays on his device, because rule 3 above is
+ * not negotiable and because a sentence about a tip is a sentence about her.
+ * What comes back here is a ratio, which is the part that is any of our
+ * business. Reads no quota: this is not a model call and must not cost him one
+ * of the eight he has.
+ */
+async function rate(request: Request, env: Env, cors: Record<string, string>): Promise<Response | string> {
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > 64) return json(413, { code: "invalid" }, cors);
+  let parsed: { rating?: unknown };
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(buf)) as { rating?: unknown };
+  } catch {
+    return json(400, { code: "invalid" }, cors);
+  }
+  if (parsed.rating !== "up" && parsed.rating !== "down") return json(400, { code: "invalid" }, cors);
+  // Exactly one key. Ignoring an extra field would still accept a body carrying
+  // his reason, and an endpoint that quietly swallows text it promised never to
+  // take is the kind of thing that is true until someone changes a log line.
+  if (Object.keys(parsed).length !== 1) return json(400, { code: "invalid" }, cors);
+
+  const header = request.headers.get("authorization") ?? "";
+  const auth = await verify(header.startsWith("Bearer ") ? header.slice(7).trim() : "", env);
+  if (auth.status === "invalid") return json(401, { code: "invalid" }, cors);
+  if (auth.status === "unavailable") return json(503, { code: "unavailable" }, cors);
+  return parsed.rating;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const cors = corsHeaders(request, env);
@@ -98,6 +130,12 @@ export default {
       const res = await generate(request, env, cors, meta);
       console.log({ route: "/v1/generate", status: res.status, ms: Date.now() - started, anon: meta.anon, limited: meta.limited });
       return res;
+    }
+    if (request.method === "POST" && pathname === "/v1/rate") {
+      const out = await rate(request, env, cors);
+      if (typeof out !== "string") return out;
+      console.log({ route: "/v1/rate", status: 204, rating: out });
+      return new Response(null, { status: 204, headers: cors });
     }
     return json(404, { code: "not_found" }, cors);
   },
