@@ -29,9 +29,11 @@ RULES: tuple[Rule, ...] = (
         "no emoji",
     ),
     # "may" is spared before a number (May 3rd); everything else is a hedge.
+    # `usually` added after the 2026-09-12 chat scoring: `tends? to` caught the
+    # verb and let the adverb through, and "she'd usually know" is the same claim.
     Rule(
         "modal-hedge",
-        _words(r"(might|may(?!\s+\d)|possibly|could be|likely|probably|perhaps|maybe|tends? to)"),
+        _words(r"(might|may(?!\s+\d)|possibly|could be|likely|probably|perhaps|maybe|tends? to|usually)"),
         "no modal hedge — say it as a conditional, not a probability",
     ),
     Rule(

@@ -37,7 +37,13 @@ RULES: tuple[Rule, ...] = (
         _words(
             r"forse|magari|probabilmente|possibilmente|potrebbe(?:ro)?|pu[oò] darsi|"
             r"pu[oò] (?:anche )?essere che|pu[oò] (?:anche )?darsi che|[eè] possibile che|"
-            r"[eè] probabile che|tende(?:re)? a|tendono a|chiss[aà] se|a volte capita che"
+            r"[eè] probabile che|tende(?:re)? a|tendono a|chiss[aà] se|a volte capita che|"
+            # Added after the 2026-09-12 chat scoring: the verb was banned and the
+            # adverb was not, so "il cattivo umore ha spesso più di un padre" passed.
+            # `di solito` was tried here too and reverted: the corpus uses it twice
+            # and legitimately — once generalising about the luteal phase, once about
+            # *him* ("il punto in cui di solito lo abbassi"). Do not re-add it.
+            r"spesso"
         ),
         "stampella modale: la tendenza si dice al condizionale, non con forse/magari/potrebbe",
     ),

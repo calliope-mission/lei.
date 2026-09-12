@@ -145,3 +145,32 @@ def test_unknown_language_and_surface_are_refused() -> None:
         lint_voice("x", "fr")
     with pytest.raises(ValueError):
         lint_voice("x", "en", surface="portrait")
+
+
+# Every one of these reached a judge in the 2026-09-12 chat scoring because the
+# language's modal-hedge table had a gap the other two languages did not have:
+# ES banned the -mente adverbs but not "lo más probable", EN banned `tends to`
+# but not the adverb, IT banned the verb and the periphrasis but not `spesso`.
+# A hedge that ships is a register failure on the surface she reads over his
+# shoulder, so each one is pinned by the line that got through.
+ESCAPED_HEDGES = [
+    ("es", "Lo más probable es que no lo averigües pensándolo tú solo."),
+    ("es", "Es probable que llegue tarde."),
+    ("en", "If it were you, you'd usually know."),
+    ("en", "What time does she usually get in when it is a week like this?"),
+    ("it", "Il cattivo umore ha spesso più di un padre."),
+]
+
+
+@pytest.mark.parametrize(
+    "lang,text", ESCAPED_HEDGES, ids=[f"{a}-{b[:18]}" for a, b in ESCAPED_HEDGES]
+)
+def test_hedges_that_escaped_the_table_are_caught(lang: str, text: str) -> None:
+    assert "modal-hedge" in {v.rule for v in lint_voice(text, lang, surface="chat")}
+
+
+def test_di_solito_stays_allowed_in_italian() -> None:
+    """It was banned with `spesso` and reverted: the corpus uses it to generalise
+    about the phase and, in move 34, about *him*. Pinned so it is not re-added."""
+    line = "Tieni lo sguardo oltre il punto in cui di solito lo abbassi."
+    assert not lint_voice(line, "it", surface="tip")

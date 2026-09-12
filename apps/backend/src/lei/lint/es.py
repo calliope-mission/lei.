@@ -39,12 +39,15 @@ RULES: tuple[Rule, ...] = (
         "sin emoji",
     ),
     # `suele(n)` banned bare (eval run one); `seguramente`/`probablemente`/
-    # `a lo mejor` added after eval run two.
+    # `a lo mejor` added after eval run two. `(lo más) probable` added after the
+    # 2026-09-12 chat scoring: EN and IT both banned that shape and ES did not,
+    # so "lo más probable es que" walked past a rule written to stop exactly it.
     Rule(
         "modal-hedge",
         _words(
             r"puede que|podría(?:n)? ser|quizá|quizás|tal vez|es posible que|puede ser que"
             r"|suele(?:n)?|seguramente|probablemente|posiblemente|a lo mejor"
+            r"|lo m[áa]s probable|es probable que"
         ),
         "coletilla modal: la tendencia se dice en condicional",
     ),
