@@ -1,9 +1,10 @@
 # Handoff — `lei.`
 
-Last session: 2026-09-09, the over-engineering audit applied. It had sat as findings for a week;
-OAV's call was all of it except `docs/legal/`, which waits for the lawyer. About 1,700 lines went,
-four findings were rejected on inspection, and every gate was re-run — including the two Playwright
-sync specs against the real local Supabase, which is what proves the vault change. Phases 0–6's
+Last session: 2026-09-11/12, two things. The 2026-09-02 over-engineering audit was applied (all of
+it except `docs/legal/`, which waits for the lawyer; about 1,700 lines went and five findings were
+rejected on inspection). Then chat was scored on its own for the first time and **failed badly** —
+11/36 against a 0.9 gate — and two prompt passes took it to 30/36 without clearing it. That
+investigation is the section below and it is the most important thing in this file. Phases 0–6's
 code is done; what is left before a real user is paperwork, accounts and a lawyer. OAV decided to
 rebuild `her.` from zero as `lei.` on the orphan branch `rebuild`; `main` is the quarry, checked
 out read-only as a git worktree at `../LEI-main`. The approved plan (nine phases to production)
@@ -96,6 +97,8 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   settings Phase 7 needs, because each fails in its own quiet way.
 - `ab4fad4` The audit, 2026-09-09 — see the section below for what was applied and what was
   rejected. Nothing user-facing changed; the one new file is `apps/web/src/local.ts`.
+- `3d3805c`, `b83fee7` Chat, 2026-09-11/12 — `--kind` forces one surface for the whole fixtures
+  stage, which is what made chat's own score visible for the first time. See "Chat" below.
 
 **Phase 6's remaining half is not code**: the ZDR confirmation from Anthropic, the Fly.io DPA
 (dashboard-only download), a native-reader pass on the EN and IT copy, and the legal review
@@ -206,6 +209,78 @@ pulling in ajv), the zod/pydantic wire mirror, `ui/Arc.tsx` (a named brand eleme
 10-109 `<script>` tags each. Extracted text plus retrieval date plus the hash already recorded would
 be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer's call.
 
+## Chat — scored on its own for the first time, 2026-09-11/12
+
+**Read this before touching `task_chat` or the chat surface.**
+
+Chat had never been scored separately. The fixtures stage generates a mixed sample and makes every
+sixth request a chat turn, so at `--fixtures 12` chat was two requests out of twelve and its score
+was never separable from the tips carrying it. `--kind {tip,chat,portrait}` on `run_live` now forces
+one surface for the whole stage; that flag is the only reason any of this is visible.
+
+Forced, 12 fixtures per language, seed 1, the same 36 requests every run:
+
+| | baseline | pass 1 (`3d3805c`) | pass 2 (`b83fee7`) | pass 3 (reverted) |
+|---|---|---|---|---|
+| ES | 5/12 | 10/12 | 10/12 | 8/12 |
+| EN | 3/12 | 5/12 | 11/12 | 9/12 |
+| IT | 3/12 | 8/12 | 9/12 | 10/12 |
+| **total** | **11/36** | **23/36** | **30/36** | **27/36** |
+
+`b83fee7` is where the tree sits. Pass 3 was reverted for making it worse.
+
+**The judge is not the problem.** Calibration ran 20/20 on both halves in all three languages during
+the same session.
+
+**What was wrong.** `f508d37` (Phase 4) changed `task_chat` in all three languages to "this is a
+conversation *about her*… no moves and no instructions unless he asks for them", and no judge saw
+the result until now. Banning instructions removed the thing the turn lands on — the judge said so
+outright, "non chiude su nessuna istruzione per lui" — and with a question still required, the only
+thing left to land on was her. It came out two ways, in every language at once: the turn read her
+state off the cycle day ("Día 2 y llega con la batería en rojo", "Day 2, everything costs her more",
+"Giorno 2 … torna distrutta"), and the closing question asked him to report her behaviour, judged as
+a "scheda da compilare". That is the over-the-shoulder rule failing on the surface she is likeliest
+to be shown.
+
+**What fixed most of it** (passes 1 and 2, both in `task_chat`, written natively per language, in
+the user block so the cached system block is untouched): a conversation *with him* rather than about
+her, the turn kept on his side; instructions allowed again but never the move of the day; three
+sentences at the outside including the question; anything about her attributed to him or
+conditional, including what he has just told you; the cycle day as context that is never an opening
+or a reading of her; and no lines in quotes for him to say out loud — the model had started handing
+him "Is it me, or is it the day?", which adds a second question and pins her mood on the calendar.
+
+**What did not work, and do not retry it as-is.** Pass 3 added one more clause — do not open on a
+state of hers, and if you pick up his word about her use his word, not a stronger one. It cost two
+points in ES and two in EN and gained one in IT. Net 30 -> 27. The prompt is long now and more prose
+appears to displace rules already in it: the three-sentence cap and the modal-hedge ban both started
+slipping again in the same run.
+
+**The methodological hole, stated plainly: there is no variance baseline.** The prompt changed
+before every single run, so no configuration was ever measured twice. EN went 5 -> 11 -> 9 across two
+edits. At twelve fixtures a 0.9 gate turns on one verdict, so a two-point move is not distinguishable
+from noise. **Run the same prompt three times before trusting any further comparison.** Every
+per-language conclusion above that rests on a two-point difference is weaker than it looks; the
+trend across 36 (11, 23, 30) is the part that holds.
+
+**The failures that are left are mostly not `task_chat`'s to fix:**
+
+1. **Modal hedges reaching the judge** — "lo más probable", "suele", "usually", "might". `lint/en.py`
+   already carries a `no modal hedge` rule. A rule that exists and does not fire is the cheapest real
+   bug on this list, and it is a lint bug, not a prompt one. Start here.
+2. **Inferred details asserted as his account** — "you told me that lands better than any plan" when
+   he never said it. That is `render_personal` and the observation/attribution boundary, not chat.
+3. **Three-sentence overruns in EN** despite an explicit cap in the prompt. A cap the model ignores
+   wants a lint rule, not more prose.
+4. **Closing questions that are still about her** — "¿Qué hora es la peor para ella?". Narrower than
+   it was, not gone.
+
+**Cost.** $4.47 for the whole investigation (Opus 5 at $5/$25 per Mtok, judge included): 11/36
+baseline and calibration $1.41, pass 1 and its re-score $0.88, pass 2 $0.96, pass 3 $1.22. Pass 3
+included one wasted English re-run — a `tail` that cut off the score line, re-run rather than
+recovered from the summary file. `.eval-cache/last-run.json` holds only the last run; it is
+overwritten every time, so capture the console output of a run you care about.
+
 ## Gotchas that cost time this session
 
 1. A background `until` loop waiting on a Workflow's task output file must test `-s`
@@ -249,8 +324,8 @@ be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer
   return is finished in Settings. A real round trip waits for a Google OAuth client at Phase 7.
   `linkGoogle` is still linking only: a second phone whose account already carries the Google
   identity needs `signInWithOAuth`, which is the standing `ponytail:` marker in `account.ts`.
-- **Chat register**: her turn now converses and closes with one question; the judge has not
-  re-scored chat fixtures since that prompt change.
+- **Chat is below its gate: 30/36, and 11/12 is what each language needs.** ES 10/12, EN 11/12,
+  IT 9/12. Up from 11/36, but not passing, and the run-to-run variance is unmeasured. See "Chat".
 - **Floor recall** sits around 60% on generated paraphrases; coercion is the weakest category.
   Bank a batch from every live run.
 - **Nothing is deployed.** `fly auth whoami` works on this machine (arroscar@gmail.com) but no
@@ -266,13 +341,17 @@ be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer
 
 ## Next, in order
 
-1. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
+1. Chat, in this order: three runs of `--kind chat` on the unchanged prompt to get a variance
+   baseline, then the modal-hedge lint rule that is not firing. Do not write more `task_chat`
+   prose until both are done — pass 3 is the evidence that more prose now costs as much as it
+   buys. Budget ~$3 for the variance baseline.
+2. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
    review.
-2. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
+3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
    settings the Google button depends on — the provider with a real OAuth client, and manual
    linking on; `docs/runbooks.md` § 4 has both).
-3. Phase 8: soft launch ES first.
-4. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
+4. Phase 8: soft launch ES first.
+5. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
    `supabase db push` for `0002`, and paste the two OTP templates into the project's Auth
    settings — the sign-in code does not exist without them.
 
@@ -282,7 +361,7 @@ be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer
   "project": "lei",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-09-09",
+  "updated": "2026-09-12",
   "deadline": null,
   "people": [
     "oav"
@@ -388,6 +467,14 @@ be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer
         {
           "date": "2026-08-28",
           "text": "The regeneration rotation is named in the prompt (sense, scale, place, time; never chores twice); floor batches are banked from every live run"
+        },
+        {
+          "date": "2026-09-12",
+          "text": "Chat is a conversation with him, not about her: the Phase 4 task_chat banned instructions, which removed what the turn lands on and left it landing on her — reading her state off the cycle day and closing with a question that asks him to report her. Instructions are allowed again but never the move of the day; three sentences including the question; no lines in quotes for him to say out loud. 11/36 to 30/36. A fourth clause made it worse and was reverted"
+        },
+        {
+          "date": "2026-09-12",
+          "text": "Every surface gets scored on its own with run_live --kind before its prompt is trusted; a mixed sample hides one surface behind the others. And no prompt comparison counts without a variance baseline: at 12 fixtures a 0.9 gate turns on a single verdict"
         }
       ]
     },
@@ -507,12 +594,32 @@ be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer
       "severity": "high",
       "owner": "oav",
       "since": "2026-08-29"
+    },
+    {
+      "text": "Chat scores 30/36 against its 0.9 gate. It is the surface she is likeliest to read over his shoulder, and until 2026-09-11 it had never been scored on its own because the fixtures stage made it one request in six. Not shipping-blocking today because nothing is deployed, but it gates Phase 8",
+      "severity": "high",
+      "owner": "oav",
+      "since": "2026-09-11"
     }
   ],
   "nextSteps": [
     {
-      "title": "Re-score the chat surface with the live eval: task_chat changed after the last judged run (about EUR 2 of Anthropic spend)",
+      "title": "Chat variance baseline: three runs of run_live --kind chat on the unchanged prompt, so a two-point move can be told from noise. No task_chat edits until it exists (about $3 of Anthropic spend)",
       "est": 1,
+      "owner": "oav",
+      "phase": "P3 Backend pipeline and evals",
+      "plan": "rebuild"
+    },
+    {
+      "title": "The no-modal-hedge lint rule exists in lint/{es,en,it}.py and is not catching 'lo mas probable', 'suele', 'usually', 'might' in chat output reaching the judge. A rule that does not fire is the cheapest real bug on the list",
+      "est": 1,
+      "owner": "oav",
+      "phase": "P3 Backend pipeline and evals",
+      "plan": "rebuild"
+    },
+    {
+      "title": "Chat is 30/36 against a 0.9 gate (ES 10/12, EN 11/12, IT 9/12). Close ES and IT, but from lint and the attribution boundary, not from more task_chat prose",
+      "est": 2,
       "owner": "oav",
       "phase": "P3 Backend pipeline and evals",
       "plan": "rebuild"
@@ -595,6 +702,13 @@ be ~50 KB. That archive backs the Art. 28 position, so trimming it is the lawyer
       "credits": 0,
       "person": "oav",
       "hours": 2
+    },
+    {
+      "date": "2026-09-12",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 3
     }
   ]
 }
