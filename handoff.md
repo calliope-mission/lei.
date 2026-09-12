@@ -99,6 +99,8 @@ first, then `docs/architecture.md`; this file is the state of play, those are th
   rejected. Nothing user-facing changed; the one new file is `apps/web/src/local.ts`.
 - `3d3805c`, `b83fee7` Chat, 2026-09-11/12 — `--kind` forces one surface for the whole fixtures
   stage, which is what made chat's own score visible for the first time. See "Chat" below.
+- `906f82b` The modal-hedge tables, 2026-09-12 — three gaps closed, one per language, each pinned
+  by the line that escaped. No live spend; the effect on the chat score is unmeasured.
 
 **Phase 6's remaining half is not code**: the ZDR confirmation from Anthropic, the Fly.io DPA
 (dashboard-only download), a native-reader pass on the EN and IT copy, and the legal review
@@ -265,9 +267,19 @@ trend across 36 (11, 23, 30) is the part that holds.
 
 **The failures that are left are mostly not `task_chat`'s to fix:**
 
-1. **Modal hedges reaching the judge** — "lo más probable", "suele", "usually", "might". `lint/en.py`
-   already carries a `no modal hedge` rule. A rule that exists and does not fire is the cheapest real
-   bug on this list, and it is a lint bug, not a prompt one. Start here.
+1. **Modal hedges — done, `906f82b`, and the earlier diagnosis here was half wrong.** Two cases, and
+   only one was a bug. Three phrases were genuinely uncovered, each a gap the other two languages did
+   not have: ES banned the -mente adverbs but not "lo más probable es que", EN banned `tends? to` —
+   the verb — and not the adverb `usually`, IT banned the verb and the periphrasis but not `spesso`.
+   All three are in their tables now, each pinned by the line that got through. But `suele` and
+   `might` **did** fire and shipped anyway, and that is the documented design, not a bug:
+   `spec-voice` § Chat says lint, retry once with the rule named, ship the better of the two, and
+   `pipeline.py` sets `event["lintRules"]` and returns `ok` regardless. A previous version of this
+   file called that "a rule that exists and does not fire". It does fire. **Why closing the gaps
+   still matters: a rule that does not fire means the repair is never attempted at all.** One
+   caution for whoever widens these next — `di solito` was added with `spesso` and reverted, because
+   `test_content_voice.py` caught two legitimate uses in the shipped IT corpus, one of them about
+   *him*. Widen these tables with the suite running, never by inspection.
 2. **Inferred details asserted as his account** — "you told me that lands better than any plan" when
    he never said it. That is `render_personal` and the observation/attribution boundary, not chat.
 3. **Three-sentence overruns in EN** despite an explicit cap in the prompt. A cap the model ignores
@@ -341,10 +353,11 @@ overwritten every time, so capture the console output of a run you care about.
 
 ## Next, in order
 
-1. Chat, in this order: three runs of `--kind chat` on the unchanged prompt to get a variance
-   baseline, then the modal-hedge lint rule that is not firing. Do not write more `task_chat`
-   prose until both are done — pass 3 is the evidence that more prose now costs as much as it
-   buys. Budget ~$3 for the variance baseline.
+1. Chat: three runs of `--kind chat` on the unchanged prompt, for a variance baseline. They also
+   measure `906f82b` for free — three of the six remaining failures were hedges that now fire and
+   so now get a repair attempt, which is unmeasured. Do not write more `task_chat` prose until
+   that baseline exists: pass 3 is the evidence that more prose now costs as much as it buys.
+   Budget ~$3.
 2. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
    review.
 3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
@@ -475,6 +488,10 @@ overwritten every time, so capture the console output of a run you care about.
         {
           "date": "2026-09-12",
           "text": "Every surface gets scored on its own with run_live --kind before its prompt is trusted; a mixed sample hides one surface behind the others. And no prompt comparison counts without a variance baseline: at 12 fixtures a 0.9 gate turns on a single verdict"
+        },
+        {
+          "date": "2026-09-12",
+          "text": "A lint rule that does not fire costs more than one that fires and is ignored: the pipeline repairs once with the rule named, so a hedge that fires gets a chance to be removed and a hedge outside the table gets none. Shipping with violations after one repair is the design, not a bug. Widen a rule table only with the corpus test running — di solito was reverted because the shipped IT corpus uses it legitimately"
         }
       ]
     },
@@ -611,7 +628,7 @@ overwritten every time, so capture the console output of a run you care about.
       "plan": "rebuild"
     },
     {
-      "title": "The no-modal-hedge lint rule exists in lint/{es,en,it}.py and is not catching 'lo mas probable', 'suele', 'usually', 'might' in chat output reaching the judge. A rule that does not fire is the cheapest real bug on the list",
+      "title": "Re-score chat after the modal-hedge fix (906f82b): three of the six remaining failures were hedges that now fire and so now get a repair attempt. Unmeasured. Fold it into the variance baseline runs rather than paying for it separately",
       "est": 1,
       "owner": "oav",
       "phase": "P3 Backend pipeline and evals",
