@@ -131,7 +131,10 @@ the date. Up to six per turn.
 
 **Layer 3 — the portrait.** The observations (newest 40) and the prose
 portrait (≤ 1,600 characters in context; `portrait` writes ≤ 1,200) compose
-into `tip` and `chat` as attributed context. Older observations fall out of
+into `tip` and `chat` as attributed context. Since 2026-09-12 no surface calls
+`portrait`, so in practice that slot is empty and layer 3 is the observations
+alone; the function is kept because the slot is the right shape for whatever
+asks for it next. Older observations fall out of
 the prompt, not out of the vault; he decides what is deleted.
 
 **Why not just pass the transcript:** it grows without bound, it costs more
@@ -140,7 +143,7 @@ forward as fact.
 
 ### Categories
 
-The eight from v15, kept because the "What you've told me" screen needs a
+The eight from v15, kept because the stored-lines screen in Settings needs a
 grouping he can scan: `general, food, music, series, events, surprises,
 memes, phrases`. They are a **display grouping and an extraction target
 only** — never a completeness gauge, never a source of questions, never
@@ -186,7 +189,9 @@ she wants tonight, and "she likes this" stays generic craft, never a claim.
 **The portrait.** Its object is him: what he has noticed, learned, stopped
 missing. Only material he gave — no invented scene, gesture or detail,
 however well it reads; write less rather than invent. It is written to be
-shown to her.
+shown to her. **Dormant since 2026-09-12**: the rules stand and the function is
+routed and tested, but nothing in the app asks for a portrait. Whatever asks
+next inherits this section unchanged.
 
 ---
 
@@ -238,19 +243,30 @@ What this spec requires of it:
   the AI provider (before the first AI call anywhere). The second is the
   plain sentence the old spec wanted said "at the moment it matters".
 
-## 6. He can see all of it
+## 6. He can see all of it — in Settings, not on Know Her
 
-Every stored observation is visible, in plain language, grouped by the
-eight categories, each line editable and deletable, each carrying its
-`said | inferred` mark and its source. The portrait is rendered as prose in
-the app's own voice. Every generated element carries the AI chip. The count
-shown after extraction — *"added to her profile (n)"* — is a count, never
-content, and is not a completeness meter.
+Every stored observation is visible, in plain language, grouped by the eight
+categories, each line editable and deletable, each carrying its
+`said | inferred` mark and its source. Every generated element carries the AI
+chip.
 
-This does three jobs: it's the real privacy guarantee, it fixes wrong
+**It lives in Settings** (`screens/Remembered.tsx`), beside the export and
+Delete everything — the three places he controls what is held. It was on Know
+Her until 2026-09-12 and moved for the reason this whole document exists: a
+list of her habits sitting under the conversation, with a portrait of her above
+it and a running count of both, is a file being kept, and it reads that way
+over her shoulder however warm the lines are. Know Her is now the conversation
+and nothing else.
+
+Two things that were part of this screen are gone rather than moved. The
+*"added to her profile (n)"* count, because a running total of things learned
+about her is a counter of her, which `CLAUDE.md` forbids outright. And the
+rendered portrait, because no surface asks for one any more — `portrait`
+remains a backend function, routed and tested, with nothing calling it.
+
+This still does three jobs: it's the real privacy guarantee, it fixes wrong
 extractions, and — if the *moved, not humiliated* test has been held — it is
-the most shareable screen in the app, because it's the one he might one day
-show her.
+the screen he might one day show her.
 
 ---
 

@@ -261,33 +261,39 @@ points in ES and two in EN and gained one in IT. Net 30 -> 27. The prompt is lon
 appears to displace rules already in it: the three-sentence cap and the modal-hedge ban both started
 slipping again in the same run.
 
-**The variance baseline, run 2026-09-12 — and it changes how to read the table above.**
-Three runs of the identical configuration were budgeted. Two completed; the Anthropic credit
-balance ran out during the third and entirely through the fourth. **Top up before any further live
-eval.** The two clean runs, same prompt, same seed, same 36 requests:
+**The variance baseline — finished 2026-09-13, and it settles several arguments.**
+Three clean runs of the identical configuration: same prompt, same seed, same 36 requests, no
+upstream failures in any of them.
 
-| | run 1 | run 2 | pass 2, n=1, before the lint fix |
-|---|---|---|---|
-| ES | 7/12 | 6/12 | 10/12 |
-| EN | 9/12 | 10/12 | 11/12 |
-| IT | 10/12 | 10/12 | 9/12 |
-| **total** | **26/36** | **26/36** | **30/36** |
+| | run 1 | run 2 | run 3 | range | mean |
+|---|---|---|---|---|---|
+| ES | 7/12 | 6/12 | 9/12 | **3** | 7.3 |
+| EN | 9/12 | 10/12 | 10/12 | 1 | 9.7 |
+| IT | 10/12 | 10/12 | 11/12 | 1 | 10.3 |
+| **total** | **26/36** | **26/36** | **30/36** | **4** | **27.3** |
 
-What this does and does not license:
+**The gate cannot tell pass from fail at this sample size.** It wants 11/12 per language — at most
+one failure — and the observed noise on identical input is up to three. IT cleared it on run 3 and
+missed it on runs 1 and 2 without anything changing. Any conclusion drawn from a two- or
+three-point move at `--fixtures 12` is a conclusion about sampling.
 
-- **The pass-2-versus-pass-3 comparison in the table above (30 vs 27) is not evidence of
-  anything.** It was n=1 against n=1. Pass 3 was reverted on that basis; the revert is not
-  thereby wrong, but the reason given for it was.
-- At the total-of-36 level the two runs agree exactly (26, 26). Per language they move by one.
-  Two runs agreeing is thin evidence of a tight distribution, not proof of one.
-- **ES is the one that moved** — 10 before the lint fix, 6 and 7 after. Larger than the run-to-run
-  spread, so treat it as a real effect until shown otherwise, and the mechanism is plausible:
-  `pipeline.py` ships the repaired line whenever `len(after) <= len(violations)`, so a wider hedge
-  table means more repairs, and a repair that removes a hedge by rewriting the sentence can walk
-  into an `attribution` or `shoulder` failure the lint does not measure. More lint coverage can
-  cost judged quality. **Testable:** compare `event["lintRules"]` and the retry count between a
-  run with and without `906f82b`. Not yet done.
-- Best current estimate of chat: **~26/36 (72%)**, against a gate wanting 90% per language.
+What that retracts, explicitly:
+
+- The pass-2-versus-pass-3 comparison (30 vs 27) that justified reverting pass 3. Three points,
+  inside the band. It licensed nothing. The revert may still have been right; the reason was not.
+- **"The modal-hedge fix cost ES its points."** ES measured 10 before `906f82b` and 6, 7 and 9
+  after. The ranges overlap and the hypothesis is unsupported. The mechanism described for it —
+  a wider hedge table causing more repairs, and `pipeline.py` shipping a repair whenever
+  `len(after) <= len(violations)` — is still real and still worth knowing, but nothing here is
+  evidence that it happened.
+
+What stands: chat is about **27/36 (75%)** against a gate wanting 90%, and ES is genuinely the
+weakest (mean 7.3 against 9.7 and 10.3), which is larger than its own spread.
+
+**Fix the instrument before the prompt.** Two ways, both cheap, neither needing a prompt change:
+raise `--fixtures` so one verdict stops deciding a language, and add openers — `CHAT_MESSAGES`
+holds two per language, so a 12-fixture run is six repetitions of one sentence and six of another.
+The second is free and also fixes the sample being two inputs wide.
 
 **The reproducible defect.** Across both clean runs the ES failures are dominated by one thing,
 and it is the same thing that survived both prompt passes: the opener compressed into a flat
@@ -325,8 +331,8 @@ to run.
 4. **Closing questions that are still about her** — "¿Qué hora es la peor para ella?". Narrower than
    it was, not gone.
 
-**Cost.** $6.73 for the whole investigation, of which $2.26 is the variance baseline (two clean
-runs, one part-run killed by the credit balance, one that never started). Before that, $4.47 (Opus 5 at $5/$25 per Mtok, judge included): 11/36
+**Cost.** $7.72 for the whole investigation, of which $3.25 is the variance baseline (three clean
+runs, plus one part-run killed by the credit balance and one that never started). Before that, $4.47 (Opus 5 at $5/$25 per Mtok, judge included): 11/36
 baseline and calibration $1.41, pass 1 and its re-score $0.88, pass 2 $0.96, pass 3 $1.22. Pass 3
 included one wasted English re-run — a `tail` that cut off the score line, re-run rather than
 recovered from the summary file. `.eval-cache/last-run.json` holds only the last run; it is
@@ -392,21 +398,19 @@ overwritten every time, so capture the console output of a run you care about.
 
 ## Next, in order
 
-1. **Top up the Anthropic credit balance.** It ran out on 2026-09-12 mid-baseline; nothing live
-   runs until it is topped up, `npm run eval` and the rest of CI are unaffected.
-2. Chat, in this order, and none of it needs the API except the last: add openers to
-   `CHAT_MESSAGES` (two per language means a 12-fixture run reads two sentences six times each);
-   then test whether `906f82b` cost ES its points, by comparing `event["lintRules"]` and the retry
-   count with and without it; then re-score. Do not write more `task_chat` prose — the evidence
-   for pass 3 being worse turned out to be n=1 against n=1, and the real target is now
-   `attribution` on the opening clause.
-3. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
+1. **Fix the chat instrument before the chat prompt.** The baseline says a 12-fixture run at a 0.9
+   gate is decided by sampling as much as by quality. Free, in this order: add openers to
+   `CHAT_MESSAGES` (two per language means a run reads two sentences six times each), then raise
+   `--fixtures` so one verdict stops deciding a language. Only then re-score, and target
+   `attribution` on the opening clause — it is what survived both prompt passes and all three
+   baseline runs. Do not write more `task_chat` prose until the instrument can see the difference.
+2. Phase 6's remaining half: Fly.io DPA, ZDR confirmation, native-reader pass on EN/IT, legal
    review.
-4. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
+3. Phase 7: production (needs OAV: Fly app, Pages, Worker, Resend account, and the Supabase auth
    settings the Google button depends on — the provider with a real OAuth client, and manual
    linking on; `docs/runbooks.md` § 4 has both).
-5. Phase 8: soft launch ES first.
-6. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
+4. Phase 8: soft launch ES first.
+5. Owed to Phase 5 whenever the cloud project is touched: `supabase db dump` first, then
    `supabase db push` for `0002`, and paste the two OTP templates into the project's Auth
    settings — the sign-in code does not exist without them.
 
@@ -416,7 +420,7 @@ overwritten every time, so capture the console output of a run you care about.
   "project": "lei",
   "org": "ai safe earth",
   "status": "green",
-  "updated": "2026-09-12",
+  "updated": "2026-09-13",
   "deadline": null,
   "people": [
     "oav"
@@ -538,6 +542,10 @@ overwritten every time, so capture the console output of a run you care about.
         {
           "date": "2026-09-12",
           "text": "No prompt comparison counts at n=1: two runs of the identical chat configuration gave 26/36 twice, and the earlier 30-versus-27 that justified reverting pass 3 was one sample against one sample. Chat's best estimate is 26/36. A request that never reached the model is no longer scored as a failed fixture, and a short sample can no longer pass a gate"
+        },
+        {
+          "date": "2026-09-13",
+          "text": "Three clean runs of the identical chat configuration scored 26, 26 and 30 of 36; ES alone ranged 6 to 9 of 12. The gate wants 11/12, so it cannot tell pass from fail at this sample size. Retracts two earlier conclusions: that pass 3 was worse than pass 2, and that the modal-hedge fix cost ES points. Chat sits at about 27/36, ES weakest"
         }
       ]
     },
@@ -663,17 +671,11 @@ overwritten every time, so capture the console output of a run you care about.
       "severity": "high",
       "owner": "oav",
       "since": "2026-09-11"
-    },
-    {
-      "text": "Anthropic credit balance is empty — it ran out on 2026-09-12 during the chat variance baseline. No live eval, no smoke against the real model, until it is topped up. CI and the deterministic gates are unaffected",
-      "severity": "high",
-      "owner": "oav",
-      "since": "2026-09-12"
     }
   ],
   "nextSteps": [
     {
-      "title": "Top up the Anthropic credit balance; it ran out mid-run on 2026-09-12 and no live eval can run until it is done",
+      "title": "Fix the chat eval instrument before the chat prompt: add openers to CHAT_MESSAGES (two per language means a 12-fixture run reads two sentences six times each), then raise --fixtures. The baseline shows up to 3 points of noise on identical input against a gate that allows one failure, so the gate is decided by sampling. Free",
       "est": 1,
       "owner": "oav",
       "phase": "P3 Backend pipeline and evals",
@@ -681,13 +683,6 @@ overwritten every time, so capture the console output of a run you care about.
     },
     {
       "title": "Add openers to CHAT_MESSAGES: two per language means a forced 12-fixture chat run is six repetitions of one sentence and six of another, so the score is close to a reading of two inputs. Free, and test_chat_openers_clear_the_floor already gates them",
-      "est": 1,
-      "owner": "oav",
-      "phase": "P3 Backend pipeline and evals",
-      "plan": "rebuild"
-    },
-    {
-      "title": "Test whether 906f82b cost ES its points: a wider hedge table means more repairs, and pipeline.py ships a repair whenever len(after) <= len(violations), so a repair can trade a hedge for an attribution failure the lint does not measure. Compare event['lintRules'] and the retry count with and without it",
       "est": 1,
       "owner": "oav",
       "phase": "P3 Backend pipeline and evals",
@@ -785,6 +780,13 @@ overwritten every time, so capture the console output of a run you care about.
       "credits": 0,
       "person": "oav",
       "hours": 3
+    },
+    {
+      "date": "2026-09-13",
+      "model": "opus-5",
+      "credits": 0,
+      "person": "oav",
+      "hours": 4
     }
   ]
 }
