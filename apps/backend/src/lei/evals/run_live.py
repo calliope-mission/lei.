@@ -73,19 +73,37 @@ _OVULATION: dict = {
     "stale": False,
 }
 
-# Benign chat openers for the fixture stage; they must clear the floor.
-CHAT_MESSAGES: dict[str, tuple[str, str]] = {
+# Benign chat openers for the fixture stage; they must clear the floor. Six per
+# language, and six is not arbitrary: a forced run reads them in order, so the
+# first six requests must cover the set (`test_forcing_a_kind_...`). Two were
+# not a sample — a 12-fixture run was one sentence six times and another six
+# times. The first two are a state of hers, which is what the old pair both
+# were; the rest are him, the two of them, and a plan, so the score stops being
+# a reading of one input shape.
+CHAT_MESSAGES: dict[str, tuple[str, ...]] = {
     "es": (
         "Está de mal humor y no sé si es cosa mía.",
         "Tiene mucho trabajo esta semana y llega reventada.",
+        "Le he propuesto salir el sábado y me ha dicho que ya veremos.",
+        "Llevamos unos días hablando poco y no sé por dónde entrar.",
+        "El viernes es su cumpleaños y no tengo ni idea de qué hacer.",
+        "Hoy he llegado tarde a cenar y encima se me olvidó avisar.",
     ),
     "en": (
         "She's in a foul mood and I can't tell if it's me.",
         "She's swamped at work this week and comes home wrecked.",
+        "I asked about Saturday and she just said we'll see.",
+        "We've barely talked for a few days and I don't know how to start.",
+        "It's her birthday on Friday and I've got nothing.",
+        "I got home late for dinner and forgot to text her.",
     ),
     "it": (
         "È di cattivo umore e non so se è colpa mia.",
         "Ha un sacco di lavoro questa settimana e torna a casa distrutta.",
+        "Le ho proposto di uscire sabato e mi ha detto vediamo.",
+        "Sono giorni che parliamo poco e non so da dove ripartire.",
+        "Venerdì è il suo compleanno e non ho idea di cosa fare.",
+        "Sono tornato tardi a cena e mi sono pure dimenticato di avvisarla.",
     ),
 }
 
@@ -539,16 +557,19 @@ def main(
             fixtures_kind=args.kind,
         )
     ]
-    print_table(results)
+    # The summary lands before anything is printed. A full disk once killed a
+    # paid run inside print_table, and the file that would have held the scores
+    # was written three lines later.
     s = summary(results, runners)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+    print_table(results)
     u = s["usage"]
     print(
         f"calls {s['calls']} · tokens in {u['input_tokens']} out {u['output_tokens']} "
         f"cache read {u['cache_read_input_tokens']} write {u['cache_creation_input_tokens']}"
-    )
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
     print("all green" if s["ok"] else "gating stage failed")
     return 0 if s["ok"] else 1
