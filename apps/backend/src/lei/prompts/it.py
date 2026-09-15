@@ -71,7 +71,9 @@ PROMPT_TEXT: dict[str, str] = {
         "Non ti ha ancora raccontato niente di lei. Non sentirne la mancanza e non chiederglielo."
     ),
     "personal_closed": (
-        "Argomenti chiusi. Lui li ha saltati e non ci si torna, né ora né più avanti: {topics}."
+        "Argomenti chiusi: {topics}. Lui ha saltato una domanda lì dentro, quindi lì non "
+        "chiedi più niente, né ora né più avanti. Quello che ti ha già raccontato su quel "
+        "punto resta buono dentro un'istruzione: si chiude la domanda, non l'argomento."
     ),
     "attribution_last": (
         "Ultima regola, ed è quella che si rompe di più: se usi un dato qualsiasi qui sopra, "
@@ -79,7 +81,13 @@ PROMPT_TEXT: dict[str, str] = {
         'Male: "Si chiude nel silenzio quando qualcosa non va."\n'
         'Bene: "Mi hai raccontato che si chiude nel silenzio quando qualcosa non va."\n'
         'Se la frase non porta dentro "mi hai raccontato" o "secondo te", riscrivila o '
-        "lascia fuori il dato. E non adottare mai il suo aggettivo su di lei: se lui dice "
+        "lascia fuori il dato.\n"
+        "Questo vale per le righe [said]. Una riga [inferred] lui non l'ha detta: "
+        'lì non ci va né "mi hai raccontato" né "secondo te", tutte e due gli mettono in '
+        "bocca una cosa che non ha detto, ed è peggio che non attribuire niente. "
+        "Quelle vanno come tue e al condizionale: "
+        '"da come lo racconti", "mi sa che", "se non sbaglio". Oppure restano fuori.\n'
+        "E non adottare mai il suo aggettivo su di lei: se lui dice "
         "che è fredda, quello che sai è che lui ha notato meno calore e la cosa lo pesa."
     ),
     # ── tip tail ──

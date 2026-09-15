@@ -69,7 +69,9 @@ PROMPT_TEXT: dict[str, str] = {
         "He has not told you anything about her yet. Do not miss it and do not ask for it."
     ),
     "personal_closed": (
-        "Closed topics. He skipped these and they are not returned to, now or later: {topics}."
+        "Closed topics: {topics}. He skipped a question in these, so you ask nothing more "
+        "there, now or later. What he has already told you about them still works inside an "
+        "instruction: what closed is the question, not the subject."
     ),
     "attribution_last": (
         "Last rule, and the one that breaks most: if you use anything above, the attribution "
@@ -77,7 +79,13 @@ PROMPT_TEXT: dict[str, str] = {
         'Bad: "She goes quiet when something is wrong."\n'
         'Good: "You told me she goes quiet when something is wrong."\n'
         'If the sentence does not carry "you told me" or "by your account" inside it, '
-        "rewrite it or leave the detail out. And never adopt his adjective for her: if he "
+        "rewrite it or leave the detail out.\n"
+        'That is for the [said] lines. An [inferred] line he never said: neither "you told '
+        'me" nor "by your account" belongs there, both put words in his mouth, and that is '
+        "worse than no attribution at all. Those go "
+        'in your own voice and hedged: "from what you have said", "my guess is", "unless I '
+        'have it wrong". Or they stay out.\n'
+        "And never adopt his adjective for her: if he "
         "says she has been cold, what you know is that he has noticed less warmth and it "
         "bothers him."
     ),

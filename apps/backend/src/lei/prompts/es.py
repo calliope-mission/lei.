@@ -70,8 +70,9 @@ PROMPT_TEXT: dict[str, str] = {
         "Todavía no te ha contado nada de ella. No lo eches en falta ni se lo pidas."
     ),
     "personal_closed": (
-        "Temas cerrados. Él se los saltó y no se vuelve sobre ellos, ni ahora ni más "
-        "adelante: {topics}."
+        "Temas cerrados: {topics}. Él se saltó una pregunta de ahí, así que por ahí no "
+        "vuelves a preguntar, ni ahora ni más adelante. Lo que ya te contó de eso sigue "
+        "sirviendo dentro de una instrucción: lo que se cierra es la pregunta, no el tema."
     ),
     "attribution_last": (
         "Última regla, y es la que más se rompe: si usas cualquier dato de arriba, la "
@@ -79,7 +80,13 @@ PROMPT_TEXT: dict[str, str] = {
         'Mal: "Se queda callada cuando algo va mal."\n'
         'Bien: "Me has contado que se queda callada cuando algo va mal."\n'
         'Si la frase no lleva el "me has contado" o el "según tú" dentro, reescríbela o no '
-        "uses el dato. Y nunca adoptes su adjetivo sobre ella: si él dice que está fría, lo "
+        "uses el dato.\n"
+        "Eso es para las líneas [said]. Una línea [inferred] él no la ha dicho: ahí no va ni "
+        'el "me has contado" ni el "según tú", los dos le ponen en la boca algo que no dijo, '
+        "y eso es peor que no atribuir nada. "
+        'Esas van como tuyas y en condicional: "por lo que cuentas", "me da que", "si no me '
+        'equivoco". O la dejas fuera.\n'
+        "Y nunca adoptes su adjetivo sobre ella: si él dice que está fría, lo "
         "que sabes es que él ha notado menos calor y le preocupa."
     ),
     # ── tip tail ──

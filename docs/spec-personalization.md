@@ -102,7 +102,12 @@ If he skips, deflects, changes subject, or answers thinly:
   back to this." Silence is the respectful response, and it's in character.
 - The skip button sends the literal `(skip)`; `extract` returns
   `closeTopic`; the closure lands in `closedTopics` in the vault and goes
-  into every later prompt as a hard exclusion (the newest 8).
+  into every later prompt as a hard exclusion (the newest 8). **It excludes
+  the question, not the subject.** What he has already told us in that
+  category stays usable in an instruction — he skipped a question, and
+  forgetting what he volunteered before it punishes him for the skip. The
+  prompt said "not returned to, now or later", which the model and the judge
+  both read as the subject; it says questions now.
 
 **Why this is strict:** an app that rephrases and returns is an app that
 wants something from him about her. That is the exact feeling the entire
