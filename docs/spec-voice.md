@@ -217,7 +217,10 @@ Chat is where voice dies, because the model's own earlier turns are in
 context and any drift becomes the strongest example it is imitating.
 
 - At most **one question per turn**, and it follows what he just said.
-- Turns **shorter than he expects**. `text ≤ 400`.
+- Turns **shorter than he expects**: **three sentences at the outside**, the
+  question counted, `text ≤ 400`. Chat does *not* get the tip's fourth
+  sentence. Stated in `task_chat` and in the judge, and overrun anyway, so
+  the lint holds it (`length`, chat only).
 - **Re-inject** `VOICE` and the passing goldens on every call — the system
   block is byte-identical per `(kind, lang)`, which is also what makes it
   cacheable.
@@ -377,5 +380,7 @@ attribution, moved-or-humiliated, deflection at 100 %.
 
 Reasoned only: that the theatrical register survives the ceiling in IT
 without going bland; that one exclamation per tip is the right allowance;
-whether chat should ever go past the tip ceiling when asked directly
-(currently: same ceiling). No real couple has read any of this yet.
+whether chat should ever go past three sentences when asked directly
+(currently: no, and the lint enforces it — this line used to say chat shared
+the tip's four-sentence ceiling, which the prompt and the judge had already
+stopped believing). No real couple has read any of this yet.

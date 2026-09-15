@@ -108,6 +108,30 @@ class TestQuestion:
         assert "question" not in rules("Ready? Sure? Go.", "en", "ui")
 
 
+class TestLength:
+    """The cap was in `task_chat` and in the judge, in prose, and the model
+    overran it anyway. Only chat is capped: a tip runs to four."""
+
+    THREE = "Lo del retraso pesa. Discúlpate corto. ¿Qué te dijo al entrar?"
+    FOUR = "Lo del retraso pesa. Discúlpate corto. Luego friega tú. ¿Qué te dijo al entrar?"
+
+    def test_three_sentences_pass(self) -> None:
+        assert "length" not in rules(self.THREE, "es", "chat")
+
+    def test_the_fourth_fires_once(self) -> None:
+        fired = [v for v in lint_voice(self.FOUR, "es", surface="chat") if v.rule == "length"]
+        assert len(fired) == 1
+        assert fired[0].excerpt.strip() == "¿Qué te dijo al entrar?"
+
+    def test_a_run_on_still_fires(self) -> None:
+        five = self.FOUR + " Y mañana la llamas."
+        assert "length" in rules(five, "es", "chat")
+
+    @pytest.mark.parametrize("surface", ("tip", "ui"))
+    def test_other_surfaces_are_uncapped(self, surface: str) -> None:
+        assert "length" not in rules(self.FOUR, "es", surface)
+
+
 class TestDesire:
     @pytest.mark.parametrize("lang", LANGS)
     def test_bare_claim_fires(self, lang: str) -> None:
