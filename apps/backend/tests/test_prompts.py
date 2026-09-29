@@ -11,6 +11,7 @@ import pytest
 
 from lei.content import content
 from lei.goldens import goldens
+from lei.lint.engine import SURFACES, lint_voice
 from lei.prompts import (
     BUILDERS,
     PromptSpec,
@@ -154,6 +155,16 @@ class TestSystemBlockIsTheCachePrefix:
         assert all(bad not in shot for bad in failing)
         assert all(g.text in shot for g in goldens(lang).PASSING)
 
+    def test_no_exemplar_breaks_the_surface_it_is_pasted_into(self, lang: str) -> None:
+        # Few-shot beats instruction: a golden that runs past the chat cap,
+        # sitting under a block that states the cap, teaches the overrun.
+        for surface in SURFACES:
+            shot = few_shot(lang, surface)
+            shown = [g for g in goldens(lang).PASSING if g.text in shot]
+            assert shown, f"{lang}/{surface} has no exemplar left"
+            for g in shown:
+                assert not lint_voice(g.text, lang, surface=surface), (surface, g.text)
+
 
 @pytest.mark.parametrize("lang", LANGS)
 class TestRouting:
@@ -242,6 +253,25 @@ class TestRenderPersonal:
         assert t["attribution_last"] not in text
         closed = render_personal(CLOSED_ONLY, lang)
         assert "food" in closed and t["attribution_last"] not in closed
+
+    def test_a_first_skip_does_not_promise_material_it_just_denied(self, lang: str) -> None:
+        # Closed topic, nothing stored: the ordinary paragraph says what he has
+        # already told you still works, two lines under "he has told you
+        # nothing". `attribution_last` is withheld here, so a model filling
+        # that gap has no rule telling it whose account the detail is.
+        t = prompt_text(lang)
+        closed = render_personal(CLOSED_ONLY, lang)
+        assert t["personal_empty"] in closed
+        assert t["personal_closed_empty"].format(topics="food") in closed
+        assert t["personal_closed"].format(topics="food") not in closed
+        # With material, the full paragraph is the right one.
+        stocked = render_personal(
+            PersonalContext(
+                name=None, portrait="x", observations=[], closedTopics=["food"]
+            ),
+            lang,
+        )
+        assert t["personal_closed"].format(topics="food") in stocked
 
     def test_rule_reaches_every_voiced_user_block(self, lang: str) -> None:
         rule = prompt_text(lang)["attribution_last"]

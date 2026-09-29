@@ -74,6 +74,12 @@ PROMPT_TEXT: dict[str, str] = {
         "vuelves a preguntar, ni ahora ni más adelante. Lo que ya te contó de eso sigue "
         "sirviendo dentro de una instrucción: lo que se cierra es la pregunta, no el tema."
     ),
+    # La misma regla sin nada guardado: la parte de "lo que ya te contó" promete
+    # material que el párrafo de arriba acaba de decir que no existe.
+    "personal_closed_empty": (
+        "Temas cerrados: {topics}. Él se saltó una pregunta de ahí, así que por ahí no "
+        "vuelves a preguntar, ni ahora ni más adelante."
+    ),
     "attribution_last": (
         "Última regla, y es la que más se rompe: si usas cualquier dato de arriba, la "
         "atribución va DENTRO de la frase.\n"
@@ -147,8 +153,8 @@ PROMPT_TEXT: dict[str, str] = {
         "de dónde salió cada línea y corregirla.\n\n"
         'Si él se salta la pregunta (su mensaje es exactamente "(skip)"), la esquiva, cambia '
         'de tema o contesta de forma muy escueta, devuelve la categoría en "closeTopic" y no '
-        "saques observaciones a la fuerza. Un salto es información: ese hilo se cierra y no "
-        'se vuelve a abrir. En cualquier otro caso "closeTopic" es null.\n\n'
+        "saques observaciones a la fuerza. Un salto es información: lo que se cierra es la "
+        'pregunta, no el tema. En cualquier otro caso "closeTopic" es null.\n\n'
         "Si no hay nada que valga la pena guardar, devuelve la lista vacía. Vacío es una "
         "respuesta correcta y frecuente."
     ),

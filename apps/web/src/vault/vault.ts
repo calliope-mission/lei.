@@ -51,7 +51,7 @@ export interface Vault {
   readonly cycleLen: number;
   readonly periodLen: number;
   readonly observations: readonly Observation[];
-  /** Topics closed by a skip. A hard exclusion, never retried. */
+  /** Topics closed by a skip. Never asked about again; what he already said still stands. */
   readonly closedTopics: readonly Category[];
   readonly portrait: string | null;
   /** Layer 1, the raw transcript. His to read and delete; the last 200 turns. */

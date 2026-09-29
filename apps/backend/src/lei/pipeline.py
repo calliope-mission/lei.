@@ -21,7 +21,7 @@ from typing import Any, Literal, get_args
 from pydantic import BaseModel, ValidationError
 
 from .floor.engine import check_floor
-from .lint.engine import describe_violations, lint_voice
+from .lint.engine import HARD_RULES, describe_violations, lint_voice
 from .lint.types import Violation
 from .model import ModelClient, ModelResult, UpstreamError
 from .prompts import HAIKU, OPUS, build_prompt
@@ -247,15 +247,28 @@ def run_pipeline(
         return Failure("invalid")
 
     # ── The lint. One repair, then ship the better of the two. ───────────────
+    # Gated on itself, not on `retried`. A turn that needed the schema repair is
+    # the one most likely to be over the sentence cap as well: `_soft_trim` cuts
+    # on characters and the cap counts sentences, so the trimmed text arrives
+    # here still too long. Those turns used to ship unrepaired. The cost is a
+    # third call, on that path only.
     violations = _lint(req.kind, parsed, req.lang)
-    if violations and not event["retried"]:
+    if violations:
         event["retried"] = True
         try:
             again = attempt(LINT_REPAIR.format(rules=describe_violations(violations)))
             fixed, _ = _parse(spec.schema, again.text)
             if fixed is not None:
                 after = _lint(req.kind, fixed, req.lang)
-                if len(after) <= len(violations):
+                # Strictly fewer, and no hard-floor rule that was not already
+                # there. A tie is a paid call that changed nothing, and trading
+                # one `length` for one `fertility` is not an improvement.
+                # Register rules may trade freely: the `em-dash` repair turns a
+                # dash into a full stop, which is how a three-beat turn becomes
+                # three sentences, and that legitimately swaps one rule for
+                # another on the way to a better line.
+                introduced = {v.rule for v in after} - {v.rule for v in violations}
+                if len(after) < len(violations) and not (introduced & HARD_RULES):
                     parsed, violations = fixed, after
         except UpstreamError:
             pass  # a valid answer is already in hand; ship it

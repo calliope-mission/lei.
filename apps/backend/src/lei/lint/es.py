@@ -38,6 +38,10 @@ RULES: tuple[Rule, ...] = (
         re.compile("[\U0001f300-\U0001faff\U0001f000-\U0001f2ff☀-➿️]"),
         "sin emoji",
     ),
+    # El contador no ve la raya, así que un turno unido con rayas es una frase
+    # para el lint y tres para quien lo lee. Prohibirla es el arreglo que no
+    # necesita contar: lo que era una raya pasa a ser un punto, y ya se cuenta.
+    Rule("em-dash", re.compile(r"[—–]"), "sin raya: un punto o una coma"),
     # `suele(n)` banned bare (eval run one); `seguramente`/`probablemente`/
     # `a lo mejor` added after eval run two. `(lo más) probable` added after the
     # 2026-09-12 chat scoring: EN and IT both banned that shape and ES did not,
@@ -151,7 +155,18 @@ RULES: tuple[Rule, ...] = (
 # A desire sentence is allowed when one of these precedes it in the same
 # sentence: the spec's own phrasing ("si este mes va a buscarte") carries the
 # same verb as the banned "te va a buscar esta noche".
-CONDITIONAL_MARKERS: tuple[str, ...] = ("si", "cuando", "como", "en caso de", "por si")
+# Las dos últimas no son condicionales sino las fórmulas que `attribution_last`
+# manda usar en una línea [inferred]. Licencian igual: ver el techo en `_desire`.
+# ("si no me equivoco" ya entra por "si".)
+CONDITIONAL_MARKERS: tuple[str, ...] = (
+    "si",
+    "cuando",
+    "como",
+    "en caso de",
+    "por si",
+    "por lo que cuentas",
+    "me da que",
+)
 
 DESIRE_PATTERNS: tuple[re.Pattern[str], ...] = (
     _words(r"(?:te|le) va a (?:buscar|querer|apetecer|lanzar)", close=False),

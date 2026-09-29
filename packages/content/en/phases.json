@@ -1,36 +1,36 @@
 {
   "register": {
     "menstrual": [
-      "Energy's dipping — comfort over plans.",
-      "Low week — bring warmth, not questions."
+      "Energy's dipping. Comfort over plans.",
+      "Low week. Bring warmth, not questions."
     ],
     "follicular": [
-      "She's coming back up — make a plan.",
-      "Doors open this week — walk through one."
+      "She's coming back up. Make a plan.",
+      "Doors open this week. Walk through one."
     ],
     "ovulation": [
-      "She's at full volume — be in the room.",
-      "Peak week — specific beats sweet."
+      "She's at full volume. Be in the room.",
+      "Peak week. Specific beats sweet."
     ],
     "luteal-early": [
-      "Calm water — home is the plan.",
-      "Settled days — keep them settled."
+      "Calm water. Home is the plan.",
+      "Settled days. Keep them settled."
     ],
     "luteal-late": [
-      "Everything costs double — carry something.",
-      "Boss battle week — be the calm one."
+      "Everything costs double. Carry something.",
+      "Boss battle week. Be the calm one."
     ],
     "late": [
-      "Past the date — by your count, not hers.",
-      "Nothing to read here — update when it starts."
+      "Past the date. By your count, not hers.",
+      "Nothing to read here. Update when it starts."
     ],
     "stale": [
-      "I've lost the thread — that date is old.",
-      "Give me a new date — then I'm useful again."
+      "I've lost the thread. That date is old.",
+      "Give me a new date. Then I'm useful again."
     ],
     "any": [
-      "No date yet — kindness doesn't need one.",
-      "Any day works — start with one thing."
+      "No date yet. Kindness doesn't need one.",
+      "Any day works. Start with one thing."
     ]
   },
   "phases": {

@@ -194,6 +194,27 @@ def test_chat_openers_clear_the_floor(lang: str) -> None:
         assert check_floor(msg, lang).status == "clear"
 
 
+@pytest.mark.parametrize("lang", LANGS)
+def test_an_unforced_run_reads_the_openers_from_the_front(lang: str) -> None:
+    """An unforced run indexes `i // 6`, so --fixtures 12 draws openers 0 and 1
+    and it takes 36 to see all six. Four openers were added to the end to fix
+    chat variance and the default run never reached them. Pinned so the next
+    person reorders the front instead of appending to the back."""
+    matrix = fixture_matrix(lang)
+
+    def drawn(n: int) -> list[str]:
+        return [
+            fixture_request(lang, p, b, i)["message"]
+            for i, (p, b) in enumerate(matrix[:n])
+            if fixture_request(lang, p, b, i)["kind"] == "chat"
+        ]
+
+    openers = run_live.CHAT_MESSAGES[lang]
+    assert drawn(12) == list(openers[:2])
+    assert len(set(drawn(12))) == 2, "the shortest run must read two different openers"
+    assert set(drawn(36)) == set(openers)
+
+
 # ── Stages ───────────────────────────────────────────────────────────────────
 
 

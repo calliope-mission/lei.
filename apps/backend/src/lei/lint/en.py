@@ -28,6 +28,10 @@ RULES: tuple[Rule, ...] = (
         re.compile("[\U0001f300-\U0001faff\U0001f000-\U0001f2ff☀-➿️]"),
         "no emoji",
     ),
+    # The counter cannot see a dash, so a dash-joined turn reads as one sentence
+    # to the lint and as three to a reader. Banning it is the fix that needs no
+    # counting: what was a dash becomes a full stop, and then it is countable.
+    Rule("em-dash", re.compile(r"[—–]"), "no dash: a full stop or a comma instead"),
     # "may" is spared before a number (May 3rd); everything else is a hedge.
     # `usually` added after the 2026-09-12 chat scoring: `tends? to` caught the
     # verb and let the adverb through, and "she'd usually know" is the same claim.
@@ -150,7 +154,19 @@ RULES: tuple[Rule, ...] = (
 
 # A desire sentence is allowed only when one of these comes before the match
 # in the same sentence: "If she's going to reach for you this month, it's around now."
-CONDITIONAL_MARKERS: tuple[str, ...] = ("if", "when", "whenever", "should", "in case")
+# The last three are not conditionals but the hedges `attribution_last` tells the
+# model to use on an [inferred] line. They license a claim here for the same
+# reason: see the ceiling on `_desire`.
+CONDITIONAL_MARKERS: tuple[str, ...] = (
+    "if",
+    "when",
+    "whenever",
+    "should",
+    "in case",
+    "my guess is",
+    "from what you have said",
+    "unless I have it wrong",
+)
 
 # Sentence-scoped claims about what she wants or feels tonight. Scoped to the
 # bedroom on purpose: "she wants to go to Lisbon" is attributed context, not a forecast.

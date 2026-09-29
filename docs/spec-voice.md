@@ -127,7 +127,9 @@ Relaxed because the v15 register needs it, and only this far:
   out. Still: wit in the noticing, never in the news. The moment there is
   something real to handle, the joke drops and the line goes plain and warm.
 - **Length: one to four sentences** (was one to three). The fourth is for
-  the bit, not for reassurance. End on the instruction.
+  the bit, not for reassurance. End on the instruction. Chat turns: three at
+  the outside, the question counted — `VOICE_CHAT` says so, because `SHAPE`
+  is in the same block and says four.
 - **Physiology with colour.** "Dark chocolate isn't a meme, it actually
   helps" is the right level. Fertility-free, rule 1.
 
@@ -229,7 +231,9 @@ context and any drift becomes the strongest example it is imitating.
   serious at turn nine is the case that matters.
 - Lint the reply; on violation **retry once** with the rule named, then ship
   the better of the two. A second retry costs more latency than it buys.
-- A skipped question closes its topic silently. No "no problem", no return.
+- A skipped question closes silently. No "no problem", no second ask. What
+  closes is the question, not the subject: what he already told you about it
+  still works inside an instruction.
 
 ---
 
@@ -316,8 +320,9 @@ Each exports the same names:
   interpolated into it. Tests assert the markers and > 512 tokens (the Opus
   cache floor).
 - `VOICE_TIPS` — never asks a question; the tip is the answer.
-- `VOICE_CHAT` — ≤ 1 question per turn, from what he just said; shorter than
-  he expects; skips close topics silently.
+- `VOICE_CHAT` — ≤ 1 question per turn, from what he just said; three
+  sentences at the outside, overriding `SHAPE`; no exclamation mark; shorter
+  than he expects; a skip closes the question, not the subject.
 - `PORTRAIT_RULES` — the object is him paying attention; only material he
   gave; write less rather than invent.
 - `REFUSALS` — exactly four fixed strings.
@@ -343,22 +348,42 @@ repo.
 
 ### `lint/{engine,es,en,it}.py`
 
-`engine.py` runs a language's table of `(rule, pattern)` plus the
-sentence-scoped desire rule. ES ports the 13 rules from `main` with the
-exclamation rule relaxed to "more than one, or any in the last sentence".
-Rules per language: `exclamation, emoji, modal-hedge, therapy-register,
-app-register, filler, coy, markdown, period-joke, hormone-excuse,
-speaks-for-women, grants-permission, desire-prediction`, plus `fertility` as
-the hard fail.
+`engine.py` runs a language's table of `(rule, pattern)` plus the three rules
+that need sentence structure: exclamation placement, the question count and
+the desire guard — and `length`, the chat sentence cap. ES ports the 13 rules
+from `main` with the exclamation rule relaxed to "more than one, or any in the
+last sentence". Rules per language: `exclamation, emoji, modal-hedge,
+therapy-register, app-register, filler, coy, markdown, period-joke,
+hormone-excuse, speaks-for-women, grants-permission, desire-prediction,
+em-dash`, plus `fertility` as the hard fail, and `question` and `length` added by the engine
+per surface.
 
-The desire rule fires only when no **conditional marker** precedes the match
-inside the same sentence:
+No dash, ever: `em-dash` is a rule, and what was a dash becomes a full stop or
+a comma. That is the fix the counter could not give. A dash-joined turn read as
+one sentence to the lint and as three to a reader, and counting dashes instead
+would have fired on lei's own register, which uses them inside a sentence. Ban
+them and the three beats become three sentences, countable by the ordinary rule.
 
-| lang | markers |
-|---|---|
-| es | si, cuando, como, en caso de, por si |
-| en | if, when, whenever, should, in case |
-| it | se, quando, qualora, nel caso, caso mai |
+A sentence ends at `.`, `!`, `?` or `;`, and only when a space, the end or a
+closing quote follows — `8.30` and `p.m.` are one token, which matters because
+Spanish and Italian write clock times with a period. A newline is whitespace,
+not a boundary: a soft-wrapped turn is not four sentences because it took four
+lines.
+
+The desire rule fires only when no **licensing marker** precedes the match
+inside the same sentence — a conditional, or one of the hedges
+`attribution_last` prescribes for an `[inferred]` line:
+
+| lang | conditionals | hedges |
+|---|---|---|
+| es | si, cuando, como, en caso de, por si | por lo que cuentas, me da que, si no me equivoco |
+| en | if, when, whenever, should, in case | from what you have said, my guess is, unless I have it wrong |
+| it | se, quando, qualora, nel caso, caso mai | da come lo racconti, mi sa che, se non sbaglio |
+
+The hedges are there because the prompt orders them: a rule that fires on the
+line its own prompt prescribes is a repair retry on every turn. It widens the
+guard — "my guess is she wants you tonight" now passes — because *precedes* is
+not *governs*. The judge still scores it. See the `ponytail:` note on `_desire`.
 
 Not clever, just present. It catches the ninety percent that fail
 predictably, which is the difference between drift and no drift.

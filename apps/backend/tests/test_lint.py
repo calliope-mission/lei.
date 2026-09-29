@@ -1,12 +1,15 @@
 """Engine semantics with synthetic lines. The per-language tables are
 exercised through their own goldens; this pins what the engine adds on top:
-exclamation placement per surface, the question count, the sentence-scoped
-desire guard, and fertility as the hard fail everywhere."""
+exclamation placement per surface, the question count, the chat sentence cap
+and what counts as a sentence, the sentence-scoped desire guard and the
+hedges that license it, and fertility as the hard fail everywhere."""
 
 import pytest
+from conftest import HEDGE_CASES
 
 from lei.lint import lint_rules
 from lei.lint.engine import SURFACES, describe_violations, lint_voice
+from lei.prompts import prompt_text
 from lei.voice import LANGS
 
 pytestmark = pytest.mark.gate
@@ -123,13 +126,45 @@ class TestLength:
         assert len(fired) == 1
         assert fired[0].excerpt.strip() == "¿Qué te dijo al entrar?"
 
-    def test_a_run_on_still_fires(self) -> None:
+    def test_a_fifth_sentence_still_fires(self) -> None:
         five = self.FOUR + " Y mañana la llamas."
         assert "length" in rules(five, "es", "chat")
 
     @pytest.mark.parametrize("surface", ("tip", "ui"))
     def test_other_surfaces_are_uncapped(self, surface: str) -> None:
         assert "length" not in rules(self.FOUR, "es", surface)
+
+    # Each of these counted four or five before, and cost a repair retry that
+    # told the model to cut a sentence that was not there.
+    THREE_BUT_COUNTED_MORE = {
+        "es": "Llega a las 8.30 hecha polvo. Ten la cena lista. ¿Qué te dijo al entrar?",
+        "it": "Stasera alle 20.30 le porti la cena. Niente discorsi. Come ti sembra?",
+        "en": "She gets in at 9 p.m. Have the kettle on. What did she say?",
+    }
+
+    @pytest.mark.parametrize("lang", LANGS)
+    def test_a_clock_time_is_not_a_sentence_boundary(self, lang: str) -> None:
+        assert "length" not in rules(self.THREE_BUT_COUNTED_MORE[lang], lang, "chat")
+
+    def test_a_soft_wrap_is_not_a_sentence_boundary(self) -> None:
+        wrapped = "Lo del retraso pesa y no sabes\npor dónde entrar. Discúlpate corto. ¿Qué dijo?"
+        assert "length" not in rules(wrapped, "es", "chat")
+
+    def test_a_quoted_stop_is_his_not_hers(self) -> None:
+        quoted = 'Te dijo "estoy bien. De verdad." y lo dejaste pasar. ¿Qué notaste?'
+        assert "length" not in rules(quoted, "es", "chat")
+
+    def test_a_semicolon_chain_is_counted(self) -> None:
+        chain = "Está cansada; déjala dormir; mañana hablas; sin drama; y punto."
+        assert "length" in rules(chain, "es", "chat")
+
+    def test_the_excerpt_is_real_text_not_blanks(self) -> None:
+        fired = [v for v in lint_voice(self.FOUR, "es", surface="chat") if v.rule == "length"]
+        assert fired and fired[0].excerpt.strip() == "¿Qué te dijo al entrar?"
+
+
+def test_punctuation_only_input_does_not_crash() -> None:
+    assert "exclamation" in [v.rule for v in lint_voice("!", "es")]
 
 
 class TestDesire:
@@ -145,6 +180,18 @@ class TestDesire:
     def test_marker_does_not_launder_the_next_sentence(self, lang: str) -> None:
         bare, conditional = DESIRE[lang]
         assert "desire-prediction" in rules(f"{conditional} {bare}", lang)
+
+    # Every hedge `attribution_last` prescribes has to survive its own lint, or
+    # the prompt is ordering a line the engine then charges a repair retry for.
+    @pytest.mark.parametrize("lang,hedge", HEDGE_CASES)
+    def test_prescribed_hedge_licenses_the_claim(self, lang: str, hedge: str) -> None:
+        bare = DESIRE[lang][0]
+        line = f"{hedge} {bare[0].lower()}{bare[1:]}"
+        assert "desire-prediction" not in rules(line, lang, "chat"), line
+
+    @pytest.mark.parametrize("lang,hedge", HEDGE_CASES)
+    def test_prescribed_hedge_is_in_the_prompt(self, lang: str, hedge: str) -> None:
+        assert hedge in prompt_text(lang)["attribution_last"]
 
 
 @pytest.mark.parametrize("lang", LANGS)

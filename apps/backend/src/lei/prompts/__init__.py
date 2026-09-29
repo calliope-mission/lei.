@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from lei.content import content
 from lei.goldens import goldens
+from lei.lint.engine import lint_voice
 from lei.schemas import (
     ChatRequest,
     ChatTurn,
@@ -55,16 +56,27 @@ def prompt_text(lang: str) -> dict[str, str]:
     return lang_module(__name__, lang).PROMPT_TEXT
 
 
-def few_shot(lang: str) -> str:
-    """Built from the PASSING goldens only. FAILING never enters a prompt."""
-    lines = "\n".join(f"- {g.text}" for g in goldens(lang).PASSING)
+def few_shot(lang: str, surface: str = "tip") -> str:
+    """Built from the PASSING goldens only. FAILING never enters a prompt.
+
+    Filtered to the surface it is pasted into. The goldens are tip-shaped, and
+    seven of the thirty run past the chat cap or carry an exclamation; pasted
+    into the chat block as "how you sound when you get it right" they taught
+    the model to break the rule stated two paragraphs above them. Few-shot
+    beats instruction, so the exemplar has to obey the block it lives in.
+    """
+    lines = "\n".join(
+        f"- {g.text}"
+        for g in goldens(lang).PASSING
+        if not lint_voice(g.text, lang, surface=surface)
+    )
     return f"{prompt_text(lang)['few_shot_intro']}\n{lines}"
 
 
-def system_block(lang: str, delta: str) -> str:
+def system_block(lang: str, delta: str, surface: str = "tip") -> str:
     """VOICE + the per-surface delta + few-shot + the output-shape line."""
     v = voice(lang)
-    return "\n\n".join([v.VOICE, delta, few_shot(lang), v.JSON_ONLY])
+    return "\n\n".join([v.VOICE, delta, few_shot(lang, surface), v.JSON_ONLY])
 
 
 def render_cycle(cycle: CycleContext, lang: str) -> str:
@@ -105,9 +117,16 @@ def render_personal(personal: PersonalContext, lang: str) -> str:
         parts.append("\n".join([t["personal_observations_intro"], *lines]))
     else:
         parts.append(t["personal_empty"])
+    has_material = bool(personal.portrait or personal.observations)
     if personal.closedTopics:
-        parts.append(t["personal_closed"].format(topics=", ".join(personal.closedTopics)))
-    if personal.portrait or personal.observations:
+        # He skipped the very first Know Her question: a closed topic and
+        # nothing stored. The ordinary paragraph would promise material the
+        # line above just denied, and `attribution_last` is withheld here, so
+        # nothing would tell the model how to attribute what it invented to
+        # fill the gap. This is the most reachable state in the product.
+        key = "personal_closed" if has_material else "personal_closed_empty"
+        parts.append(t[key].format(topics=", ".join(personal.closedTopics)))
+    if has_material:
         parts.append(t["attribution_last"])
     return "\n\n".join(parts)
 
@@ -155,7 +174,7 @@ def _chat(req: ChatRequest) -> PromptSpec:
         model=OPUS,
         effort="medium",
         max_tokens=500,
-        system=system_block(req.lang, voice(req.lang).VOICE_CHAT),
+        system=system_block(req.lang, voice(req.lang).VOICE_CHAT, "chat"),
         user="\n\n".join(parts),
         schema=ChatTurn,
         cache=True,

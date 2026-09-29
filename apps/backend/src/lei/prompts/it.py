@@ -75,6 +75,12 @@ PROMPT_TEXT: dict[str, str] = {
         "chiedi più niente, né ora né più avanti. Quello che ti ha già raccontato su quel "
         "punto resta buono dentro un'istruzione: si chiude la domanda, non l'argomento."
     ),
+    # La stessa regola senza niente in memoria: la parte su quello che ti ha già
+    # raccontato promette materiale che il paragrafo sopra ha appena negato.
+    "personal_closed_empty": (
+        "Argomenti chiusi: {topics}. Lui ha saltato una domanda lì dentro, quindi lì non "
+        "chiedi più niente, né ora né più avanti."
+    ),
     "attribution_last": (
         "Ultima regola, ed è quella che si rompe di più: se usi un dato qualsiasi qui sopra, "
         "l'attribuzione va DENTRO la frase.\n"
@@ -150,7 +156,7 @@ PROMPT_TEXT: dict[str, str] = {
         'Se lui salta la domanda (il suo messaggio è esattamente "(skip)"), la schiva, cambia '
         "argomento o risponde in modo molto stringato, restituisci la categoria in "
         '"closeTopic" e non tirare fuori osservazioni a forza. Un salto è un\'informazione: '
-        'quel filo si chiude e non si riapre. In ogni altro caso "closeTopic" è null.\n\n'
+        'si chiude la domanda, non l\'argomento. In ogni altro caso "closeTopic" è null.\n\n'
         "Se non c'è niente che valga la pena salvare, restituisci la lista vuota. Vuoto è "
         "una risposta corretta e frequente."
     ),

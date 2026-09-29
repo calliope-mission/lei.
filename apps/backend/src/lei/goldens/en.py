@@ -24,7 +24,7 @@ PASSING: tuple[Golden, ...] = (
         text=(
             "Four days out, and the boss battle is against your own urge to be right. "
             "If everything costs her double this week, every argument you don't start is one "
-            "you've won — congratulations, you're free! Cook the thing she likes and keep your "
+            "you've won. Congratulations, you're free! Cook the thing she likes and keep your "
             "opinions for another week."
         ),
         tag="exclamation-in-the-bit",
@@ -75,7 +75,7 @@ PASSING: tuple[Golden, ...] = (
     Golden(
         text=(
             "You've said she goes quiet before she says anything's wrong. If she's quiet "
-            "tonight, ask twice — and the second time, say nothing after."
+            "tonight, ask twice. And the second time, say nothing after."
         ),
         tag="attributed-context",
         context="he told you: she goes quiet before she says anything's wrong",

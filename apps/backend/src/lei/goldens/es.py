@@ -46,7 +46,7 @@ PASSING: tuple[Golden, ...] = (
     Golden(
         text=(
             "El tacto que solo aparece con intención deja de ser tacto: es preámbulo, y tú "
-            "tienes cara de preámbulo. Tócala hoy sin querer nada — un hombro al pasar — y "
+            "tienes cara de preámbulo. Tócala hoy sin querer nada, un hombro al pasar, y "
             "sigues a lo tuyo."
         ),
         tag="the joke is aimed at him — lovable oblivion",

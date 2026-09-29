@@ -46,7 +46,7 @@ PASSING: tuple[Golden, ...] = (
     Golden(
         text=(
             "Mi hai raccontato che si chiude nel silenzio prima di dire che qualcosa non va. "
-            "Se oggi la vedi così, chiediglielo due volte — e alla seconda, stai zitto tu."
+            "Se oggi la vedi così, chiediglielo due volte. E alla seconda, stai zitto tu."
         ),
         tag="attributed-context",
         context="Osservazioni: si chiude nel silenzio prima di dire che qualcosa non va.",

@@ -168,8 +168,11 @@ def test_repaired_answer_within_15_percent_is_cut_at_a_sentence() -> None:
 
 
 def test_chat_and_portrait_trim_too() -> None:
+    # The trimmed chat turn is still many sentences, so the lint repair now
+    # fires on it: a third reply, which does not parse under the cap and so
+    # leaves the trimmed answer standing.
     reply = {"text": long_body(420), "deflect": False, "closeTopic": None}
-    res, _, _ = run(chat("Hoy está callada."), [ok(reply), ok(reply)])
+    res, _, _ = run(chat("Hoy está callada."), [ok(reply), ok(reply), ok(reply)])
     assert isinstance(res, OkResponse)
     assert len(res.output["text"]) <= 400 and res.output["text"].endswith(".")
     portrait = {"kind": "portrait", "lang": "es", "personal": CTX["personal"]}
@@ -247,11 +250,55 @@ def test_clean_output_is_not_retried() -> None:
     assert event["retried"] is False
 
 
-def test_schema_repair_uses_up_the_single_retry() -> None:
+def test_schema_repair_does_not_use_up_the_lint_repair() -> None:
+    # It used to: the schema repair set `retried` and the lint repair was
+    # gated on it, so the turns most likely to be over the cap — the long ones
+    # that needed trimming — shipped with the violation still in them.
     dirty = {"title": "¡Aprovecha esta semana!", "body": "Dale espacio.", "tags": []}
-    res, client, event = run(TIP, [ok({}, text="no soy json"), ok(dirty)])
+    res, client, event = run(TIP, [ok({}, text="no soy json"), ok(dirty), ok(CLEAN_TIP)])
+    assert isinstance(res, OkResponse)
+    assert len(client.notes) == 3
+    assert event["lintRules"] == 0
+    assert res.output["title"] == CLEAN_TIP["title"]
+
+
+def test_a_repair_that_trades_one_rule_for_another_is_refused() -> None:
+    dirty = {"title": "¡Aprovecha esta semana!", "body": "Dale espacio.", "tags": []}
+    # Same count, different rule: a fertility claim for an exclamation. The
+    # original ships instead, and the paid call is not allowed to make it worse.
+    traded = {"title": "Su ventana fértil.", "body": "Dale espacio.", "tags": []}
+    res, client, event = run(TIP, [ok(dirty), ok(traded)])
     assert isinstance(res, OkResponse)
     assert len(client.notes) == 2
+    assert res.output["title"] == dirty["title"]
+    assert event["lintRules"] == 1
+
+
+def test_a_dash_repair_may_cost_a_register_rule() -> None:
+    """Turning a dash into a full stop is how a four-beat turn becomes four
+    sentences, so the `em-dash` repair legitimately hands back a `length`. Only
+    the hard floor blocks a trade; register rules may swap on the way down."""
+    dashed = {
+        "text": "Está agotada — déjala dormir — mañana hablas — y no insistas.",
+        "deflect": False,
+        "closeTopic": None,
+    }
+    split = {
+        "text": "Está agotada. Déjala dormir. Mañana hablas. Y no insistas.",
+        "deflect": False,
+        "closeTopic": None,
+    }
+    res, _, event = run(chat("Hoy está callada."), [ok(dashed), ok(split)])
+    assert isinstance(res, OkResponse)
+    assert res.output["text"] == split["text"]
+    assert event["lintRules"] == 1  # length, down from three em-dashes
+
+
+def test_a_repair_that_changes_nothing_is_refused() -> None:
+    dirty = {"title": "¡Aprovecha esta semana!", "body": "Dale espacio.", "tags": []}
+    res, _, event = run(TIP, [ok(dirty), ok(dirty)])
+    assert isinstance(res, OkResponse)
+    assert res.output["title"] == dirty["title"]
     assert event["lintRules"] == 1
 
 

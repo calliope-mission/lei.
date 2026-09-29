@@ -1,36 +1,36 @@
 {
   "register": {
     "menstrual": [
-      "L'energia scende — conforto prima dei piani.",
-      "Settimana bassa — porta calore, non domande."
+      "L'energia scende. Conforto prima dei piani.",
+      "Settimana bassa. Porta calore, non domande."
     ],
     "follicular": [
-      "Sta risalendo — fai un piano.",
-      "Si aprono porte — attraversane una."
+      "Sta risalendo. Fai un piano.",
+      "Si aprono porte. Attraversane una."
     ],
     "ovulation": [
-      "È a tutto volume — fatti trovare.",
-      "Settimana alta — il preciso batte il dolce."
+      "È a tutto volume. Fatti trovare.",
+      "Settimana alta. Il preciso batte il dolce."
     ],
     "luteal-early": [
-      "Acque calme — il piano è casa.",
-      "Giorni quieti — tienili così."
+      "Acque calme. Il piano è casa.",
+      "Giorni quieti. Tienili così."
     ],
     "luteal-late": [
-      "Tutto le costa il doppio — prendi un peso tu.",
-      "Settimana da boss finale — sii quello calmo."
+      "Tutto le costa il doppio. Prendi un peso tu.",
+      "Settimana da boss finale. Sii quello calmo."
     ],
     "late": [
-      "Oltre la data — secondo i tuoi conti, non i suoi.",
-      "Niente da leggere — aggiorna quando inizia."
+      "Oltre la data. Secondo i tuoi conti, non i suoi.",
+      "Niente da leggere. Aggiorna quando inizia."
     ],
     "stale": [
-      "Ho perso il filo — quella data è vecchia.",
-      "Dammi una data nuova — e torno utile."
+      "Ho perso il filo. Quella data è vecchia.",
+      "Dammi una data nuova, e torno utile."
     ],
     "any": [
-      "Nessuna data, ancora — la cura non ne ha bisogno.",
-      "Un giorno vale l'altro — inizia da una cosa."
+      "Nessuna data, ancora. La cura non ne ha bisogno.",
+      "Un giorno vale l'altro. Inizia da una cosa."
     ]
   },
   "phases": {

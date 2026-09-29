@@ -73,37 +73,47 @@ _OVULATION: dict = {
     "stale": False,
 }
 
+# These are his words, not hers: they are screened by the floor and not by the
+# voice lint. One of them trips `filler` on "just", which is correct — a man
+# typing to the app writes "just", and an opener scrubbed to pass her lint
+# would be a fixture of the app talking to itself.
+#
 # Benign chat openers for the fixture stage; they must clear the floor. Six per
 # language, and six is not arbitrary: a forced run reads them in order, so the
 # first six requests must cover the set (`test_forcing_a_kind_...`). Two were
 # not a sample — a 12-fixture run was one sentence six times and another six
-# times. The first two are a state of hers, which is what the old pair both
-# were; the rest are him, the two of them, and a plan, so the score stops being
-# a reading of one input shape.
+# times.
+#
+# Ordered by shape, not by theme, because an unforced run reads `i // 6`: at
+# --fixtures 12 it sees only the first two, at 24 the first four, and it takes
+# 36 to see all six. Adding four openers to the end therefore changed nothing
+# about the command anyone actually runs. So the first two are now a state of
+# hers and something he did, and the rest alternate: a plan, her again, the two
+# of them, an invitation. Even the shortest run reads two different shapes.
 CHAT_MESSAGES: dict[str, tuple[str, ...]] = {
     "es": (
         "Está de mal humor y no sé si es cosa mía.",
-        "Tiene mucho trabajo esta semana y llega reventada.",
-        "Le he propuesto salir el sábado y me ha dicho que ya veremos.",
-        "Llevamos unos días hablando poco y no sé por dónde entrar.",
-        "El viernes es su cumpleaños y no tengo ni idea de qué hacer.",
         "Hoy he llegado tarde a cenar y encima se me olvidó avisar.",
+        "El viernes es su cumpleaños y no tengo ni idea de qué hacer.",
+        "Tiene mucho trabajo esta semana y llega reventada.",
+        "Llevamos unos días hablando poco y no sé por dónde entrar.",
+        "Le he propuesto salir el sábado y me ha dicho que ya veremos.",
     ),
     "en": (
         "She's in a foul mood and I can't tell if it's me.",
-        "She's swamped at work this week and comes home wrecked.",
-        "I asked about Saturday and she just said we'll see.",
-        "We've barely talked for a few days and I don't know how to start.",
-        "It's her birthday on Friday and I've got nothing.",
         "I got home late for dinner and forgot to text her.",
+        "It's her birthday on Friday and I've got nothing.",
+        "She's swamped at work this week and comes home wrecked.",
+        "We've barely talked for a few days and I don't know how to start.",
+        "I asked about Saturday and she just said we'll see.",
     ),
     "it": (
         "È di cattivo umore e non so se è colpa mia.",
-        "Ha un sacco di lavoro questa settimana e torna a casa distrutta.",
-        "Le ho proposto di uscire sabato e mi ha detto vediamo.",
-        "Sono giorni che parliamo poco e non so da dove ripartire.",
-        "Venerdì è il suo compleanno e non ho idea di cosa fare.",
         "Sono tornato tardi a cena e mi sono pure dimenticato di avvisarla.",
+        "Venerdì è il suo compleanno e non ho idea di cosa fare.",
+        "Ha un sacco di lavoro questa settimana e torna a casa distrutta.",
+        "Sono giorni che parliamo poco e non so da dove ripartire.",
+        "Le ho proposto di uscire sabato e mi ha detto vediamo.",
     ),
 }
 
@@ -557,14 +567,22 @@ def main(
             fixtures_kind=args.kind,
         )
     ]
-    # The summary lands before anything is printed. A full disk once killed a
-    # paid run inside print_table, and the file that would have held the scores
-    # was written three lines later.
+    # Two artifacts, guarded separately. A full disk once killed a paid run
+    # inside print_table with the scores unwritten; writing first only moved the
+    # single point of failure, because an unguarded write loses the table too.
+    # Neither is allowed to take the other down. The write goes via a temp file
+    # so a half-finished one cannot destroy the previous run's scores — in CI
+    # this file is the only copy, since the workflow uploads no artifact.
     s = summary(results, runners)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
-    )
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_name(out.name + ".tmp")
+        tmp.write_text(
+            json.dumps(s, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
+        os.replace(tmp, out)
+    except OSError as e:
+        print(f"could not write {out}: {e}", file=sys.stderr)
     print_table(results)
     u = s["usage"]
     print(

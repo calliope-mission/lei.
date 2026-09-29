@@ -32,6 +32,10 @@ RULES: tuple[Rule, ...] = (
         re.compile("[\U0001f300-\U0001faff\U0001f000-\U0001f2ff☀-➿️]"),
         "emoji",
     ),
+    # Il contatore non vede la lineetta, quindi un turno unito con le lineette è
+    # una frase per il lint e tre per chi legge. Vietarla è la correzione che non
+    # ha bisogno di contare: quella che era una lineetta diventa un punto.
+    Rule("em-dash", re.compile(r"[—–]"), "niente lineetta: un punto o una virgola"),
     Rule(
         "modal-hedge",
         _words(
@@ -167,7 +171,18 @@ RULES: tuple[Rule, ...] = (
 )
 
 # A desire sentence is allowed when one of these sits in the same sentence.
-CONDITIONAL_MARKERS: tuple[str, ...] = ("se", "quando", "qualora", "nel caso", "caso mai")
+# Le ultime due non sono condizionali ma le formule che `attribution_last` impone
+# su una riga [inferred]. Licenziano allo stesso modo: vedi il tetto su `_desire`.
+# ("se non sbaglio" passa già per "se".)
+CONDITIONAL_MARKERS: tuple[str, ...] = (
+    "se",
+    "quando",
+    "qualora",
+    "nel caso",
+    "caso mai",
+    "da come lo racconti",
+    "mi sa che",
+)
 
 # Sentence-scoped claims about what she wants or feels tonight. The spec's own
 # preferred line ("se questo mese verrà a cercarti") shares its verb with the

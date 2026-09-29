@@ -4,6 +4,7 @@ seeds land where they say they land; the trigram metric is calibrated on the
 goldens."""
 
 import pytest
+from conftest import HEDGE_CASES
 
 from lei.evals.judges import (
     JUDGES,
@@ -97,6 +98,21 @@ def test_three_tests_judge_knows_surfaces_and_the_floor_exception(lang: str) -> 
     assert off[lang] in system
     with pytest.raises(ValueError):
         build_three_tests_judge(lang, "x", None, "extract")
+
+
+# The judge scored the prompt's own instruction as a failure: its rubric said
+# every personal detail carries "you told me", while `attribution_last` bans
+# exactly that on an [inferred] line. Both sides now name the same hedges.
+@pytest.mark.parametrize("lang,hedge", HEDGE_CASES)
+def test_judge_accepts_the_hedges_the_prompt_prescribes(lang: str, hedge: str) -> None:
+    system = judge_system("three-tests", lang)
+    assert hedge in system, hedge
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_judge_rubric_separates_said_from_inferred(lang: str) -> None:
+    system = judge_system("three-tests", lang)
+    assert "[said]" in system and "[inferred]" in system
 
 
 def test_three_tests_judge_context_switch() -> None:
