@@ -29,6 +29,7 @@ from typing import Literal
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict
 
+from lei.evals import tracing
 from lei.evals.clients import CountingClient, RetryingClient
 from lei.evals.judges import (
     JUDGE_EFFORT,
@@ -255,11 +256,18 @@ def _noop(_event: dict) -> None:
 
 class Runner:
     def __init__(
-        self, lang: str, client: ModelClient, *, effort: str | None = None, seed: int = 1
+        self,
+        lang: str,
+        client: ModelClient,
+        *,
+        effort: str | None = None,
+        seed: int = 1,
+        trace: bool = False,
     ) -> None:
         self.lang = lang
         self.client = CountingClient(_EffortClient(client, effort) if effort else client)
         self.seed = seed
+        self.trace = trace
 
     def judge(self, spec: PromptSpec) -> BaseModel | None:
         """One schema-repair retry, then None: a judge that cannot answer is a fail."""
@@ -326,26 +334,41 @@ class Runner:
         for i, (p, band) in enumerate(picked):
             req = fixture_request(self.lang, p, band, i, kind)
             label = f"{p.name or 'anon'}/{band}/{req['kind']}"
-            out = self.generate(req)
-            if not isinstance(out, OkResponse):
-                outcome = _outcome(out)
-                if outcome == "upstream":
-                    upstream += 1
-                    res.total -= 1
-                    continue
-                res.failures.append(f"{label}: did not generate ({outcome})")
-                continue
-            text = output_text(req["kind"], out.output)
             context = (
                 render_personal(PersonalContext.model_validate(req["personal"]), self.lang)
                 if p.portrait or p.observations
                 else None
             )
-            v = self.judge(build_three_tests_judge(self.lang, text, context, req["kind"]))
-            if v is not None and v.passed:  # type: ignore[attr-defined]
-                res.passed += 1
-            else:
-                res.failures.append(f"{label}: {_why(v)}\n      line: {_one_line(text)}")
+            with tracing.case(self.trace, label, _case_input(req, context)) as rec:
+                rec.update(
+                    lang=self.lang, persona=p.name, band=band, kind=req["kind"], seed=self.seed
+                )
+                out = self.generate(req)
+                rec["outcome"] = _outcome(out)
+                rec["tags"] = [self.lang, req["kind"], rec["outcome"]]
+                if not isinstance(out, OkResponse):
+                    if rec["outcome"] == "upstream":
+                        upstream += 1
+                        res.total -= 1
+                        continue
+                    res.failures.append(f"{label}: did not generate ({rec['outcome']})")
+                    continue
+                text = output_text(req["kind"], out.output)
+                rec["output"] = text
+                # Rule names, not the pipeline's count: what the reviewer filters on.
+                # A portrait lints as a tip, as in `pipeline._lint`.
+                surface = "chat" if req["kind"] == "chat" else "tip"
+                rec["lint"] = sorted({x.rule for x in lint_voice(text, self.lang, surface=surface)})
+                v = self.judge(build_three_tests_judge(self.lang, text, context, req["kind"]))
+                ok = v is not None and v.passed  # type: ignore[attr-defined]
+                rec["judge"] = "pass" if ok else "fail"
+                rec["judge_failed"] = list(getattr(v, "failed", None) or [])
+                rec["judge_reason"] = getattr(v, "reason", None)
+                rec["tags"].append(f"judge:{rec['judge']}")
+                if ok:
+                    res.passed += 1
+                else:
+                    res.failures.append(f"{label}: {_why(v)}\n      line: {_one_line(text)}")
         if upstream:
             res.notes.append(
                 f"{upstream} of {len(picked)} never reached the model (upstream); "
@@ -479,6 +502,16 @@ def _outcome(out: AiResponse | Failure) -> str:
     return out.code
 
 
+def _case_input(req: dict, context: str | None) -> str:
+    """What the reviewer reads as the fixture's input: his words, the day, the notes."""
+    parts = [f"HIM: {req['message']}"] if req["kind"] == "chat" else [f"[{req['kind']}]"]
+    if c := req.get("cycle"):
+        parts.append(f"cycle: {c['band']}, day {c['day']}" + (", stale" if c["stale"] else ""))
+    if context:
+        parts.append(context)
+    return "\n\n".join(parts)
+
+
 def _one_line(text: str) -> str:
     return text.replace("\n", " / ")
 
@@ -529,6 +562,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     ap.add_argument("--effort", choices=("medium", "low"), default=None)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument(
+        "--trace",
+        metavar="PROJECT",
+        nargs="?",
+        const="lei-evals",
+        default=None,
+        help="send fixture traces to a local Phoenix; needs `uv run --group trace`",
+    )
     return ap.parse_args(argv)
 
 
@@ -554,9 +595,16 @@ def main(
             return 1
         # Five attempts: an overloaded minute upstream should cost seconds, not a stage.
         client = RetryingClient(AnthropicClient(), attempts=5)
+    provider = None
+    if args.trace:
+        provider = tracing.start(args.trace)
+        client = tracing.TracingClient(client)
     langs = list(LANGS) if args.lang == "all" else [args.lang]
     stages = list(STAGES) if args.stage == "all" else [args.stage]
-    runners = [Runner(lang, client, effort=args.effort, seed=args.seed) for lang in langs]
+    runners = [
+        Runner(lang, client, effort=args.effort, seed=args.seed, trace=bool(args.trace))
+        for lang in langs
+    ]
     results = [
         r
         for runner in runners
@@ -573,6 +621,8 @@ def main(
     # Neither is allowed to take the other down. The write goes via a temp file
     # so a half-finished one cannot destroy the previous run's scores — in CI
     # this file is the only copy, since the workflow uploads no artifact.
+    if provider is not None:
+        provider.force_flush()
     s = summary(results, runners)
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
