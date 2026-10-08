@@ -13,7 +13,7 @@ name: deploy
 
 on:
   push:
-    branches: [rebuild]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

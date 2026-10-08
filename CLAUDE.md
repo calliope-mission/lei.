@@ -98,10 +98,14 @@ fails without it.
 
 ## The rebuild
 
-This is branch `rebuild`, an orphan started 2026-08-28 from an empty tree.
-`main` is the quarry, checked out read-only at `../LEI-main` as a worktree:
-port the assets `product-status.md` names by hand, never merge, never import
-from it. Nothing on `main` is authoritative here.
+This is branch `develop` (named `rebuild` until 2026-10-08), an orphan started
+2026-08-28 from an empty tree. Work is pushed to `develop`, the default branch on
+GitHub (`OscarArroyoVega/lei`, private); releases go to `main`, the production
+branch, and only a push to `main` deploys. Until the first release, `main` still
+holds the old `her.` code and is the quarry, checked out read-only at
+`../LEI-main` as a worktree: port the assets `product-status.md` names by hand,
+never merge, never import from it. Nothing on `main` is authoritative here. What
+happens to the quarry at the first release is still to be decided.
 
 ## Handoff file (read by the project tracker)
 

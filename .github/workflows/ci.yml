@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, rebuild]
+    branches: [main, develop]
   pull_request:
   # deploy.yml runs these same gates before it ships anything, rather than
   # trusting that the push that triggered it was already green.

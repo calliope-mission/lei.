@@ -1,6 +1,6 @@
 # Architecture — `lei.`
 
-Status: decided for the rebuild (branch `rebuild`, 2026-08-28). Owns boundaries,
+Status: decided for the rebuild (branch `develop`, formerly `rebuild`, 2026-08-28). Owns boundaries,
 data flow, the AI call shape, the E2EE model and hosting. Nothing here restates
 a rule that lives in another doc.
 
