@@ -10,7 +10,7 @@
   "dependencies": {
     "@fastify/cors": "^10.0.2",
     "@her/core": "*",
-    "fastify": "^5.2.1",
+    "fastify": "^5.12.5",
     "jose": "^5.9.6"
   }
 }
