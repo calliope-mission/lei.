@@ -13,3 +13,9 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 .eval-cache/
+
+# Playwright run output
+test-results/
+
+# Claude Code session flags
+.claude/state/

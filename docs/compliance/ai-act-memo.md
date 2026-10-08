@@ -127,8 +127,8 @@ Art. 4 (AI literacy) and Art. 5 (prohibited practices). No conformity
 assessment, no CE marking, no EU database registration (Art. 49), no quality
 management system (Art. 17), no post-market monitoring plan (Art. 72) and no
 serious-incident reporting duty (Art. 73) attach. A voluntary code of conduct
-under Art. 95 is optional; the eval harness and the append-only decision log in
-`product-status.md` already do what such a code would ask.
+under Art. 95 is optional; the eval harness and the decision log in
+`docs/plans/compliance.md` already do what such a code would ask.
 
 Timeline (Art. 113): Art. 4 and Art. 5 have applied since 2 February 2025;
 Art. 50 applies since 2 August 2026. The system is being put into service after
@@ -216,7 +216,7 @@ already in `packages/content/{es,en,it}/ui.json`:
 Both are plain-register strings, not in character (the same rule as the floor:
 fixed copy has no voice). Each language is written natively, not translated.
 The disclosure text is versioned with the rest of `ui.json` and a change to it
-is a log entry in `product-status.md`.
+is a log entry in `docs/plans/compliance.md`.
 
 ### 6.2 Art. 50(2) — generated text is marked
 
@@ -261,7 +261,7 @@ text is shown to one private person. Not applicable.
 For each released version: the three `ui.json` disclosure strings, a screenshot
 of the first-open screen and of the Settings entry in each language, and the
 commit hash. Filed under `docs/compliance/evidence/` (to be created with the
-first release) and referenced from the `product-status.md` entry for that
+first release) and referenced from the `docs/plans/compliance.md` entry for that
 release.
 
 ---
@@ -342,7 +342,7 @@ shown:
   run on every PR and the live eval (calibration, fixtures, deflection,
   diversity, floor recall) runs nightly, with the judge's verdicts read as
   signal rather than ground truth. Corrections from those runs are logged in
-  `product-status.md` (for example, the day-26 tip collapse and the refusal
+  `docs/plans/compliance.md` (for example, the day-26 tip collapse and the refusal
   that smuggled a forecast).
 - This memo, `docs/threat-model.md` and the eval reports are the literacy file.
   They are re-read at each model-ID change and at least yearly.

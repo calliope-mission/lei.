@@ -11,7 +11,7 @@ Surfaces, from spec-voice "What the register relaxes":
           the outside, the question counted (the judge and ``task_chat`` both
           say three, and the model overran it with the cap stated in prose
           alone — 2 of the 19 failures on 2026-09-15 by this counter, not the
-          6 first guessed; ``handoff.md`` warns that guess was out by three).
+          6 first guessed, out by three).
   ui    — one exclamation at most; questions free.
 Every other rule, fertility included, applies on every surface.
 """

@@ -197,7 +197,7 @@ una versión nueva del texto de consentimiento y se vuelve a pedir.
 - Cualquier incidente (`docs/compliance/breach-procedure.md`).
 - Al menos una vez al año.
 
-Los cambios se anotan en `product-status.md`, con fecha.
+Los cambios se anotan en `docs/plans/compliance.md`, con fecha.
 
 ## 7. Puntos abiertos para el abogado
 

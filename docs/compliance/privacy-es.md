@@ -2,7 +2,7 @@
 
 Versión 1. Borrador de 2026-08-28, pendiente de revisión jurídica. Este texto no
 se muestra a ningún usuario hasta que esa revisión termine y quede anotada en
-`product-status.md`.
+`docs/plans/compliance.md`.
 
 Registro llano, sin personaje: es un documento legal, no una pantalla de la
 app. Cada afirmación técnica de esta página tiene su fuente en

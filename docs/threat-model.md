@@ -120,4 +120,4 @@ Any new processor; any new field in the vault type; any new string field in
 `TelemetryEvent`; a change to the lock or key hierarchy; the Capacitor wrap
 (native biometrics become mandatory; WebAuthn does not work under
 `capacitor://localhost`); ZDR confirmed or refused; an incident. Changes are
-logged in `product-status.md`.
+logged in `docs/plans/compliance.md`.

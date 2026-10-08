@@ -143,4 +143,4 @@ transferencias: `docs/compliance/subprocessors.md`. Medidas: `docs/compliance/dp
 
 Con cada cambio en el esquema de la bóveda, del prompt o de la lista de
 proveedores; con el cierre de `docs/compliance/controller-memo.md`; con cada
-incidente; al menos una vez al año. Cambios anotados en `product-status.md`.
+incidente; al menos una vez al año. Cambios anotados en `docs/plans/compliance.md`.

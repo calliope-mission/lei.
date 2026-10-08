@@ -238,13 +238,13 @@ AEPD trata como gran escala.
   hecho con personas sintéticas en tres idiomas (`apps/backend/src/lei/evals`).
   Antes del lanzamiento abierto se pedirá opinión a una muestra pequeña de
   parejas, incluida ella, sobre `/for-her` y sobre el retrato; el resultado
-  se anota en `product-status.md`.
+  se anota en `docs/plans/compliance.md`.
 - No hay DPD (Art. 37). Se revisa con la escala.
 - Este DPIA se revisa: al cerrar la posición del
   `docs/compliance/controller-memo.md`; al confirmar o denegar ZDR; al
   añadir cualquier campo a la bóveda o al prompt; al añadir un proveedor; ante
   cualquier incidente; y al menos una vez al año. Los cambios se anotan en
-  `product-status.md`.
+  `docs/plans/compliance.md`.
 
 Firmado en borrador por la sesión de build, 2026-08-28. Pendiente de firma
 de OAV tras la revisión jurídica.

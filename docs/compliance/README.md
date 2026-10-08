@@ -2,7 +2,7 @@
 
 What exists before the first real user. Status: Phase 6, 2026-08-28, drafted for
 legal review; nothing here is signed off until the review is logged in
-`product-status.md`.
+`docs/plans/compliance.md`.
 
 Controller and AI Act provider: OAV (Oscar Arroyo Vega, "ai safe earth"),
 {{CONTROLLER_ADDRESS}}, {{CONTROLLER_EMAIL}}. The two placeholders are filled
@@ -59,5 +59,5 @@ Consent 2 before the first AI call, the AI chip on every generated element,
 5. `ai-act-memo.md` and `threat-model.md` — the technical memos; read last,
    they change least.
 
-Sign-off is one entry per document in `product-status.md`, with the reviewer's
+Sign-off is one entry per document in `docs/plans/compliance.md`, with the reviewer's
 role and the date. A document changes after sign-off only with a new entry.

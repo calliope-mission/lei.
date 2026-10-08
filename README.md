@@ -6,4 +6,4 @@ Run: `npm ci`, `cd apps/backend && uv sync`, then `npm run dev` (web :5173, gate
 
 Check: `npm run typecheck`, `npm test`, `npm run eval`.
 
-Rules and pointers live in `CLAUDE.md`; the design in `docs/`; decisions in `product-status.md`.
+Rules and pointers live in `CLAUDE.md`; the design in `docs/`; the roadmap in `docs/ROADMAP.md`, plans in `docs/plans/`.

@@ -85,7 +85,7 @@ apps/backend/                uv, FastAPI; Dockerfile (context = repo root); fly.
   src/lei/evals/{deterministic,judges,personas,redteam,run_live}.py   tests/
 supabase/config.toml  seed.sql (empty)  migrations/{0001_init.sql (applied, verbatim), 0002_vault_only.sql}
 scripts/{smoke.py,rls_check.py,icons.py}
-docs/  .github/workflows/{ci,deploy,eval-llm}.yml  CLAUDE.md handoff.md product-status.md
+docs/  .github/workflows/{ci,deploy,eval-llm}.yml  CLAUDE.md  docs/{ROADMAP.md,plans/}
 ```
 
 npm workspaces, not pnpm (corepack needs administrator rights on the dev

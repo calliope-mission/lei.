@@ -2,7 +2,7 @@
 
 Versione 1. Bozza del 2026-08-28, in attesa di revisione legale. Questo testo
 non viene mostrato a nessun utente finché la revisione non è conclusa e
-annotata in `product-status.md`. Il testo spagnolo è quello canonico; questo è
+annotata in `docs/plans/compliance.md`. Il testo spagnolo è quello canonico; questo è
 scritto direttamente in italiano, non tradotto, e dice le stesse cose.
 
 Registro piano, senza personaggio: è un documento legale, non una schermata

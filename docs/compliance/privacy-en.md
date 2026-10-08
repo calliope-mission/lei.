@@ -1,7 +1,7 @@
 # Privacy policy — lei.
 
 Version 1. Draft of 2026-08-28, pending legal review. This text is not shown
-to any user until that review is complete and logged in `product-status.md`.
+to any user until that review is complete and logged in `docs/plans/compliance.md`.
 The Spanish text is the canonical one; this is written natively in English,
 not translated, and says the same things.
 

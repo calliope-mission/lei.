@@ -2,7 +2,7 @@
 
 Versión 1. Borrador de 2026-08-28, pendiente de revisión jurídica. No se
 muestra a ningún usuario hasta que esa revisión termine y quede anotada en
-`product-status.md`. Registro llano, sin personaje.
+`docs/plans/compliance.md`. Registro llano, sin personaje.
 
 Estas condiciones y la política de privacidad (`privacy-es.md`) son
 documentos distintos y se aceptan por separado de los dos consentimientos

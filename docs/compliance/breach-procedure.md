@@ -226,7 +226,7 @@ Campos, uno por incidente:
 | Medidas | Contención, corrección, y qué se cambia para que no se repita (test incluido, si cabe) |
 | Notificación | Fecha y hora de envío a la AEPD, número de registro, y si hubo fases posteriores |
 | Comunicación | Qué se publicó, dónde y cuándo |
-| Cierre | Fecha, y la entrada en `product-status.md` |
+| Cierre | Fecha, y la entrada en `docs/plans/compliance.md` |
 
 Conservación: 3 años desde el cierre, alineado con
 `docs/compliance/art30-record.md` (actividad H).
@@ -320,7 +320,7 @@ NOTIFICACIÓN DE VIOLACIÓN DE LA SEGURIDAD DE LOS DATOS PERSONALES (Art. 33 RGP
 
 - **Un simulacro en frío antes del primer usuario real**: escenario B4,
   cronómetro, plantilla rellenada con datos ficticios, sin enviar nada. Lo
-  que falle en el simulacro se corrige aquí. Se anota en `product-status.md`.
+  que falle en el simulacro se corrige aquí. Se anota en `docs/plans/compliance.md`.
 - Se revisa este procedimiento: con cada incidente real; al cerrar la
   posición de `docs/compliance/controller-memo.md`; al añadir un proveedor;
   al cambiar el modelo de claves; y al menos una vez al año.

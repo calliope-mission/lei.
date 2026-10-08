@@ -178,7 +178,7 @@ the test that hashes the consent copy against this pack.
    that ZDR is applied to their account under Settings > Privacy Controls >
    Data retention period" (Source D). Screenshot it, date it, file it in
    `docs/legal/` as `anthropic-zdr-confirmation_retrieved-<date>.png`, and log
-   the date in `product-status.md`. A verbal or chat confirmation is not
+   the date in `docs/plans/compliance.md`. A verbal or chat confirmation is not
    "confirmed in writing".
 3. Ask, in the same thread, whether the `server-side-fallback` beta changes
    retention for a ZDR organization. Until answered, treat the fallback as
