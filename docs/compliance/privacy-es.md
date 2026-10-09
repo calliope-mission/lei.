@@ -1,6 +1,6 @@
 # Política de privacidad — lei.
 
-Versión 1. Borrador de 2026-08-28, revisado el 2026-10-09, pendiente de revisión jurídica. Este texto no
+Versión 2. Borrador de 2026-10-09 (versión 1: 2026-08-28), pendiente de revisión jurídica. Este texto no
 se muestra a ningún usuario hasta que esa revisión termine y quede anotada en
 `docs/plans/compliance.md`.
 

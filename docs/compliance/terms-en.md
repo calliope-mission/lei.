@@ -1,6 +1,6 @@
 # Terms of use — lei.
 
-Version 1. Draft of 2026-08-28, revised 2026-10-09, pending legal review. Not shown to any user
+Version 2. Draft of 2026-10-09 (version 1: 2026-08-28), pending legal review. Not shown to any user
 until that review is complete and logged in `docs/plans/compliance.md`. The Spanish
 text is the canonical one; this is written natively in English, not
 translated, and says the same things. Plain register, no character.
