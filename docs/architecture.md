@@ -29,7 +29,7 @@ names); if they disagree, the test is right and this page is amended.
         │ x-internal-token (TLS)
         ▼
  Fly.io ams — FastAPI container (Docker)
-   validate → floor(es+en+it) → prompt(kind,lang) → Anthropic → parse → lint(lang) → repair once → ship
+   validate → floor(es+en+it) → swap(pseudo) → prompt(kind,lang) → Anthropic → parse → lint(lang) → repair once → swap back → ship
    telemetry: enums + numbers only
         │ ANTHROPIC_API_KEY (only here)
         ▼
@@ -38,7 +38,9 @@ names); if they disagree, the test is right and this page is amended.
 
 Her plaintext is *stored* in one place — the unlocked device — and *processed*
 in one more: the backend, for the duration of one request (plus the provider
-under its retention or ZDR). It is also *in transit* through Cloudflare, which
+under its retention or ZDR, which since 2026-10-09 gets it pseudonymized:
+names and direct identifiers swapped by `lei/pseudo.py`, best-effort, in
+memory for that request only). It is also *in transit* through Cloudflare, which
 holds the request body in Worker memory while it routes it; `docs/threat-model.md`
 carries that row, and the three documents must keep saying the same thing. The
 server stores ciphertext, consent receipts and an auth email. The anchor date

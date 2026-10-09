@@ -7,8 +7,8 @@
   },
   {
     "kind": "her-context-to-ai",
-    "version": "v1",
+    "version": "v2",
     "title": "Enviar su contexto a la IA",
-    "body": "Para escribir una sugerencia, lei. envía el día de su ciclo, la fase, su nombre de pila y las notas que hayas escrito sobre ella al proveedor de IA, una vez por petición. El proveedor los usa para redactar la respuesta y no los conserva más allá de su propio plazo de retención. Nosotros no los guardamos una vez recibida la respuesta. Puedes retirar este consentimiento borrando tus datos en Ajustes; a partir de ahí no se envía ninguna petición más."
+    "body": "Para escribir una sugerencia, lei. envía el día de su ciclo, la fase y las notas que hayas escrito sobre ella al proveedor de IA, una vez por petición. Antes de que salga nada, su nombre y los de otras personas se cambian por nombres inventados, y las direcciones, teléfonos, correos y documentos se sustituyen o se quitan. La ciudad, su edad y sus gustos se quedan, porque la sugerencia los necesita. El proveedor los usa para redactar la respuesta y no los conserva más allá de su propio plazo de retención. Nosotros no los guardamos una vez recibida la respuesta. Puedes retirar este consentimiento borrando tus datos en Ajustes; a partir de ahí no se envía ninguna petición más."
   }
 ]

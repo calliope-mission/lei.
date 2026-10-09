@@ -1,6 +1,6 @@
 # Playbook de derechos (Arts. 12 a 22)
 
-Estado: BORRADOR v2, 2026-08-28, para revisión jurídica antes del primer
+Estado: BORRADOR v2, 2026-08-28, revisado 2026-10-09, para revisión jurídica antes del primer
 usuario real. Es un procedimiento operativo: qué llega, quién es quién, qué se
 responde y en cuánto tiempo. Los textos modelo están para copiarse tal cual y
 rellenarse; están escritos en registro llano, sin personaje, porque una
@@ -151,10 +151,11 @@ además una copia cifrada en un servidor en la Unión Europea. Nosotros no
 podemos leer esa copia: no tenemos la clave, y no podemos obtenerla. Su
 pareja sí puede leerlo todo, porque lo ha escrito y tiene la clave.
 
-Adónde viaja: para escribir una sugerencia, el día del ciclo, la fase, el
-nombre de pila y las notas se envían una vez a nuestro proveedor de
-inteligencia artificial, en Estados Unidos, bajo cláusulas contractuales
-tipo. El proveedor no los conserva más allá de su propio plazo de retención.
+Adónde viaja: para escribir una sugerencia, el día del ciclo, la fase y las
+notas se envían una vez a nuestro proveedor de inteligencia artificial, en
+Estados Unidos, bajo cláusulas contractuales tipo. Antes de enviarlos, su
+nombre y los de otras personas se cambian por nombres inventados, y las
+direcciones, teléfonos, correos y documentos se sustituyen. El proveedor no los conserva más allá de su propio plazo de retención.
 Nosotros no los guardamos una vez recibida la respuesta.
 
 Para qué no se usa nunca: no predice la fertilidad ni el embarazo, no

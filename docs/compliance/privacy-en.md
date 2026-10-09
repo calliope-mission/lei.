@@ -1,6 +1,6 @@
 # Privacy policy — lei.
 
-Version 1. Draft of 2026-08-28, pending legal review. This text is not shown
+Version 1. Draft of 2026-08-28, revised 2026-10-09, pending legal review. This text is not shown
 to any user until that review is complete and logged in `docs/plans/compliance.md`.
 The Spanish text is the canonical one; this is written natively in English,
 not translated, and says the same things.
@@ -100,6 +100,12 @@ to the model provider (Anthropic). The backend neither stores it nor writes it
 to any log. When the answer arrives, the request content is gone from our
 side.
 
+Before it goes to the provider, the backend changes her name and other
+people's names to made-up ones, and replaces addresses, phone numbers, emails
+and ID numbers; the answer comes back with the real names. Detection is not
+perfect, and the city, her age, her tastes and your notes do go: what the
+provider receives is still personal data.
+
 ### 3.5 Telemetry without content
 
 For each request the backend emits a record with: request kind, language,
@@ -172,7 +178,7 @@ contract are archived in `docs/legal/` before a single byte flows.
 |---|---|---|---|
 | Supabase | eu-north-1 (Stockholm, EU) | Authentication (identifier, email), the encrypted box with its wrapped key, the consent receipts | Within the EEA; DPA with standard contractual clauses for support from outside |
 | Fly.io | Amsterdam (EU) | The only processor that sees the content in the clear, in memory, for the duration of one request. It neither stores nor logs it | Within the EEA; DPA |
-| Anthropic | United States | The content of each request (day, phase, first name, your notes) in order to write the answer | DPA with standard contractual clauses, Module Two. We have requested zero data retention; until it is confirmed in writing, the commitment is that the provider does not keep it beyond its own retention period and does not use it to train models |
+| Anthropic | United States | The content of each request (day, phase, your notes), with her name and other direct identifiers changed to made-up ones, in order to write the answer | DPA with standard contractual clauses, Module Two. We have requested zero data retention; until it is confirmed in writing, the commitment is that the provider does not keep it beyond its own retention period and does not use it to train models |
 | Cloudflare | Global network; the site is served from it and the gateway runs on it | Requests in transit, including the JSON content of each request, as they pass through. It does not store bodies | DPA with standard contractual clauses |
 | Resend | EU region | Only your email address, to send you the sign-in code | Within the EEA; DPA |
 

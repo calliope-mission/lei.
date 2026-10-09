@@ -1,6 +1,6 @@
 # Registro de actividades de tratamiento (Art. 30)
 
-Estado: BORRADOR v2, 2026-08-28. Se mantiene en el repositorio y se pone a
+Estado: BORRADOR v2, 2026-08-28, revisado 2026-10-09. Se mantiene en el repositorio y se pone a
 disposición de la AEPD a petición (Art. 30.4). La exención del Art. 30.5 no
 se aplica: hay tratamiento de categorías especiales.
 
@@ -56,11 +56,11 @@ transferencias: `docs/compliance/subprocessors.md`. Medidas: `docs/compliance/dp
 | Finalidad | Escribir, a petición explícita de él, una sugerencia para hoy, un turno de conversación, observaciones estructuradas a partir de su respuesta, o el retrato |
 | Base | Consentimiento 2 de él (`her-context-to-ai`, versionado, con recibo) como instrucción y como base del Art. 6.1.a para sus propios datos; para los datos de ella, `docs/compliance/controller-memo.md` §4 |
 | Interesados | Él; ella |
-| Categorías de datos | Día, fase y banda del ciclo (calculados en el dispositivo; la fecha no viaja); nombre de pila; observaciones (40 más recientes); retrato enviado como contexto (≤ 1.600; el escrito cabe de sobra); últimos 8 turnos; el mensaje de él (≤ 2.000); tips previos y el genérico mostrado; `kind`, `lang`. Fase y nombre son datos de ella; la fase es dato de salud |
+| Categorías de datos | Día, fase y banda del ciclo (calculados en el dispositivo; la fecha no viaja); nombre de pila; observaciones (40 más recientes); retrato enviado como contexto (≤ 1.600; el escrito cabe de sobra); últimos 8 turnos; el mensaje de él (≤ 2.000); tips previos y el genérico mostrado; `kind`, `lang`. Fase y nombre son datos de ella; la fase es dato de salud. El backend recibe el nombre en claro; a Anthropic llega seudonimizado: su nombre y los de otras personas cambiados por nombres inventados, direcciones, contactos y números de documento sustituidos, lugar de trabajo reducido a su tipo, fechas completas sin año. Ciudad, edad, oficio, gustos y notas sí llegan; sigue siendo dato personal |
 | Destinatarios | Cloudflare (Worker: verifica el JWT, cuenta la cuota, reenvía; ve el JSON en tránsito, no lo almacena ni registra); Fly.io (backend en Ámsterdam: único encargado que procesa en claro, en memoria, durante una petición; no almacena ni registra); Anthropic (proveedor del modelo, EEUU) |
 | Transferencias | Anthropic, Estados Unidos: DPA de Anthropic con SCC Módulo Dos, incorporado a sus Commercial Terms (`docs/legal/anthropic-dpa_retrieved-2026-08-18.html`); ZDR solicitado, no confirmado. Cloudflare y Fly.io son estadounidenses con tratamiento en la UE: DPA + SCC (pendientes de archivar, `docs/compliance/subprocessors.md`) |
 | Plazo | OAV, Cloudflare y Fly.io: la duración de la petición (60 s de tiempo límite), nada en reposo. Anthropic: su plazo de retención según sus términos vigentes; la frase al usuario es pesimista hasta confirmar ZDR por escrito |
-| Medidas | Floor determinista antes de cualquier llamada (cero llamadas al modelo en un bloqueo); cuerpo ≤ 64 KB; esquema estricto de entrada y salida; sin herramientas; sin reintento; `INTERNAL_TOKEN` en comparación de tiempo constante; sin log de cuerpo (tests); lint y `FERTILITY_PATTERN` sobre la salida; marca de IA visible y legible por máquina |
+| Medidas | Floor determinista antes de cualquier llamada (cero llamadas al modelo en un bloqueo); seudonimización tras el floor y antes del prompt, deshecha en la respuesta, con la tabla de cambios sólo en memoria durante la petición (`lei/pseudo.py`; detección no exhaustiva); cuerpo ≤ 64 KB; esquema estricto de entrada y salida; sin herramientas; sin reintento; `INTERNAL_TOKEN` en comparación de tiempo constante; sin log de cuerpo (tests); lint y `FERTILITY_PATTERN` sobre la salida; marca de IA visible y legible por máquina |
 
 ## D. Recibos de consentimiento
 

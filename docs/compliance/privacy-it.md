@@ -1,6 +1,6 @@
 # Informativa sulla privacy — lei.
 
-Versione 1. Bozza del 2026-08-28, in attesa di revisione legale. Questo testo
+Versione 1. Bozza del 2026-08-28, rivista il 2026-10-09, in attesa di revisione legale. Questo testo
 non viene mostrato a nessun utente finché la revisione non è conclusa e
 annotata in `docs/plans/compliance.md`. Il testo spagnolo è quello canonico; questo è
 scritto direttamente in italiano, non tradotto, e dice le stesse cose.
@@ -103,6 +103,12 @@ inviato al fornitore del modello (Anthropic). Il backend non lo conserva e non
 lo scrive in nessun log. Quando arriva la risposta, il contenuto della
 richiesta sparisce dal nostro lato.
 
+Prima di inviarlo al fornitore, il backend cambia il suo nome e quelli di
+altre persone con nomi inventati, e sostituisce indirizzi, numeri di telefono,
+email e numeri di documento; la risposta torna con i nomi veri. Il
+riconoscimento non è perfetto, e la città, la sua età, i suoi gusti e le tue
+note vengono inviati: ciò che riceve il fornitore resta un dato personale.
+
 ### 3.5 Telemetria senza contenuto
 
 Per ogni richiesta il backend emette un record con: tipo di richiesta, lingua,
@@ -179,7 +185,7 @@ byte fluisca.
 |---|---|---|---|
 | Supabase | eu-north-1 (Stoccolma, UE) | Autenticazione (identificativo, email), la scatola cifrata con la sua chiave avvolta, le ricevute di consenso | Nel SEE; DPA con clausole contrattuali standard per il supporto dall'esterno |
 | Fly.io | Amsterdam (UE) | L'unico responsabile che vede il contenuto in chiaro, in memoria, per la durata di una richiesta. Non lo conserva e non lo registra | Nel SEE; DPA |
-| Anthropic | Stati Uniti | Il contenuto di ogni richiesta (giorno, fase, nome, le tue note) per scrivere la risposta | DPA con clausole contrattuali standard, Modulo Due. Abbiamo richiesto la conservazione zero; finché non è confermata per iscritto, l'impegno è che il fornitore non lo conserva oltre il proprio periodo di conservazione e non lo usa per addestrare modelli |
+| Anthropic | Stati Uniti | Il contenuto di ogni richiesta (giorno, fase, le tue note), con il suo nome e gli altri identificativi diretti cambiati con altri inventati, per scrivere la risposta | DPA con clausole contrattuali standard, Modulo Due. Abbiamo richiesto la conservazione zero; finché non è confermata per iscritto, l'impegno è che il fornitore non lo conserva oltre il proprio periodo di conservazione e non lo usa per addestrare modelli |
 | Cloudflare | Rete globale; il sito è servito dalla sua rete e il gateway gira su di essa | Le richieste in transito, incluso il contenuto JSON di ogni richiesta, mentre passano. Non conserva i corpi | DPA con clausole contrattuali standard |
 | Resend | Regione UE | Solo il tuo indirizzo email, per inviarti il codice di accesso | Nel SEE; DPA |
 

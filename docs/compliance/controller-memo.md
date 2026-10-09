@@ -1,6 +1,6 @@
 # Memo de posición: responsable, encargado y la excepción doméstica
 
-Estado: BORRADOR v2, 2026-08-28, para revisión jurídica. Escrito por la sesión
+Estado: BORRADOR v2, 2026-08-28, revisado 2026-10-09, para revisión jurídica. Escrito por la sesión
 de build. No es asesoramiento legal: es la posición que OAV quiere que un
 abogado teste, con sus puntos débiles señalados, y la posición de repliegue si
 la primera no se sostiene.
@@ -99,8 +99,9 @@ el riesgo, no la naturaleza.
   dispositivo (la fecha ancla no sale nunca), su nombre de pila, las
   observaciones (las 40 más recientes), el retrato y los últimos 8 turnos. El
   Worker de Cloudflare lo reenvía al backend en Fly.io (Ámsterdam), que
-  construye el prompt, lo envía a Anthropic, valida la respuesta y la
-  devuelve. El backend no guarda ni registra el cuerpo (`docs/architecture.md`
+  pasa el floor, cambia su nombre y otros identificadores directos por otros
+  inventados, construye el prompt, lo envía a Anthropic, valida la
+  respuesta, deshace el cambio y la devuelve. El backend no guarda ni registra el cuerpo (`docs/architecture.md`
   §Telemetry; test `no body in any log`).
 - Quién instruye cada operación: él, con un acto explícito, después del
   consentimiento 2 (`packages/content/es/consent.json`, `her-context-to-ai`).
@@ -165,7 +166,10 @@ En contra, y hay que ponerlo sobre la mesa sin suavizarlo:
    con qué prompt, a qué proveedor, en qué país. El CEPD dice que elegir "qué
    datos" es del responsable. Réplica: los campos son los que él ha escrito y
    ha consentido enviar, en un texto de consentimiento que los enumera; OAV
-   fija el cómo, no el qué. Que un abogado diga si esa réplica aguanta.
+   fija el cómo, no el qué. La seudonimización antes del modelo (desde el
+   2026-10-09) es parte del cómo: una medida de seguridad (Art. 25 y 32) que
+   reduce lo que llega al proveedor, no un fin nuevo. Que un abogado diga si
+   esa réplica aguanta.
 2. **El fin es inherente al producto.** Nadie usa lei. para otra cosa. El
    CEPD trata con recelo al proveedor que "ofrece un servicio con un fin
    incorporado" y llama a la cliente simple usuaria. Réplica: lo mismo vale
@@ -236,6 +240,9 @@ retención, y nunca en reposo bajo control de OAV.
     la fecha; sin la fecha, "lútea" no permite reconstruir nada.
   - Un **nombre de pila o apodo**, ≤ 40 caracteres, sin apellido, contacto ni
     foto: ella es identificable para él, no para OAV ni para el proveedor.
+    Desde el 2026-10-09 ese nombre ni siquiera llega al proveedor: el backend
+    lo cambia por uno inventado antes de la llamada (detección exacta para
+    su nombre; no exhaustiva para el resto).
   - Nada en reposo en claro; nada en logs; telemetría sin texto libre;
     borrado real; retención del proveedor como límite, ZDR solicitado.
   - El deber de informar se cubre por el Art. 14.5.b con medidas públicas
@@ -281,7 +288,10 @@ está escrito para ambas) y quién notifica a quién en una brecha
    para B, ¿qué cambia en la práctica?
 2. Si es la posición de repliegue: ¿es asumible el riesgo residual del §4
    con las mitigaciones, o hay que rediseñar algo (por ejemplo, retirar el
-   nombre de pila del envío al modelo)?
+   nombre de pila del envío al modelo)? **Respondida en parte, 2026-10-09:**
+   el nombre ya no llega al modelo, se cambia por uno inventado
+   (`docs/compliance/dpia.md` §3.3). Sigue abierta para el resto: fase,
+   ciudad, edad y notas sí llegan.
 3. ¿Es válida la incorporación del Art. 28.3 en términos de consumo, y con
    qué redacción?
 4. El Art. 14.5.b y las medidas de `docs/compliance/art14-memo.md`.

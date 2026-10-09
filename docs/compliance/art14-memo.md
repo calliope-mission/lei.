@@ -1,6 +1,6 @@
 # Memo Art. 14: el deber de informar a ella
 
-Estado: BORRADOR v2, fechado el 2026-08-28, para revisión jurídica. Este
+Estado: BORRADOR v2, fechado el 2026-08-28, revisado el 2026-10-09, para revisión jurídica. Este
 memo existe para poder decir, con fecha anterior a cualquier necesidad, por
 qué OAV no informa a ella individualmente y qué hace en su lugar. Es el
 documento que el Art. 14.5.b y las Directrices WP260 sobre transparencia
@@ -112,9 +112,10 @@ Contenido mínimo, que cubre el Art. 14.1 y 14.2:
    él; si él añadió una cuenta, una copia cifrada en un servidor en la UE que
    no puede leerla. Nadie del lado del servicio puede leerla, ni por orden.
    (La frase no dice "nadie puede verlo": él sí.)
-7. Adónde viaja: para escribir una sugerencia, el día, la fase, su nombre de
-   pila y las notas de él se envían una vez al proveedor del modelo de IA, en
-   Estados Unidos, bajo cláusulas contractuales tipo; el proveedor no los
+7. Adónde viaja: para escribir una sugerencia, el día, la fase y las notas
+   de él se envían una vez al proveedor del modelo de IA, en Estados Unidos,
+   con su nombre y otros identificadores directos cambiados antes por otros
+   inventados, bajo cláusulas contractuales tipo; el proveedor no los
    conserva más allá de su plazo de retención; el servicio no los guarda
    después de responder. La lista de proveedores está enlazada.
 8. Cuánto tiempo: hasta que él lo borre; borrar borra de verdad, en todas

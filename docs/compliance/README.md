@@ -16,7 +16,8 @@ character, no emoji.
 Facts that must read the same in every file: processors are Supabase
 (eu-north-1: auth, ciphertext vault, consent receipts), Fly.io (Amsterdam: the
 backend, the only processor that holds her data in plaintext, for one request,
-never stored or logged), Anthropic (US: DPA + SCCs Module Two; ZDR requested,
+never stored or logged), Anthropic (US: receives the prompt pseudonymized since 2026-10-09, her name
+and direct identifiers swapped, still personal data; DPA + SCCs Module Two; ZDR requested,
 not confirmed, so the retention sentence stays "not kept by the provider beyond
 its retention period"), Cloudflare (Pages and the Worker gateway: sees requests
 in transit including the JSON intent; DPA + SCCs), Resend (EU: OTP email, sees
@@ -32,7 +33,7 @@ her data as anonymous or claim nobody can see it.
 | `controller-memo.md` | The position for the lawyer to test: OAV as controller of account data, receipts and logs, and processor for content; the fallback if that is rejected. | Lawyer (data protection, ES) |
 | `privacy-{es,en,it}.md` | The user-facing privacy notice: controller, purposes, bases, processors, transfers, retention (pessimistic AI sentence), rights, deletion, export. | Lawyer for ES; native readers for EN and IT |
 | `terms-{es,en,it}.md` | Terms of use: 18+, personal use, not medical, AI-generated content, the Art. 28 processor terms for content. | Lawyer for ES; native readers for EN and IT |
-| `consent-texts/{es,en,it}/v1.md` | The two consent texts, versioned: "store her cycle data" and "send her context to the AI provider". Source of the `text_version` in the `consents` table; hashed against `packages/content/*/consent.json` by a test. | Lawyer for ES; native readers for EN and IT |
+| `consent-texts/{es,en,it}/v1.md`, `v2.md` | The two consent texts, versioned (v2 changes only `her-context-to-ai`, 2026-10-09, for the pseudonymization): "store her cycle data" and "send her context to the AI provider". Source of the `text_version` in the `consents` table; hashed against `packages/content/*/consent.json` by a test. | Lawyer for ES; native readers for EN and IT |
 | `art30-record.md` | Record of processing activities (Art. 30): required because special-category data is processed, whatever the headcount. | Lawyer |
 | `dpia.md` | Data protection impact assessment, v2, around the no-plaintext architecture. Supersedes the `her.` draft. | Lawyer |
 | `art14-memo.md` | Why she is not informed directly (Art. 14(5)(b): no identifier held, disproportionate effort) and what the "appropriate measures" are: the public `/for-her` page and the portrait designed to be shown. | Lawyer |

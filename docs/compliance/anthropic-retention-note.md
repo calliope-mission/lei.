@@ -1,6 +1,7 @@
 # Anthropic data retention and ZDR — what the provider says, and what the consent copy may say
 
-Status: technical memo, 2026-08-28. Written from Anthropic's published
+Status: technical memo, 2026-08-28, amended 2026-10-09 (§4 version numbers,
+§7 pseudonymization). Written from Anthropic's published
 documentation as retrieved that day and archived in `docs/legal/`. Not legal
 advice. Its one job is to fix the sentence about the model provider in the
 consent text and the privacy policy, and to say what has to happen before that
@@ -129,8 +130,8 @@ the backend on Fly.io does. Not a constraint for us.
 
 ## 4. What this means for the consent copy
 
-The consent text v1 (`packages/content/es/consent.json`, kind
-`her-context-to-ai`) says:
+The consent text (`packages/content/es/consent.json`, kind
+`her-context-to-ai`, v1 and unchanged in v2) says:
 
 > "El proveedor los usa para redactar la respuesta y no los conserva más allá
 > de su propio plazo de retención. Nosotros no los guardamos una vez recibida
@@ -162,7 +163,8 @@ What the copy may add once ZDR is confirmed in writing for this organization
 (see §5): one sentence of the form "the provider does not keep the request
 after answering, except where the law or its safety systems require it" —
 still not "never". That is a material change to the consent text, so it
-becomes `her-context-to-ai` **v2**, is re-asked, and the version is pinned in
+becomes `her-context-to-ai` **v3** (v2 is the 2026-10-09 pseudonymization
+wording, §7), is re-asked, and the version is pinned in
 the test that hashes the consent copy against this pack.
 
 ## 5. What to ask Anthropic, and how to know it is done
@@ -201,3 +203,27 @@ the test that hashes the consent copy against this pack.
   what words, given it is a DPA term rather than a published default.
 - Whether the beta fallback header should be dropped before launch rather than
   clarified, if the answer in §5.3 does not arrive in time.
+
+## 7. What reaches the provider since 2026-10-09
+
+Since 2026-10-09 the backend pseudonymizes every request after the floor and
+before the prompt is built (`apps/backend/src/lei/pseudo.py`,
+`docs/plans/done/pseudonymize.md`). Her name and other people's names become
+made-up ones; addresses, postcodes, emails, phones, URLs, IPs, ID numbers,
+IBANs and card numbers become placeholders; a workplace or school name becomes
+its kind; full dates lose the year. The reply is swapped back in the backend.
+The swap table lives in process memory for that request and is never logged
+or stored.
+
+What still reaches Anthropic: day, phase and band; city, age, job, tastes;
+his notes, the portrait and the chat turns with the swaps applied. Detection
+is best-effort (a rare name with no cue word can pass), and quasi-identifiers
+go by design. This is pseudonymization, not anonymization: the prompt is still
+personal data, and §4's ban on "anonymised" holds.
+
+What it does not change: anything in §§1-6. The retention periods, the
+flagged-content and legal-hold exceptions, ZDR eligibility and the transfer
+to the US apply to the pseudonymized prompt exactly as they applied to the
+real one. It lowers what a copy held under those periods would expose; it
+does not shorten them. The retention sentence in the consent text is the same
+in v1 and v2.

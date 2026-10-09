@@ -1,6 +1,6 @@
 # Plazos de conservación
 
-Estado: BORRADOR v2, 2026-08-28, para revisión jurídica antes del primer
+Estado: BORRADOR v2, 2026-08-28, revisado 2026-10-09, para revisión jurídica antes del primer
 usuario real. Es el detalle de la columna "Plazo" del registro
 (`docs/compliance/art30-record.md`) y de la tabla de tratamientos del
 `docs/compliance/dpia.md` §2.3; si alguno de los tres discrepa de este, este
@@ -53,8 +53,8 @@ Dos consecuencias que ordenan todo lo demás:
 | Logs del Worker (Cloudflare) | `{route, status, ms, anon, limited}` y nada más (`apps/gateway/src/index.ts`) | Retención de la plataforma | Cloudflare | Nada por parte de OAV: no hay drenaje a ningún sistema externo |
 | Logs de borde (Cloudflare Pages y Worker) | IP y cabeceras, según la plataforma | Retención de la plataforma | Cloudflare | Igual |
 | Logs de Fly.io | La telemetría en JSON por línea (enumerados y números) y el registro de acceso de uvicorn, con la línea de petición y el estado | Retención de la plataforma | Fly.io | Igual. Lo que impide que ahí haya contenido no es el plazo, es el tipo: `TelemetryEvent` no tiene ningún campo que pueda contener una frase, y `redact_telemetry` es el cinturón en tiempo de ejecución (ambos en `apps/backend/src/lei/schemas.py`) |
-| Proceso del backend (Fly.io, `ams`) | El contexto en claro: día, fase, banda, nombre de pila, observaciones, retrato, turnos, mensaje | **La duración de una petición** (60 s de tiempo límite en el Worker) | El proceso | La petición termina. No hay volumen, no hay caché, no hay base de datos: no queda dónde |
-| Anthropic (EEUU) | El prompt completo y la respuesta | Su propio plazo de retención; ZDR solicitado y no confirmado. Excepciones que ningún acuerdo retira: contenido marcado por sus sistemas de seguridad, hasta 2 años, y las obligaciones legales | Anthropic | Nada bajo control de OAV. Detalle y fuentes en `docs/compliance/anthropic-retention-note.md` |
+| Proceso del backend (Fly.io, `ams`) | El contexto en claro: día, fase, banda, nombre de pila, observaciones, retrato, turnos, mensaje; y la tabla de cambios de la seudonimización (nombre real ↔ inventado) de esa petición, nunca registrada | **La duración de una petición** (60 s de tiempo límite en el Worker) | El proceso | La petición termina. No hay volumen, no hay caché, no hay base de datos: no queda dónde |
+| Anthropic (EEUU) | El prompt completo, seudonimizado (su nombre y otros identificadores directos cambiados desde el 2026-10-09), y la respuesta | Su propio plazo de retención; ZDR solicitado y no confirmado. Excepciones que ningún acuerdo retira: contenido marcado por sus sistemas de seguridad, hasta 2 años, y las obligaciones legales | Anthropic | Nada bajo control de OAV. Detalle y fuentes en `docs/compliance/anthropic-retention-note.md` |
 | Resend (región UE) | Correo de él, código de un solo uso, estado de entrega | Retención de Resend | Resend | Nada bajo control de OAV. **Pendiente de confirmar por escrito**, junto con la evidencia de la región (`docs/legal/README.md`, "Pendiente") |
 | `.eval-cache/last-run.json` | El resumen de la evaluación nocturna: contadores, uso de tokens y las líneas fallidas generadas sobre **personas sintéticas** | Hasta la siguiente ejecución, que lo sobrescribe | La máquina donde corre | `.gitignore` lo excluye del repositorio; en CI vive en un runner efímero que se destruye con el trabajo. Sin datos personales: `apps/backend/src/lei/evals/run_live.py` sólo escribe `summary()` |
 | Buzón de {{CONTROLLER_EMAIL}} | Solicitudes de derechos, consultas, avisos de incidentes y sus respuestas | 3 años desde el cierre | OAV | Borrado manual, según el registro de `docs/compliance/dsar-playbook.md` §7 y de `docs/compliance/breach-procedure.md` §6 |
@@ -168,7 +168,7 @@ que él mismo terminó. Es la pregunta del `docs/compliance/art30-record.md`
 La conservación en Anthropic es la única que el producto no puede acortar, y
 por eso su redacción está congelada. Es la que ya acepta el usuario en el
 consentimiento 2 (`packages/content/es/consent.json`, `her-context-to-ai`
-v1), y se cita literal porque cualquier variación es un cambio material:
+v1, igual en v2), y se cita literal porque cualquier variación es un cambio material:
 
 > "El proveedor los usa para redactar la respuesta y no los conserva más allá
 > de su propio plazo de retención. Nosotros no los guardamos una vez recibida

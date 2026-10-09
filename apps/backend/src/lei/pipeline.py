@@ -9,7 +9,7 @@ retry costs more latency than it buys, so the better of the two ships.
 
 Between the floor and the prompt, ``pseudo.swap`` replaces her name, other
 people's names, addresses and contact details with fakes; ``unswap`` puts them
-back in what he reads. The model never sees them (``docs/plans/pseudonymize.md``).
+back in what he reads. The model never sees them (``docs/plans/done/pseudonymize.md``).
 
 Telemetry leaves on every exit, through ``redact_telemetry``; the event carries
 enums and numbers and nothing he typed.

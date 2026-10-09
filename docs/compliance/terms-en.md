@@ -1,6 +1,6 @@
 # Terms of use — lei.
 
-Version 1. Draft of 2026-08-28, pending legal review. Not shown to any user
+Version 1. Draft of 2026-08-28, revised 2026-10-09, pending legal review. Not shown to any user
 until that review is complete and logged in `docs/plans/compliance.md`. The Spanish
 text is the canonical one; this is written natively in English, not
 translated, and says the same things. Plain register, no character.
@@ -84,8 +84,10 @@ GDPR, and those instructions are exactly these:
 1. Encrypt it on your device before it leaves the device.
 2. Store the encrypted copy, without being able to read it, if you turn on
    sync.
-3. Send the day, the phase, her first name and your notes to the AI provider
-   once for each suggestion, turn or portrait you ask for, and only then.
+3. Send the day, the phase and your notes to the AI provider once for each
+   suggestion, turn or portrait you ask for, and only then, after changing
+   her name and other direct identifiers to made-up ones; undo the change in
+   the answer.
 4. Delete all of it, on the device and on the server, when you delete it.
 
 We undertake to: process it for no other purpose; not read it (we cannot);

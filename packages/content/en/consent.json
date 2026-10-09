@@ -7,8 +7,8 @@
   },
   {
     "kind": "her-context-to-ai",
-    "version": "v1",
+    "version": "v2",
     "title": "Sending her context to the AI",
-    "body": "To write a suggestion, lei. sends the day of her cycle, the phase, her first name and the notes you have written about her to the AI provider, once per request. The provider uses it to write the answer and does not keep it beyond its own retention period. We do not store it after the answer arrives. You can withdraw this consent by deleting your data in Settings; after that no further requests are sent."
+    "body": "To write a suggestion, lei. sends the day of her cycle, the phase and the notes you have written about her to the AI provider, once per request. Before anything leaves, her name and other people's names are changed to made-up ones, and addresses, phone numbers, emails and ID numbers are replaced or removed. The city, her age and her tastes stay, because the suggestion needs them. The provider uses it to write the answer and does not keep it beyond its own retention period. We do not store it after the answer arrives. You can withdraw this consent by deleting your data in Settings; after that no further requests are sent."
   }
 ]

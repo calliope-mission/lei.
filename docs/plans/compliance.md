@@ -24,3 +24,4 @@ Compliance documents point here. One line per entry: date, document, what change
 A document changes after sign-off only with a new line.
 
 - 2026-08-28 — whole pack — drafted by the build session, pending legal review.
+- 2026-10-09 — consent `her-context-to-ai` v2 (es/en/it), privacy, terms, DPIA, threat model, Art. 30, Art. 14, retention, subprocessors, controller memo, DSAR, breach — her name and direct identifiers are pseudonymized before the model (`pseudonymize.md`); pending legal review.

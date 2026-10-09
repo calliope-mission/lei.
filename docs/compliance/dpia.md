@@ -1,6 +1,7 @@
 # Evaluación de impacto (DPIA) v2 — lei.
 
-Estado: BORRADOR v2, 2026-08-28, para revisión jurídica antes del primer
+Estado: BORRADOR v2, 2026-08-28, revisado 2026-10-09 (seudonimización antes
+del modelo), para revisión jurídica antes del primer
 usuario real. Sustituye `docs/dpia.md` del diseño anterior (`her.`, dos
 niveles, fecha en claro bajo RLS), conservado en la rama `main` en
 `docs/dpia.md`. Este documento prefiere decir "no resuelto" a fingir certeza.
@@ -70,7 +71,8 @@ Supabase (eu-north-1): auth.users, vault (texto cifrado + clave envuelta), conse
 
 El texto en claro de ella existe en dos sitios: el dispositivo desbloqueado
 de él y el proceso del backend durante una petición (más el proveedor bajo
-su retención). La fecha ancla no sale nunca del dispositivo.
+su retención, que desde el 2026-10-09 lo recibe seudonimizado: ver T3). La
+fecha ancla no sale nunca del dispositivo.
 
 ### 2.3 Tabla de tratamientos
 
@@ -78,7 +80,7 @@ su retención). La fecha ancla no sale nunca del dispositivo.
 |---|---|---|---|---|---|---|
 | T1 | Nombre de pila, fecha ancla, duraciones, observaciones, retrato, chat, rotación, recibos sin cuenta | ella (y él, como autor) | IndexedDB del dispositivo | AES-256-GCM, clave no extraíble | él, con el dispositivo desbloqueado | hasta que él borra |
 | T2 | El mismo blob, más `wrapped_dek` y `kdf_salt` | ella y él | Supabase `vault`, eu-north-1 | texto cifrado; clave envuelta bajo un código que el servidor no ve | nadie del lado servidor | hasta borrar la cuenta (cascada) |
-| T3 | Día, fase, banda, nombre de pila, observaciones (40), retrato, 8 turnos, mensaje | ella y él | en tránsito por Cloudflare; en memoria en Fly.io; en Anthropic | TLS; texto en claro en el proceso durante una petición | el proceso del backend; el proveedor del modelo | ni Cloudflare ni Fly.io lo almacenan ni registran; Anthropic, su plazo de retención (ZDR solicitado) |
+| T3 | Día, fase, banda, nombre de pila, observaciones (40), retrato, 8 turnos, mensaje | ella y él | en tránsito por Cloudflare; en memoria en Fly.io; en Anthropic, seudonimizado | TLS; texto en claro en el proceso durante una petición, con la tabla de cambios de esa petición; a Anthropic llega con su nombre y los de otras personas cambiados por nombres inventados, direcciones, contactos y números de documento sustituidos, el lugar de trabajo reducido a su tipo y sin año en las fechas completas (`lei/pseudo.py`; la detección no es exhaustiva) | el proceso del backend; el proveedor del modelo, sin su nombre | ni Cloudflare ni Fly.io lo almacenan ni registran; la tabla de cambios no se registra ni se guarda; Anthropic, su plazo de retención (ZDR solicitado) |
 | T4 | `user_id`, correo (si cuenta), identidad de Google (si la usó), marcas de tiempo, metadatos de auth | él | Supabase `auth.users`, eu-north-1 | claro, RLS | OAV; Supabase como encargado | hasta borrar la cuenta; sesiones sin cuenta se purgan a los 30 días |
 | T5 | `user_id, kind, text_version, lang, accepted_at` | él | Supabase `consents` | claro, RLS | OAV | hasta borrar la cuenta |
 | T6 | `route, status, ms, anon, limited` | ninguno identificable | Workers Logs | claro, muestreado | OAV | retención de la plataforma |
@@ -113,6 +115,18 @@ control de gasto.
   ningún array de fechas (test). Sin medias, sin gráficos.
 - Nombre de pila o apodo, ≤ 40 caracteres. Sin apellido, sin contactos, sin
   fotos, sin vínculo con ninguna otra identidad.
+- Seudonimización antes del modelo (desde el 2026-10-09): tras el floor, el
+  backend cambia su nombre y los de otras personas por nombres inventados
+  (coherentes dentro de la petición, nuevos en cada una) y sustituye
+  direcciones, códigos postales, correos, teléfonos, URL, IP, números de
+  documento, IBAN y tarjetas. El nombre del lugar de trabajo o estudio se
+  reduce a su tipo y las fechas completas pierden el año. La respuesta se
+  devuelve con los nombres reales. Se quedan la ciudad, la edad, el oficio,
+  los gustos y las notas de él; de nacionalidad, etnia, religión y oficio van
+  como mucho tres por petición (con los cuatro, el oficio pasa a su sector).
+  La detección no es exhaustiva: un nombre raro sin palabra de relación, frases
+  y lugares pueden pasar. Es seudonimización, no anonimización: para OAV
+  sigue siendo dato personal.
 - Topes: 40 observaciones de ≤ 200 caracteres al prompt, retrato ≤ 1.600,
   8 turnos de chat, mensaje ≤ 2.000. Cuerpo ≤ 64 KB en el gateway.
 - Sin embeddings, sin índice de búsqueda, sin copia servidor en claro.
@@ -131,7 +145,7 @@ control de gasto.
 | Guardar la fecha en claro en el servidor (diseño anterior) | El único dato de salud legible de una persona que no es usuaria, sin necesidad: el servidor nunca calcula con ella. Retirado. |
 | Sin modelo de lenguaje | Las sugerencias prescritas existen y bastan para el uso básico; la personalización es lo que hace que el producto sea para esta pareja y no para "una mujer". Se mantiene, con consentimiento separado y posibilidad de no usarla. |
 | Modelo en el dispositivo | No hay modelo local que sostenga el registro y la seguridad exigidos en tres idiomas en un teléfono. Se revisa cuando lo haya. |
-| No enviar el nombre de pila al modelo | Considerado. Sin nombre la sugerencia habla de "ella" en genérico y el retrato pierde el objeto. Se mantiene, ≤ 40 caracteres, enumerado en el consentimiento 2. Es la primera candidata a retirar si la revisión jurídica lo pide. |
+| No enviar el nombre de pila al modelo | Adoptada el 2026-10-09, sin perder el nombre: el modelo recibe un nombre inventado y la respuesta vuelve con el real, así que la sugerencia y el retrato conservan el objeto. Su nombre se busca siempre por coincidencia exacta (sin depender del NER). El consentimiento 2 pasa a `v2` y se vuelve a pedir a quien aceptó `v1`. |
 | Consentimiento directo de ella (modo de dos usuarios) | Cambia el producto: pasaría a existir una interfaz para ella y datos que ella introduce. Aplazado; ver `docs/spec-personalization.md`, "Out of scope". |
 
 ### 3.4 Base jurídica
@@ -160,7 +174,7 @@ las medidas.
 | R2 | Teléfono desbloqueado en manos de otro | ella, él | media | media | Bloqueo de app con autenticador de plataforma, activado por defecto en la primera escritura, al abrir y tras 2 minutos oculto; tarjeta del selector de apps difuminada | bajo |
 | R3 | Brecha de la base de datos, insider en Supabase, requerimiento judicial | ella, él | baja | alta sin cifrado | Bóveda cifrada de extremo a extremo; el servidor no tiene la clave; la clave envuelta sólo se abre con un código que el servidor no ve; RLS propia fila verificada contra producción | bajo para el contenido; medio para el correo de él (ver R10) |
 | R4 | Compromiso del backend: texto en claro en memoria durante una petición | ella, él | baja | alta | Imagen mínima no root, secreto `INTERNAL_TOKEN` comparado en tiempo constante, sin almacenamiento ni logs de cuerpo, un solo proceso, allowlist de IP de Cloudflare como mejora nombrada; una brecha expone sólo las peticiones en vuelo durante la ventana | medio |
-| R5 | Retención en el proveedor del modelo | ella, él | media | media | DPA + SCC Módulo Dos; sin entrenamiento según sus términos; ZDR solicitado; la frase de consentimiento es pesimista hasta confirmar por escrito; sin herramientas ni conexiones desde el modelo | medio, baja a bajo con ZDR |
+| R5 | Retención en el proveedor del modelo | ella, él | media | media | DPA + SCC Módulo Dos; sin entrenamiento según sus términos; ZDR solicitado; la frase de consentimiento es pesimista hasta confirmar por escrito; sin herramientas ni conexiones desde el modelo; seudonimización antes de la llamada (su nombre, otros nombres e identificadores directos no llegan; quedan cuasi-identificadores: ciudad, edad, notas) | medio, más cerca de bajo que antes por la seudonimización; baja a bajo con ZDR |
 | R6 | Un log que capture contenido | ella, él | baja | alta | Test que impide que `console.log` reciba `body` o `request` en el gateway; telemetría sin campo de texto libre (test); uvicorn sólo método, ruta y estado; sin drenaje externo | bajo |
 | R7 | Uso del producto contra ella (vigilancia, coacción) | ella | baja | alta | El marco es siempre "entiéndela mejor", nunca "consigue que haga X"; nunca predicción de deseo ni disponibilidad; nunca concede permiso; floor determinista para coacción y violencia antes de cualquier llamada, con teléfonos de ayuda (016, 1522, 112) y recall medido en cada batch; el producto no da más que un calendario a quien ya quiere vigilar | medio: un controlador motivado usa cualquier calendario; el producto no lo empeora y le responde con el 016 |
 | R8 | Respuesta médica dañina o contenido de fertilidad | ella, él | baja | alta | Floor médico con derivación a urgencias; `FERTILITY_PATTERN` como fallo duro en corpus, UI, goldens y salida del modelo; sin diagnóstico por diseño | bajo |
@@ -185,6 +199,10 @@ sin test es una preferencia (`CLAUDE.md`).
   uvicorn method/path/status).
 - Floor determinista antes de cualquier llamada, en los tres idiomas sobre
   cada entrada (`CountingClient`: cero llamadas al modelo en un bloqueo).
+- Seudonimización entre el floor y el prompt, deshecha en la respuesta; tabla
+  de cambios sólo en memoria durante la petición
+  (`test_the_pipeline_sends_fakes_and_returns_her_name`,
+  `test_identifiers_go_profile_stays`).
 - Lint de voz y `FERTILITY_PATTERN` sobre todo lo que se muestra.
 - Bloqueo de app por defecto; RLS propia fila; JWT con JWKS; cuota.
 - Borrado real: `delete_own_account()` en cascada, verificado a cero filas;
@@ -209,7 +227,8 @@ sin test es una preferencia (`CLAUDE.md`).
 Los riesgos residuales medios son R4 (compromiso del backend con texto en
 vuelo), R5 (retención del proveedor hasta confirmar ZDR), R7 (uso contra
 ella) y R12 (ella no informada). Ninguno es alto: R4 y R5 afectan a datos
-transitorios sin identificador utilizable fuera de la relación; R7 no es un
+transitorios sin identificador utilizable fuera de la relación (R5, además,
+sin su nombre ni identificadores directos desde el 2026-10-09); R7 no es un
 riesgo que el producto cree ni amplifique y se responde con el floor; R12 se
 trata con las medidas del Art. 14.5.b. Los daños plausibles son relacionales
 y acotados; no hay daño económico, físico ni jurídico plausible derivado del

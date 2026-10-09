@@ -1,6 +1,6 @@
 # Termini d'uso — lei.
 
-Versione 1. Bozza del 2026-08-28, in attesa di revisione legale. Non viene
+Versione 1. Bozza del 2026-08-28, rivista il 2026-10-09, in attesa di revisione legale. Non viene
 mostrata a nessun utente finché la revisione non è conclusa e annotata in
 `docs/plans/compliance.md`. Il testo spagnolo è quello canonico; questo è scritto
 direttamente in italiano, non tradotto, e dice le stesse cose. Registro
@@ -88,9 +88,10 @@ del GDPR, e quelle istruzioni sono esattamente queste:
 1. Cifrarlo sul tuo dispositivo prima che lo lasci.
 2. Conservare la copia cifrata, senza poterla leggere, se attivi la
    sincronizzazione.
-3. Inviare il giorno, la fase, il suo nome e le tue note al fornitore di IA
-   una volta per ogni suggerimento, turno o ritratto che chiedi, e solo
-   allora.
+3. Inviare il giorno, la fase e le tue note al fornitore di IA una volta per
+   ogni suggerimento, turno o ritratto che chiedi, e solo allora, dopo aver
+   cambiato il suo nome e gli altri identificativi diretti con altri
+   inventati; annullare il cambio nella risposta.
 4. Cancellarlo tutto, sul dispositivo e sul server, quando lo cancelli.
 
 Ci impegniamo a: non trattarlo per nessun altro scopo; non leggerlo (non

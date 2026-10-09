@@ -1,6 +1,6 @@
 # Política de privacidad — lei.
 
-Versión 1. Borrador de 2026-08-28, pendiente de revisión jurídica. Este texto no
+Versión 1. Borrador de 2026-08-28, revisado el 2026-10-09, pendiente de revisión jurídica. Este texto no
 se muestra a ningún usuario hasta que esa revisión termine y quede anotada en
 `docs/plans/compliance.md`.
 
@@ -99,6 +99,12 @@ petición y se envía al proveedor del modelo (Anthropic). El backend no lo
 guarda ni lo escribe en ningún registro. Cuando llega la respuesta, el
 contenido de la petición desaparece de nuestro lado.
 
+Antes de enviarlo al proveedor, el backend cambia su nombre y los de otras
+personas por nombres inventados, y sustituye direcciones, teléfonos, correos y
+números de documento; la respuesta vuelve con los nombres reales. La detección
+no es perfecta, y la ciudad, su edad, sus gustos y tus notas sí se envían: lo
+que recibe el proveedor sigue siendo un dato personal.
+
 ### 3.5 Telemetría sin contenido
 
 Por cada petición el backend emite un registro con: tipo de petición, idioma,
@@ -173,7 +179,7 @@ solo dato.
 |---|---|---|---|
 | Supabase | eu-north-1 (Estocolmo, UE) | Autenticación (identificador, correo), la caja cifrada con su clave envuelta, los recibos de consentimiento | Dentro del EEE; DPA con cláusulas contractuales tipo para el soporte desde fuera |
 | Fly.io | Ámsterdam (UE) | Es el único encargado que ve el contenido en claro, en memoria, durante una petición. No lo guarda ni lo registra | Dentro del EEE; DPA |
-| Anthropic | Estados Unidos | El contenido de cada petición (día, fase, nombre de pila, tus notas) para escribir la respuesta | DPA con cláusulas contractuales tipo, Módulo Dos. Hemos solicitado retención cero; hasta que se confirme por escrito, el compromiso es que el proveedor no lo conserva más allá de su propio plazo de retención y no lo usa para entrenar modelos |
+| Anthropic | Estados Unidos | El contenido de cada petición (día, fase, tus notas), con su nombre y otros identificadores directos cambiados por otros inventados, para escribir la respuesta | DPA con cláusulas contractuales tipo, Módulo Dos. Hemos solicitado retención cero; hasta que se confirme por escrito, el compromiso es que el proveedor no lo conserva más allá de su propio plazo de retención y no lo usa para entrenar modelos |
 | Cloudflare | Red global; la web se sirve desde su red y la puerta de enlace corre en ella | Las peticiones en tránsito, incluido el contenido JSON de cada petición, mientras pasan. No guarda cuerpos | DPA con cláusulas contractuales tipo |
 | Resend | Región UE | Solo tu dirección de correo, para enviarte el código de acceso | Dentro del EEE; DPA |
 

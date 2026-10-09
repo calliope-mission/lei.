@@ -1,6 +1,6 @@
 # Condiciones de uso — lei.
 
-Versión 1. Borrador de 2026-08-28, pendiente de revisión jurídica. No se
+Versión 1. Borrador de 2026-08-28, revisado el 2026-10-09, pendiente de revisión jurídica. No se
 muestra a ningún usuario hasta que esa revisión termine y quede anotada en
 `docs/plans/compliance.md`. Registro llano, sin personaje.
 
@@ -83,9 +83,10 @@ RGPD, que son exactamente estas:
 
 1. Cifrarlo en tu dispositivo antes de que salga de él.
 2. Guardar la copia cifrada, sin poder leerla, si activas la sincronización.
-3. Enviar el día, la fase, su nombre de pila y tus notas al proveedor de IA
-   una vez por cada sugerencia, turno o retrato que tú pidas, y solo
-   entonces.
+3. Enviar el día, la fase y tus notas al proveedor de IA una vez por cada
+   sugerencia, turno o retrato que tú pidas, y solo entonces, después de
+   cambiar su nombre y otros identificadores directos por otros inventados;
+   deshacer el cambio en la respuesta.
 4. Borrarlo entero, en el dispositivo y en el servidor, cuando tú lo borres.
 
 Nos comprometemos a: no tratarlo para ningún otro fin; no leerlo (no

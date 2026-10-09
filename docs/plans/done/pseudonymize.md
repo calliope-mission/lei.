@@ -1,7 +1,7 @@
 ---
-status: active
+status: done
 step: compliance
-next: update consent texts (bump version), anthropic-retention-note, dpia, threat-model: her name no longer leaves
+next: none; the lawyer reviews the v2 consent with the rest of the pack
 ---
 # Pseudonymize before the model
 
@@ -53,7 +53,7 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - [x] `tests/test_pseudo.py`: per language, what goes and what stays; round trip; no eaten neighbour words; fresh fakes; the pipeline sends fakes and returns her name.
 - [x] Covered by `test_the_pipeline_sends_fakes_and_returns_her_name` (every prompt the model got, checked for every real identifier).
 - [x] Live chat eval (2026-10-09, 24 fixtures): ES 21, EN 21, IT 20 of 24 (62/72; before the swap 53-57). The voice holds. The 10 failures are the known shoulder/voice cluster from `chat-quality.md`, none from a fake name or placeholder.
-- [ ] Update `consent-texts` (bump version), `anthropic-retention-note.md`, `dpia.md`, `threat-model.md`: "her first name" no longer leaves.
+- [x] Consent `her-context-to-ai` v2 in es/en/it (users who accepted v1 are asked again); `her-data` stays v1. Compliance pack and threat model updated (2026-10-09).
 
 ## Decisions
 - 2026-10-09: inside the compliance step, not a new roadmap step.

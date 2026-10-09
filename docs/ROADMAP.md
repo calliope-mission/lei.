@@ -27,7 +27,7 @@
 | file | status | next |
 |---|---|---|
 | `docs/plans/compliance.md` | active | Download the Fly.io DPA from the dashboard and archive it in docs/legal/ |
-| `docs/plans/pseudonymize.md` | active | live chat eval once (~$2), then the consent and compliance docs |
+| `docs/plans/done/pseudonymize.md` | done | — |
 
 ### chat-quality
 
