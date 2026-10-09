@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 from .model import AnthropicClient, ModelClient, ModelResult, UpstreamError
 from .pipeline import Failure, run_pipeline
 from .prompts import PromptSpec
+from .pseudo import warm
 from .schemas import parse_request
 from .settings import Settings
 from .telemetry import emit_stdout
@@ -38,6 +39,8 @@ def create_app(settings: Settings, client: ModelClient | None = None) -> FastAPI
     token = settings.internal_token.encode()
     if client is None:
         client = AnthropicClient() if os.environ.get("ANTHROPIC_API_KEY") else _Unconfigured()
+    # Load the NER models now, not on the first request (several seconds).
+    warm()
 
     @app.get("/health")
     def health() -> dict[str, bool]:

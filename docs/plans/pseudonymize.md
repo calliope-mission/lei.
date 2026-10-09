@@ -1,7 +1,7 @@
 ---
 status: active
 step: compliance
-next: OAV confirms the swap list (three open rows); then add presidio-analyzer and the three small spaCy models
+next: live chat eval once (~$2) to see the voice hold with fake names; then the consent and compliance docs
 ---
 # Pseudonymize before the model
 
@@ -33,12 +33,13 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 | Age | 31 | **no** | profile |
 | Job type | nurse | **no** | profile |
 | Tastes, habits, health notes, moods | hates surprise parties | **no** | the product |
-| Workplace or school name | Hospital La Paz | **open** | with city, can narrow to a few people |
-| Exact birth date | 14/03/1994 | **open** | with city, near-unique; age stays either way |
-| Nationality, religion, ethnicity | | **open** | Art. 9 itself; useful for culture |
+| Workplace or school name | Hospital La Paz | yes, one way, to its kind: "the hospital" | with city, can narrow to a few people. Only names led by a kind word (hospital, colegio, banco...): a bare brand is often a taste (Netflix) |
+| Exact birth date | 14/03/1994 | yes, one way: the year goes, day and month stay | day and month are a birthday he needs; the year makes it near-unique |
+| Nationality, religion, ethnicity, job type | | **no**, but see the cap below | culture and profile |
 
 ## To do
-- [ ] OAV: decide the three open rows.
+- [x] OAV: decided the three open rows (2026-10-09).
+- [ ] Quasi-identifier cap: at most N of {nationality, religion, ethnicity, job type} in one request. Per request, not per session (the provider gets no session). OAV confirms N and what happens to the rest.
 - [x] Measure (2026-10-09, scratch env, presidio-analyzer + es/en/it small models 3.8.0):
   - Memory +234 MB (process ~250 MB). Fits 512 MB, with little room left.
   - Cold load 18 s. With Fly's auto-stop, the first request after a sleep pays it: load at startup, and consider `min_machines_running = 1`.
@@ -46,11 +47,11 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
   - Caught: names (Emma, Giulia), email, IBAN.
   - Missed or wrong: Spanish mobile `612 345 678` (missed); `calle Mayor 12` (missed); `via Roma 5` read as the city Roma (an address leaks if LOCATION is kept); `Ayer Lucía` as one PERSON (the swap would eat "Ayer"); `Hospital La Paz` as LOCATION; `29` (an age) as DATE_TIME; `900123` as a US driver licence.
   - So: own regex recognizers for es/it/en addresses, Spanish and Italian phones, postcodes, DNI/NIE, codice fiscale. Trim PERSON spans to capitalised tokens that are not sentence-start words. Drop DATE_TIME and the US-only recognizers.
-- [ ] Add `presidio-analyzer` and the three models to `pyproject.toml`.
-- [ ] `lei/pseudo.py`: `swap(request) -> (request, table)`, `unswap(response, table)`. Pure, no I/O.
-- [ ] Wire into `pipeline.py`. The floor keeps seeing the real text.
-- [ ] Tests: a fixture per language with every swapped kind; nothing from the table appears in `request_body`; the round trip restores the text exactly; city and age survive.
-- [ ] Boundary test: `request_body` is only built from a swapped request.
+- [x] Add `presidio-analyzer` and the three models to `pyproject.toml` (model wheels pinned by URL, 3.8.0).
+- [x] `lei/pseudo.py` + `lei/pseudo_names.py`. ~30 ms per request warm; the server loads the models at startup (`warm()`).
+- [x] Wired into `pipeline.py` after the floor. `run_pipeline(rng=...)` only for the seeded eval.
+- [x] `tests/test_pseudo.py`: per language, what goes and what stays; round trip; no eaten neighbour words; fresh fakes; the pipeline sends fakes and returns her name.
+- [x] Covered by `test_the_pipeline_sends_fakes_and_returns_her_name` (every prompt the model got, checked for every real identifier).
 - [ ] Live chat eval once (~$2): does the voice hold with fake names?
 - [ ] Update `consent-texts` (bump version), `anthropic-retention-note.md`, `dpia.md`, `threat-model.md`: "her first name" no longer leaves.
 
@@ -58,3 +59,6 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - 2026-10-09: inside the compliance step, not a new roadmap step.
 - 2026-10-09: fake consistent names, not `<PERSON_1>` placeholders, so the voice holds. Placeholders only for contact and ID numbers, which the model has no reason to repeat.
 - 2026-10-09: small spaCy models, to fit 512 MB. Her name never depends on them.
+- 2026-10-09: a PERSON is swapped only if it is a known given name (`pseudo_names.py`) or follows a cue word (hermana, amico, sister...). The small models tag brands as people ("Netflix"), and a swapped brand is a lost taste. A rare name with no cue stays. Runs of capitalised words are checked the same way, because the NER also misses names ("her sister Olivia").
+- 2026-10-09: contact and ID numbers outrank her name (an email that holds her name goes whole). A phone-shaped regex backs up `phonenumbers`, which rejects typos and reserved ranges.
+- 2026-10-09: Presidio's logger capped at ERROR: nothing in the backend logs near content.

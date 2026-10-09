@@ -267,6 +267,8 @@ class Runner:
         self.lang = lang
         self.client = CountingClient(_EffortClient(client, effort) if effort else client)
         self.seed = seed
+        # The pseudonymizer's fakes, seeded too: same seed, same prompts.
+        self._fakes = random.Random(seed)
         self.trace = trace
 
     def judge(self, spec: PromptSpec) -> BaseModel | None:
@@ -286,7 +288,9 @@ class Runner:
         parsed = parse_request(json.dumps(req).encode())
         if parsed is None:
             raise ValueError("eval request failed wire validation")
-        return run_pipeline(parsed, client=self.client, ui_lang=self.lang, emit=_noop)
+        return run_pipeline(
+            parsed, client=self.client, ui_lang=self.lang, emit=_noop, rng=self._fakes
+        )
 
     # ── stages ──
 

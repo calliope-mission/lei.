@@ -1,17 +1,22 @@
 """The request pipeline, in one readable place:
 
-    floor → build_prompt → call → parse → lint → repair once → ship better-of-two
+    floor → swap → build_prompt → call → parse → lint → repair once → ship better-of-two → unswap
 
 The ordering is the point. The floor runs *before* the model, on the new free
 text only, so a message describing coercion or a medical emergency never
 reaches the character. The lint runs *after*, with exactly one repair: a second
 retry costs more latency than it buys, so the better of the two ships.
 
+Between the floor and the prompt, ``pseudo.swap`` replaces her name, other
+people's names, addresses and contact details with fakes; ``unswap`` puts them
+back in what he reads. The model never sees them (``docs/plans/pseudonymize.md``).
+
 Telemetry leaves on every exit, through ``redact_telemetry``; the event carries
 enums and numbers and nothing he typed.
 """
 
 import json
+import random
 import re
 import time
 from collections.abc import Callable
@@ -25,6 +30,7 @@ from .lint.engine import HARD_RULES, describe_violations, lint_voice
 from .lint.types import Violation
 from .model import ModelClient, ModelResult, UpstreamError
 from .prompts import HAIKU, OPUS, build_prompt
+from .pseudo import swap, unswap
 from .schemas import (
     AiResponse,
     BlockedResponse,
@@ -168,6 +174,7 @@ def run_pipeline(
     client: ModelClient,
     ui_lang: str,
     emit: Callable[[dict], None],
+    rng: random.Random | None = None,
 ) -> AiResponse | Failure:
     started = time.monotonic()
     cycle = getattr(req, "cycle", None)
@@ -208,7 +215,9 @@ def run_pipeline(
                 text=verdict.response or "",
             )
 
-    spec = build_prompt(req)
+    # `rng` only so a seeded eval sees the same fakes twice; production passes none.
+    masked, table = swap(req, rng)
+    spec = build_prompt(masked)
     event["model"], event["effort"] = spec.model, spec.effort
 
     def attempt(note: str | None = None) -> ModelResult:
@@ -274,4 +283,4 @@ def run_pipeline(
             pass  # a valid answer is already in hand; ship it
     event["lintRules"] = len(violations)
     finish("ok")
-    return OkResponse(status="ok", kind=req.kind, output=parsed.model_dump())
+    return OkResponse(status="ok", kind=req.kind, output=unswap(parsed.model_dump(), table))

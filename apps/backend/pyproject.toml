@@ -9,6 +9,10 @@ dependencies = [
     "pydantic>=2.10",
     "anthropic>=1.2,<2",
     "python-dotenv>=1.0",
+    "presidio-analyzer>=2.2.364",
+    "es-core-news-sm",
+    "en-core-web-sm",
+    "it-core-news-sm",
 ]
 
 [dependency-groups]
@@ -36,3 +40,8 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.uv.sources]
+es-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl" }
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+it-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/it_core_news_sm-3.8.0/it_core_news_sm-3.8.0-py3-none-any.whl" }
