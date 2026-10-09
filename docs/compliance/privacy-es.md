@@ -105,6 +105,9 @@ números de documento; la respuesta vuelve con los nombres reales. La detección
 no es perfecta, y la ciudad, su edad, sus gustos y tus notas sí se envían: lo
 que recibe el proveedor sigue siendo un dato personal.
 
+Su nombre nunca llega al proveedor: ve el mismo nombre inventado para todos
+los usuarios.
+
 ### 3.5 Telemetría sin contenido
 
 Por cada petición el backend emite un registro con: tipo de petición, idioma,

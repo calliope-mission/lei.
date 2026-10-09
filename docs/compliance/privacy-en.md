@@ -106,6 +106,9 @@ and ID numbers; the answer comes back with the real names. Detection is not
 perfect, and the city, her age, her tastes and your notes do go: what the
 provider receives is still personal data.
 
+Her name never reaches the provider: it sees the same made-up name for every
+user.
+
 ### 3.5 Telemetry without content
 
 For each request the backend emits a record with: request kind, language,

@@ -109,6 +109,9 @@ email e numeri di documento; la risposta torna con i nomi veri. Il
 riconoscimento non è perfetto, e la città, la sua età, i suoi gusti e le tue
 note vengono inviati: ciò che riceve il fornitore resta un dato personale.
 
+Il suo nome non arriva mai al fornitore: vede lo stesso nome inventato per
+tutti gli utenti.
+
 ### 3.5 Telemetria senza contenuto
 
 Per ogni richiesta il backend emette un record con: tipo di richiesta, lingua,
