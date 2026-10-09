@@ -27,6 +27,7 @@
 | file | status | next |
 |---|---|---|
 | `docs/plans/compliance.md` | active | Download the Fly.io DPA from the dashboard and archive it in docs/legal/ |
+| `docs/plans/pseudonymize.md` | active | OAV confirms the swap list (three open rows) |
 
 ### chat-quality
 
