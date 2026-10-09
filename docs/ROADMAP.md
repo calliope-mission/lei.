@@ -20,7 +20,7 @@
 
 | file | status | next |
 |---|---|---|
-| `docs/plans/preview.md` | active | OAV opens the preview URL on a phone off Wi-Fi |
+| `docs/plans/done/preview.md` | done | none |
 
 ### compliance
 

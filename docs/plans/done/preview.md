@@ -1,7 +1,7 @@
 ---
-status: active
+status: done
 step: preview
-next: OAV opens https://preview.lei-3vv.pages.dev on a phone off Wi-Fi: set a date, one tip, one chat turn
+next: none
 ---
 # Preview: Pages frontend, backend on this PC
 
@@ -24,7 +24,7 @@ A public URL for me and close testers. Not production: no real partner's data.
 - [x] Script switched to the named tunnel (`scripts/preview-tunnel.yml`): gateway `preview-api.leiapp.app`, Supabase `preview-auth.leiapp.app`.
 - [x] OAV: `cloudflared tunnel login`, authorized `leiapp.app`. Cert and tunnel credentials live in `~/.cloudflared`, never in the repo.
 - [x] Tunnel `lei-preview` created, both hosts routed. Smoke passes on the fixed hosts; CORS 204/403 as before.
-- [ ] First run, open the URL on a phone off Wi-Fi: anonymous session, one tip, one chat turn.
+- [x] 2026-10-09, OAV: works on a phone. First run, open the URL on a phone off Wi-Fi: anonymous session, one tip, one chat turn.
 
 ## Decisions
 - 2026-10-09: OAV owns `leiapp.app` on Cloudflare; it is for the production branch. A named tunnel on a subdomain of it would give the preview fixed URLs (no rebuild per start); not done yet.
