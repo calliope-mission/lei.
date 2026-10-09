@@ -1,0 +1,8 @@
+# Named tunnel for scripts/preview.mjs. One-time setup is in docs/plans/preview.md.
+tunnel: lei-preview
+ingress:
+  - hostname: preview-api.leiapp.app
+    service: http://127.0.0.1:8787
+  - hostname: preview-auth.leiapp.app
+    service: http://127.0.0.1:55321
+  - service: http_status:404

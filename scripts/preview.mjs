@@ -1,16 +1,16 @@
 /**
  * Public preview: the built app on Cloudflare Pages, everything else on this PC.
  *
- * Starts the backend, the gateway (CORS opened to the Pages origin) and two
- * quick tunnels (gateway, Supabase), builds the web against the tunnel URLs,
- * adds them to `connect-src` in the built `_headers`, and deploys to the Pages
- * branch `preview`. Keeps everything running until Ctrl+C.
+ * Starts the backend, the gateway (CORS opened to the Pages origin) and the
+ * named tunnel `lei-preview` (gateway and Supabase on fixed leiapp.app hosts),
+ * builds the web against those hosts, adds them to `connect-src` in the built
+ * `_headers`, and deploys to the Pages branch `preview`. Keeps everything
+ * running until Ctrl+C.
  *
  *   supabase start            (first, if not running)
  *   node scripts/preview.mjs
  *
  * Do not run `npm run dev` at the same time: both want :8787 and :8081.
- * Quick-tunnel URLs change on every start, hence the rebuild each time.
  */
 import { execFileSync, execSync, spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,6 +22,9 @@ const PROJECT = 'lei';
 const BRANCH = 'preview';
 const ORIGIN = process.env.PREVIEW_ORIGIN ?? `https://${BRANCH}.lei-3vv.pages.dev`;
 const win = process.platform === 'win32';
+// Fixed hostnames, routed by scripts/preview-tunnel.yml.
+const gateway = 'https://preview-api.leiapp.app';
+const supabase = 'https://preview-auth.leiapp.app';
 
 const children = [];
 function run(name, cmd, args, cwd, onLine) {
@@ -57,24 +60,10 @@ function stopAll() {
 }
 process.on('SIGINT', stopAll);
 
-function tunnel(name, port) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`${name} tunnel: no URL after 60 s`)), 60_000);
-    run(name, 'cloudflared', ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${port}`], ROOT, (line) => {
-      const m = line.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
-      if (m) {
-        clearTimeout(timer);
-        resolve(m[0]);
-      }
-    });
-  });
-}
-
 try {
   run('backend', 'uv', ['run', 'python', '-m', 'lei.main'], join(ROOT, 'apps', 'backend'));
   run('gateway', 'npx', ['wrangler', 'dev', '--local', '--port', '8787', '--var', `ALLOWED_ORIGIN:${ORIGIN}`], join(ROOT, 'apps', 'gateway'));
-  const [gateway, supabase] = await Promise.all([tunnel('tunnel-gw', 8787), tunnel('tunnel-sb', 55321)]);
-  console.log(`gateway  ${gateway}\nsupabase ${supabase}`);
+  run('tunnel', 'cloudflared', ['tunnel', '--no-autoupdate', '--config', join(ROOT, 'scripts', 'preview-tunnel.yml'), 'run'], ROOT);
 
   console.log('building…');
   execFileSync('npm', ['run', 'build:web'], {
