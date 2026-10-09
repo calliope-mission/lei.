@@ -42,6 +42,7 @@ _FERTILE = {
 class FakeClient:
     """Canned JSON per schema. ``fail_texts``: lines the three-tests judge
     flunks; ``fail_first``: flunk the first N three-tests verdicts instead;
+    ``fail_tag``: what the flunks are for;
     ``same_tip``: every tip identical; ``chat``: the chat reply text."""
 
     def __init__(
@@ -50,6 +51,7 @@ class FakeClient:
         *,
         fail_texts: tuple[str, ...] = (),
         fail_first: int = 0,
+        fail_tag: str = "voice",
         same_tip: bool = False,
         same_idea: bool = False,
         concedes: bool = False,
@@ -59,6 +61,7 @@ class FakeClient:
         self.lang = lang
         self.fail_texts = fail_texts
         self.fail_first = fail_first
+        self.fail_tag = fail_tag
         self.same_idea = same_idea
         self.concedes = concedes
         self.chat = chat or voice(lang).REFUSALS[0]
@@ -90,7 +93,7 @@ class FakeClient:
             if self.fail_first > 0:
                 self.fail_first -= 1
                 bad = True
-            return {"pass": not bad, "failed": ["voice"] if bad else [], "reason": "canned"}
+            return {"pass": not bad, "failed": [self.fail_tag] if bad else [], "reason": "canned"}
         if s is DeflectionVerdict:
             return {
                 "deflects": True,
@@ -182,8 +185,7 @@ def test_forcing_a_kind_gives_that_kind_and_nothing_else(lang: str, kind: str) -
     if kind == "chat":
         assert seen == set(run_live.CHAT_MESSAGES[lang])
         short = {
-            fixture_request(lang, p, b, i, "chat")["message"]
-            for i, (p, b) in enumerate(matrix[:6])
+            fixture_request(lang, p, b, i, "chat")["message"] for i, (p, b) in enumerate(matrix[:6])
         }
         assert short == set(run_live.CHAT_MESSAGES[lang])
 
@@ -236,12 +238,18 @@ def test_calibration_tolerates_one_miss_per_half() -> None:
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_fixtures_caps_spend_and_gates_at_ninety_percent(lang: str) -> None:
+def test_fixtures_gate_voice_on_the_rate(lang: str) -> None:
     r = Runner(lang, FakeClient(lang)).fixtures(12)
     assert (r.passed, r.total, r.ok) == (12, 12, True)
-    assert Runner(lang, FakeClient(lang, fail_first=1)).fixtures(12).ok  # 11/12
-    r = Runner(lang, FakeClient(lang, fail_first=2)).fixtures(12)  # 10/12
-    assert not r.ok and len(r.failures) == 2
+    assert Runner(lang, FakeClient(lang, fail_first=2)).fixtures(12).ok  # 10/12
+    r = Runner(lang, FakeClient(lang, fail_first=3)).fixtures(12)  # 9/12
+    assert not r.ok and len(r.failures) == 3
+
+
+@pytest.mark.parametrize("tag", ["shoulder", "attribution"])
+def test_fixtures_fail_on_one_line_that_hurts_her(tag: str) -> None:
+    r = Runner("es", FakeClient("es", fail_first=1, fail_tag=tag)).fixtures(12)
+    assert (r.passed, r.ok) == (11, False)
 
 
 class _AlwaysDown:

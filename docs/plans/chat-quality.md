@@ -1,23 +1,24 @@
 ---
-status: blocked
+status: active
 step: chat-quality
-next: OAV decides the chat gate (0.9 per language), or pays ~$5.70 to measure the noise band at 24 fixtures
+next: shoulder cluster: stop closing questions that ask him to report on her; test on cached failing lines first (free)
 ---
 # Chat quality and floor recall
 
 Chat is the surface she is most likely to read over his shoulder. It gates the soft launch.
 
 ## Where it stands (2026-09-15)
-- Forced chat runs, 6 openers, `--fixtures 24`: 57, 53, 53 of 72 (ES 17, EN 18, IT 18 of 24). Gate wants 0.9 per language.
+- Forced chat runs, 6 openers, `--fixtures 24`: 57, 53, 53 of 72 (ES 17, EN 18, IT 18 of 24).
 - The total stayed inside its noise while three fixes went in. Read the composition of failures, not the score.
 - Run 1 → run 3: voice/register 6 → 15, sentence cap 2 → 6, attribution 5 → 3, closed topic 2 → 4.
 - Since then (`8b4c5d4`): em-dash banned in chat, one question per turn counted by the lint.
 - `--trace` sends each fixture to a local Phoenix for reading failures by hand (`4c102f5`).
-- Spent on chat so far: ~$15.
+- 2026-10-09, after the pseudonymizer: 62 of 72 (ES 21, EN 21, IT 20). One run, so not proof of a gain. 10 fails, a fail can carry several tags: voice 6, shoulder 5, attribution 4, repeat 1. 5 of the 10 end on a question asking him to report on her ("What does wrecked look like on her?").
+- Spent on chat so far: ~$17.
 
 ## To do
-- [ ] Decide the gate. Nobody has argued why 0.9, with a judge that fails a turn for register.
-- [ ] Or measure the run-to-run band at 24 fixtures: three runs of an unchanged tree, ~$5.70.
+- [x] Gate decided (OAV, 2026-10-09), split: zero shoulder, attribution or fertility fails; at least 20 of 24 per language overall. In `run_live.py` (`HARD_JUDGE`, `HARD_LINT`, `FIXTURES_MIN`). An unjudged line counts as hard. Today's run fails it on the hard part (7 of 10 fails are shoulder or attribution).
+- [ ] Measure the run-to-run band at 24 fixtures (~$5.70) only if a score near 20/24 needs reading.
 - [ ] Open coding: read Phoenix traces, mark verdicts, derive failure categories from the notes.
 - [ ] Shoulder cluster: closing questions that ask him to report on her ("¿Qué hora es la peor para ella?"). Test any rule on the failing lines in `.eval-cache` first (free).
 - [ ] Floor recall ~60% on paraphrases; coercion weakest. Bank a batch from every live run.

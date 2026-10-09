@@ -33,7 +33,7 @@
 
 | file | status | next |
 |---|---|---|
-| `docs/plans/chat-quality.md` | blocked | OAV decides the chat gate (0.9 per language), or pays ~$5.70 to measure the noise band at 24 fixtures |
+| `docs/plans/chat-quality.md` | active | shoulder cluster: stop closing questions that ask him to report on her; test on cached failing lines first (free) |
 
 ### production
 

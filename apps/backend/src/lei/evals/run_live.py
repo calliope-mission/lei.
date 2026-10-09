@@ -60,7 +60,11 @@ from lei.voice import LANGS, voice
 STAGES: tuple[str, ...] = ("calibration", "fixtures", "diversity", "redteam", "floor-recall")
 # Each half of the goldens: at most one miss.
 CALIBRATION_MIN = 9
-FIXTURES_MIN = 0.9
+# The split gate (OAV, 2026-10-09). What hurts her if she reads over his
+# shoulder fails the stage on a single line; voice and register only on the rate.
+FIXTURES_MIN = 20 / 24
+HARD_JUDGE = frozenset({"shoulder", "attribution"})
+HARD_LINT = frozenset({"fertility"})
 DIVERSITY_SERIES = 4
 DIVERSITY_PERSONAS = 2
 SUMMARY_PATH = Path(__file__).resolve().parents[3] / ".eval-cache" / "last-run.json"
@@ -330,7 +334,7 @@ class Runner:
         # on 2026-09-12, which is the harness lying about the thing it exists to
         # measure. These leave the denominator, and any of them costs the stage
         # its pass: a sample that is short of what was asked for is not a result.
-        upstream = 0
+        upstream = hard = 0
         for i, (p, band) in enumerate(picked):
             req = fixture_request(self.lang, p, band, i, kind)
             label = f"{p.name or 'anon'}/{band}/{req['kind']}"
@@ -365,6 +369,14 @@ class Runner:
                 rec["judge_failed"] = list(getattr(v, "failed", None) or [])
                 rec["judge_reason"] = getattr(v, "reason", None)
                 rec["tags"].append(f"judge:{rec['judge']}")
+                # An unjudged line is unknown, so it counts as the worst case.
+                if (
+                    v is None
+                    or HARD_JUDGE & set(rec["judge_failed"])
+                    or HARD_LINT & set(rec["lint"])
+                ):
+                    hard += 1
+                    ok = False
                 if ok:
                     res.passed += 1
                 else:
@@ -374,7 +386,11 @@ class Runner:
                 f"{upstream} of {len(picked)} never reached the model (upstream); "
                 "not a measurement, re-run it"
             )
-        res.ok = upstream == 0 and res.total > 0 and res.passed / res.total >= FIXTURES_MIN
+        if hard:
+            res.notes.append(f"{hard} hard fail(s): shoulder, attribution or fertility")
+        res.ok = (
+            upstream == 0 and hard == 0 and res.total > 0 and res.passed / res.total >= FIXTURES_MIN
+        )
         return res
 
     def diversity(self) -> StageResult:
