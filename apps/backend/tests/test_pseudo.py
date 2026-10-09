@@ -180,15 +180,18 @@ def test_no_name_no_swap_table_for_her() -> None:
     assert masked == req and table.back == {}
 
 
-def test_four_quasi_identifiers_blur_religion_three_pass() -> None:
+def test_four_quasi_identifiers_blur_the_job_three_pass() -> None:
     four = ["Es colombiana, gitana y enfermera.", "Es musulmana practicante."]
     text = visible(swap(chat_request("es", four, "¿Qué le regalo?"), random.Random(0))[0])
-    assert "musulmana" not in text and "creyente practicante" in text
-    for kept in ("colombiana", "gitana", "enfermera"):
+    assert "enfermera" not in text and "profesional de la salud" in text
+    for kept in ("colombiana", "gitana", "musulmana"):
         assert kept in text
     three = ["Es colombiana y enfermera.", "Es musulmana practicante."]
     text = visible(swap(chat_request("es", three, "¿Qué le regalo?"), random.Random(0))[0])
-    assert "musulmana" in text
+    assert "enfermera" in text
+    four_en = ["She is Moroccan, Berber and Muslim.", "She works as an engineer."]
+    text = visible(swap(chat_request("en", four_en, "Gift ideas?"), random.Random(0))[0])
+    assert "a technical professional" in text
 
 
 class Capture:

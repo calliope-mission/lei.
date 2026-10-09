@@ -9,7 +9,8 @@ are one way, because the model never needs the original back: a workplace
 becomes its kind ("Hospital La Paz" → "hospital") and a full date loses its
 year (day and month are a birthday he needs). And at most three of
 nationality, religion, ethnicity and job reach the model in one request: when
-all four are there, religion goes vague ("musulmana" → "creyente").
+all four are there, the job goes to its sector ("enfermera" → "profesional de
+la salud").
 
 Her name is matched exactly, case- and accent-insensitive, and never depends on
 NER: a lowercase name or a nickname is exactly what the small spaCy models miss.
@@ -30,7 +31,6 @@ from typing import Any
 from pydantic import BaseModel
 
 from .pseudo_names import (
-    BELIEVER,
     CUES_FEMALE,
     CUES_MALE,
     ETHNICITY,
@@ -39,6 +39,7 @@ from .pseudo_names import (
     MALE,
     NATIONALITY,
     RELIGION,
+    SECTOR,
 )
 
 LANGS = ("es", "en", "it")
@@ -390,16 +391,27 @@ def _one_way(text: str) -> str:
 def _cap(texts: list[str], lang: str) -> list[str]:
     """At most three of the four quasi-identifier kinds per request. The cap is
     per request because the provider sees no session. With four kinds and a cap
-    of three, only one ever blurs: religion, a special category, and "creyente"
-    keeps what matters for him."""
+    of three, only one ever blurs: the job, to its sector. Religion stays, it
+    can matter to her more than her job does."""
     words = {_fold(w) for t in texts for w in re.findall(r"\w+", t)}
-    if not all(words & kind for kind in (NATIONALITY, ETHNICITY, JOB, RELIGION)):
+    if not all(words & kind for kind in (NATIONALITY, ETHNICITY, RELIGION, JOB.keys())):
         return texts
-    soft = BELIEVER.get(lang, BELIEVER["en"])
-    return [
-        re.sub(r"\w+", lambda m: soft if _fold(m.group()) in RELIGION else m.group(), t)
-        for t in texts
-    ]
+    sectors = SECTOR.get(lang, SECTOR["en"])
+
+    def soft(m: re.Match[str]) -> str:
+        article, word = m.group(1) or "", m.group(2)
+        sector = JOB.get(_fold(word))
+        if sector is None:
+            return m.group()
+        phrase = sectors[sector]
+        if article and lang == "en":
+            # "an engineer" → "a technical professional"
+            a = "an" if phrase[0] in "aeiou" else "a"
+            article = (a.capitalize() if article[0] == "A" else a) + " "
+        return article + phrase
+
+    # ponytail: Italian elision ("l'infermiera") keeps its "l'"; add when a probe shows it hurts.
+    return [re.sub(r"(?<!\w)([Aa]n?\s+)?(\w+)", soft, t) for t in texts]
 
 
 def _strings(node: Any, key: str | None = None) -> list[str]:

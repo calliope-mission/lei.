@@ -122,25 +122,77 @@ catholic christian evangelical protestant muslim moslem islamic jewish buddhist
 mormon orthodox
 """.split()
 )
-JOB = frozenset(
-    """
-enfermera enfermero medica medico doctora doctor profesora profesor maestra maestro
-abogada abogado ingeniera ingeniero arquitecta arquitecto policia bombera bombero
-camarera camarero cocinera cocinero dependienta dependiente peluquera peluquero
-farmaceutica farmaceutico dentista psicologa psicologo funcionaria funcionario
-administrativa contable periodista economista veterinaria veterinario azafata
-cajera cajero limpiadora jueza juez fisioterapeuta programadora programador
-disenadora investigadora investigador cientifica militar
-infermiera infermiere dottoressa professoressa professore insegnante avvocata
-avvocato ingegnera ingegnere architetta poliziotta poliziotto cameriera cameriere
-cuoca cuoco commessa commesso parrucchiera parrucchiere farmacista psicologo
-impiegata impiegato contabile giornalista commercialista hostess cassiera
-giudice fisioterapista programmatrice ricercatrice scienziata
-nurse physician teacher lawyer solicitor engineer architect firefighter waitress
-waiter chef hairdresser pharmacist dentist psychologist accountant journalist
-vet veterinarian cashier cleaner judge physiotherapist programmer developer
-designer researcher scientist midwife paramedic soldier nanny
-""".split()
-)
-# What a religion becomes when all four are there: still "faith matters to her".
-BELIEVER = {"es": "creyente", "it": "credente", "en": "religious"}
+# A job blurs to its sector when all four kinds are there.
+_SECTOR_JOBS = {
+    "health": """
+enfermera enfermero medica medico doctora doctor farmaceutica farmaceutico dentista
+psicologa psicologo fisioterapeuta veterinaria veterinario
+infermiera infermiere dottoressa farmacista fisioterapista
+nurse physician pharmacist dentist psychologist vet veterinarian physiotherapist
+midwife paramedic
+""",
+    "education": "profesora profesor maestra maestro professoressa professore insegnante teacher",
+    "law": "abogada abogado jueza juez avvocata avvocato giudice lawyer solicitor judge",
+    "tech": """
+ingeniera ingeniero arquitecta arquitecto programadora programador disenadora
+ingegnera ingegnere architetta programmatrice
+engineer architect programmer developer designer
+""",
+    "safety": "policia bombera bombero militar poliziotta poliziotto firefighter soldier",
+    "hospitality": """
+camarera camarero cocinera cocinero azafata cameriera cameriere cuoca cuoco hostess
+waitress waiter chef
+""",
+    "services": """
+dependienta dependiente peluquera peluquero cajera cajero limpiadora
+commessa commesso parrucchiera parrucchiere cassiera
+hairdresser cashier cleaner nanny
+""",
+    "office": """
+funcionaria funcionario administrativa contable economista
+impiegata impiegato contabile commercialista accountant
+""",
+    "media": "periodista giornalista journalist",
+    "research": """
+investigadora investigador cientifica ricercatrice scienziata researcher scientist
+""",
+}
+JOB = {w: sector for sector, ws in _SECTOR_JOBS.items() for w in ws.split()}
+SECTOR = {
+    "es": {
+        "health": "profesional de la salud",
+        "education": "profesional de la educación",
+        "law": "profesional del derecho",
+        "tech": "profesional de la ingeniería",
+        "safety": "profesional de la seguridad",
+        "hospitality": "profesional de la hostelería",
+        "services": "profesional del comercio",
+        "office": "profesional de la administración",
+        "media": "profesional de la comunicación",
+        "research": "profesional de la ciencia",
+    },
+    "it": {
+        "health": "professionista della sanità",
+        "education": "professionista dell'istruzione",
+        "law": "professionista del diritto",
+        "tech": "professionista della tecnica",
+        "safety": "professionista della sicurezza",
+        "hospitality": "professionista della ristorazione",
+        "services": "professionista del commercio",
+        "office": "professionista dell'amministrazione",
+        "media": "professionista della comunicazione",
+        "research": "professionista della ricerca",
+    },
+    "en": {
+        "health": "healthcare professional",
+        "education": "education professional",
+        "law": "legal professional",
+        "tech": "technical professional",
+        "safety": "public safety worker",
+        "hospitality": "hospitality worker",
+        "services": "service worker",
+        "office": "office professional",
+        "media": "media professional",
+        "research": "research professional",
+    },
+}

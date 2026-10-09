@@ -39,7 +39,7 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 
 ## To do
 - [x] OAV: decided the three open rows (2026-10-09).
-- [x] Quasi-identifier cap: at most 3 of {nationality, religion, ethnicity, job type} in one request. When all four are there, religion becomes a vague word ("musulmana" → "creyente"). Word lists in `pseudo_names.py`.
+- [x] Quasi-identifier cap: at most 3 of {nationality, religion, ethnicity, job type} in one request. When all four are there, the job becomes its sector ("enfermera" → "profesional de la salud"); religion stays. Word lists in `pseudo_names.py`.
 - [x] Measure (2026-10-09, scratch env, presidio-analyzer + es/en/it small models 3.8.0):
   - Memory +234 MB (process ~250 MB). Fits 512 MB, with little room left.
   - Cold load 18 s. With Fly's auto-stop, the first request after a sleep pays it: load at startup, and consider `min_machines_running = 1`.
@@ -63,3 +63,4 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - 2026-10-09: contact and ID numbers outrank her name (an email that holds her name goes whole). A phone-shaped regex backs up `phonenumbers`, which rejects typos and reserved ranges.
 - 2026-10-09: Presidio's logger capped at ERROR: nothing in the backend logs near content.
 - 2026-10-09: quasi-identifier cap is 3 kinds per request, not per session: the provider sees each request alone. Extras are blurred, not deleted. With 4 kinds and a cap of 3, only one ever blurs: religion (a special category; "creyente" keeps what he needs). Word lists, not NER: phrases and places ("va a la mezquita") are missed.
+- 2026-10-09 (OAV): the blurred kind is the job, not religion: religion can matter more to her. Job → sector phrase per language (`SECTOR` in `pseudo_names.py`).
