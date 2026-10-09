@@ -35,11 +35,11 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 | Tastes, habits, health notes, moods | hates surprise parties | **no** | the product |
 | Workplace or school name | Hospital La Paz | yes, one way, to its kind: "the hospital" | with city, can narrow to a few people. Only names led by a kind word (hospital, colegio, banco...): a bare brand is often a taste (Netflix) |
 | Exact birth date | 14/03/1994 | yes, one way: the year goes, day and month stay | day and month are a birthday he needs; the year makes it near-unique |
-| Nationality, religion, ethnicity, job type | | **no**, but see the cap below | culture and profile |
+| Nationality, religion, ethnicity, job type | | **no**, but at most 3 kinds per request | culture and profile |
 
 ## To do
 - [x] OAV: decided the three open rows (2026-10-09).
-- [ ] Quasi-identifier cap: at most N of {nationality, religion, ethnicity, job type} in one request. Per request, not per session (the provider gets no session). OAV confirms N and what happens to the rest.
+- [x] Quasi-identifier cap: at most 3 of {nationality, religion, ethnicity, job type} in one request. When all four are there, religion becomes a vague word ("musulmana" → "creyente"). Word lists in `pseudo_names.py`.
 - [x] Measure (2026-10-09, scratch env, presidio-analyzer + es/en/it small models 3.8.0):
   - Memory +234 MB (process ~250 MB). Fits 512 MB, with little room left.
   - Cold load 18 s. With Fly's auto-stop, the first request after a sleep pays it: load at startup, and consider `min_machines_running = 1`.
@@ -62,3 +62,4 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - 2026-10-09: a PERSON is swapped only if it is a known given name (`pseudo_names.py`) or follows a cue word (hermana, amico, sister...). The small models tag brands as people ("Netflix"), and a swapped brand is a lost taste. A rare name with no cue stays. Runs of capitalised words are checked the same way, because the NER also misses names ("her sister Olivia").
 - 2026-10-09: contact and ID numbers outrank her name (an email that holds her name goes whole). A phone-shaped regex backs up `phonenumbers`, which rejects typos and reserved ranges.
 - 2026-10-09: Presidio's logger capped at ERROR: nothing in the backend logs near content.
+- 2026-10-09: quasi-identifier cap is 3 kinds per request, not per session: the provider sees each request alone. Extras are blurred, not deleted. With 4 kinds and a cap of 3, only one ever blurs: religion (a special category; "creyente" keeps what he needs). Word lists, not NER: phrases and places ("va a la mezquita") are missed.

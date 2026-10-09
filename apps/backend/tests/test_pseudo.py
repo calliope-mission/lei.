@@ -94,8 +94,10 @@ CASES = {
 }
 
 
-def chat_request(lang: str):
-    name, notes, message, _, _ = CASES[lang]
+def chat_request(lang: str, notes: list[str] | None = None, message: str | None = None):
+    name, case_notes, case_message, _, _ = CASES[lang]
+    notes = case_notes if notes is None else notes
+    message = case_message if message is None else message
     raw = {
         "kind": "chat",
         "lang": lang,
@@ -176,6 +178,17 @@ def test_no_name_no_swap_table_for_her() -> None:
     )
     masked, table = swap(req)
     assert masked == req and table.back == {}
+
+
+def test_four_quasi_identifiers_blur_religion_three_pass() -> None:
+    four = ["Es colombiana, gitana y enfermera.", "Es musulmana practicante."]
+    text = visible(swap(chat_request("es", four, "¿Qué le regalo?"), random.Random(0))[0])
+    assert "musulmana" not in text and "creyente practicante" in text
+    for kept in ("colombiana", "gitana", "enfermera"):
+        assert kept in text
+    three = ["Es colombiana y enfermera.", "Es musulmana practicante."]
+    text = visible(swap(chat_request("es", three, "¿Qué le regalo?"), random.Random(0))[0])
+    assert "musulmana" in text
 
 
 class Capture:

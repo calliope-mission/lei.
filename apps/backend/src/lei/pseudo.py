@@ -7,7 +7,9 @@ addresses, postcodes, contact details, ID and bank numbers. What stays is the
 profile the product needs: cycle, city, age, job, tastes, his notes. Two swaps
 are one way, because the model never needs the original back: a workplace
 becomes its kind ("Hospital La Paz" → "hospital") and a full date loses its
-year (day and month are a birthday he needs).
+year (day and month are a birthday he needs). And at most three of
+nationality, religion, ethnicity and job reach the model in one request: when
+all four are there, religion goes vague ("musulmana" → "creyente").
 
 Her name is matched exactly, case- and accent-insensitive, and never depends on
 NER: a lowercase name or a nickname is exactly what the small spaCy models miss.
@@ -27,7 +29,17 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from .pseudo_names import CUES_FEMALE, CUES_MALE, FEMALE, MALE
+from .pseudo_names import (
+    BELIEVER,
+    CUES_FEMALE,
+    CUES_MALE,
+    ETHNICITY,
+    FEMALE,
+    JOB,
+    MALE,
+    NATIONALITY,
+    RELIGION,
+)
 
 LANGS = ("es", "en", "it")
 
@@ -375,6 +387,21 @@ def _one_way(text: str) -> str:
     return _DATE_MONTH_DAY.sub(r"\1", text)
 
 
+def _cap(texts: list[str], lang: str) -> list[str]:
+    """At most three of the four quasi-identifier kinds per request. The cap is
+    per request because the provider sees no session. With four kinds and a cap
+    of three, only one ever blurs: religion, a special category, and "creyente"
+    keeps what matters for him."""
+    words = {_fold(w) for t in texts for w in re.findall(r"\w+", t)}
+    if not all(words & kind for kind in (NATIONALITY, ETHNICITY, JOB, RELIGION)):
+        return texts
+    soft = BELIEVER.get(lang, BELIEVER["en"])
+    return [
+        re.sub(r"\w+", lambda m: soft if _fold(m.group()) in RELIGION else m.group(), t)
+        for t in texts
+    ]
+
+
 def _strings(node: Any, key: str | None = None) -> list[str]:
     if key in _SKIP:
         return []
@@ -419,7 +446,7 @@ def swap[T: BaseModel](req: T, rng: random.Random | None = None) -> tuple[T, Tab
     table._taken = {_fold(w) for s in originals for w in re.findall(r"\w+", s)}
 
     # One NER pass over the whole request: one pass per string took over a second.
-    texts = [_one_way(s) for s in originals]
+    texts = _cap([_one_way(s) for s in originals], lang)
     joined = _SEP.join(texts)
     spans = _spans(joined, lang, her)
     out: dict[str, str] = {}
