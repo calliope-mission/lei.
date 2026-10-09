@@ -14,7 +14,7 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - One swap table per request, in memory only. Never logged, never in telemetry, never stored.
 - Her name (`personal.name`): exact match, case- and accent-insensitive, always. It does not depend on NER, because NER misses lowercase names and nicknames.
 - Everything else he typed (`observations`, `portrait`, `history`, `message`, `answer`, `question`, `previous`): Presidio `presidio-analyzer` with `es/en/it_core_news|web_sm`, plus custom regex recognizers for es/it street addresses and ID numbers.
-- Fake names: consistent within a request, from a per-language list, chosen so they do not collide with any real name in the request. Gender kept where known (her surrogate is female).
+- Fake names: fixed, the first free name of a per-language list (hers first), skipping any name already in the request. Gender kept where known (her surrogate is female).
 - Swap back covers every field that returns: tip text, chat reply, extracted observations (`text`, `source`), portrait.
 - No `presidio-anonymizer`: the swap and its reverse are ours, because the reverse is the hard half.
 
@@ -50,7 +50,7 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - [x] Add `presidio-analyzer` and the three models to `pyproject.toml` (model wheels pinned by URL, 3.8.0).
 - [x] `lei/pseudo.py` + `lei/pseudo_names.py`. ~30 ms per request warm; the server loads the models at startup (`warm()`).
 - [x] Wired into `pipeline.py` after the floor. `run_pipeline(rng=...)` only for the seeded eval.
-- [x] `tests/test_pseudo.py`: per language, what goes and what stays; round trip; no eaten neighbour words; fresh fakes; the pipeline sends fakes and returns her name.
+- [x] `tests/test_pseudo.py`: per language, what goes and what stays; round trip; no eaten neighbour words; fixed fakes; the pipeline sends fakes and returns her name.
 - [x] Covered by `test_the_pipeline_sends_fakes_and_returns_her_name` (every prompt the model got, checked for every real identifier).
 - [x] Live chat eval (2026-10-09, 24 fixtures): ES 21, EN 21, IT 20 of 24 (62/72; before the swap 53-57). The voice holds. The 10 failures are the known shoulder/voice cluster from `chat-quality.md`, none from a fake name or placeholder.
 - [x] Consent `her-context-to-ai` v2 in es/en/it (users who accepted v1 are asked again); `her-data` stays v1. Compliance pack and threat model updated (2026-10-09).
@@ -64,3 +64,4 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - 2026-10-09: Presidio's logger capped at ERROR: nothing in the backend logs near content.
 - 2026-10-09: quasi-identifier cap is 3 kinds per request, not per session: the provider sees each request alone. Extras are blurred, not deleted. With 4 kinds and a cap of 3, only one ever blurs: religion (a special category; "creyente" keeps what he needs). Word lists, not NER: phrases and places ("va a la mezquita") are missed.
 - 2026-10-09 (OAV): the blurred kind is the job, not religion: religion can matter more to her. Job → sector phrase per language (`SECTOR` in `pseudo_names.py`).
+- 2026-10-09 (OAV): fakes are fixed, the same for every user and request (her: Marta / Chiara / Claire, next free name if taken). Same privacy as random, since either says nothing about her; a per-user fake would be the only bad option (an ID). Gains: same input, same prompt; the `rng` hook is gone.

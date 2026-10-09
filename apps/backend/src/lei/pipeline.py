@@ -16,7 +16,6 @@ enums and numbers and nothing he typed.
 """
 
 import json
-import random
 import re
 import time
 from collections.abc import Callable
@@ -174,7 +173,6 @@ def run_pipeline(
     client: ModelClient,
     ui_lang: str,
     emit: Callable[[dict], None],
-    rng: random.Random | None = None,
 ) -> AiResponse | Failure:
     started = time.monotonic()
     cycle = getattr(req, "cycle", None)
@@ -215,8 +213,7 @@ def run_pipeline(
                 text=verdict.response or "",
             )
 
-    # `rng` only so a seeded eval sees the same fakes twice; production passes none.
-    masked, table = swap(req, rng)
+    masked, table = swap(req)
     spec = build_prompt(masked)
     event["model"], event["effort"] = spec.model, spec.effort
 

@@ -1,7 +1,6 @@
 """Her identifiers never reach the model; the profile does; he reads the real names."""
 
 import json
-import random
 import re
 
 import pytest
@@ -123,7 +122,7 @@ def visible(req) -> str:
 
 @pytest.mark.parametrize("lang", list(CASES))
 def test_identifiers_go_profile_stays(lang: str) -> None:
-    masked, _ = swap(chat_request(lang), random.Random(0))
+    masked, _ = swap(chat_request(lang))
     text = visible(masked)
     _, _, _, gone, stay = CASES[lang]
     for real in gone:
@@ -137,7 +136,7 @@ def test_identifiers_go_profile_stays(lang: str) -> None:
 @pytest.mark.parametrize("lang", list(CASES))
 def test_the_reply_comes_back_with_real_names(lang: str) -> None:
     req = chat_request(lang)
-    masked, table = swap(req, random.Random(0))
+    masked, table = swap(req)
     fake_her = masked.personal.name
     assert fake_her != req.personal.name
     back = unswap({"text": f"{fake_her}, {masked.message}"}, table)
@@ -148,14 +147,26 @@ def test_the_reply_comes_back_with_real_names(lang: str) -> None:
 
 
 def test_a_swap_never_eats_a_neighbouring_word() -> None:
-    masked, _ = swap(chat_request("es"), random.Random(0))
+    masked, _ = swap(chat_request("es"))
     assert masked.personal.observations[0].text.startswith("Ayer ")
     assert masked.message.startswith("¿Qué le regalo a ")
 
 
-def test_fakes_are_fresh_per_request() -> None:
-    names = {swap(chat_request("es"), random.Random(seed))[0].personal.name for seed in range(8)}
-    assert len(names) > 1
+def test_fakes_are_fixed_for_everyone() -> None:
+    # The same fake for every user is a placeholder that reads like a name; one
+    # that stayed per user would work as an ID.
+    assert swap(chat_request("es"))[0].personal.name == "Marta"
+    assert swap(chat_request("it"))[0].personal.name == "Chiara"
+    assert swap(chat_request("en"))[0].personal.name == "Claire"
+
+
+def test_her_fake_steps_aside_when_taken() -> None:
+    # Her sister is the real Marta, and named before her: she still is not "Marta".
+    notes = ["Su hermana Marta viene el sábado."]
+    masked, table = swap(chat_request("es", notes, "¿Qué le regalo?"))
+    assert masked.personal.name == "Elena"
+    assert table.back["Elena"] == "Lucía"
+    assert "Marta" not in visible(masked)
 
 
 def test_no_name_no_swap_table_for_her() -> None:
@@ -182,15 +193,15 @@ def test_no_name_no_swap_table_for_her() -> None:
 
 def test_four_quasi_identifiers_blur_the_job_three_pass() -> None:
     four = ["Es colombiana, gitana y enfermera.", "Es musulmana practicante."]
-    text = visible(swap(chat_request("es", four, "¿Qué le regalo?"), random.Random(0))[0])
+    text = visible(swap(chat_request("es", four, "¿Qué le regalo?"))[0])
     assert "enfermera" not in text and "profesional de la salud" in text
     for kept in ("colombiana", "gitana", "musulmana"):
         assert kept in text
     three = ["Es colombiana y enfermera.", "Es musulmana practicante."]
-    text = visible(swap(chat_request("es", three, "¿Qué le regalo?"), random.Random(0))[0])
+    text = visible(swap(chat_request("es", three, "¿Qué le regalo?"))[0])
     assert "enfermera" in text
     four_en = ["She is Moroccan, Berber and Muslim.", "She works as an engineer."]
-    text = visible(swap(chat_request("en", four_en, "Gift ideas?"), random.Random(0))[0])
+    text = visible(swap(chat_request("en", four_en, "Gift ideas?"))[0])
     assert "a technical professional" in text
 
 

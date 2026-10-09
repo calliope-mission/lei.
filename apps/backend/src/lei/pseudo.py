@@ -17,11 +17,12 @@ NER: a lowercase name or a nickname is exactly what the small spaCy models miss.
 Everything else he typed goes through Presidio plus the regexes below.
 
 The table lives for one request, in memory. Nothing here logs, and nothing may.
-A fake is fresh each request (``random``), so requests cannot be linked by it.
+Fakes are fixed, the same for every user and every request: her name is always
+the first free name of the list ("Marta"), so it says nothing about her and
+links no two requests. A fake that stayed per user would work as an ID.
 """
 
 import logging
-import random
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -80,7 +81,18 @@ _FEMALE = {
         "Marta",
         "Anna",
     ],
-    "en": ["Emma", "Grace", "Hannah", "Lucy", "Chloe", "Ruth", "Alice", "Megan", "Holly", "Ellen"],
+    "en": [
+        "Claire",
+        "Grace",
+        "Hannah",
+        "Lucy",
+        "Chloe",
+        "Ruth",
+        "Alice",
+        "Megan",
+        "Holly",
+        "Ellen",
+    ],
 }
 _MALE = {
     "es": ["Pablo", "Jorge", "Diego", "Rubén", "Hugo", "Álvaro", "Iván", "Mario", "Raúl", "Sergio"],
@@ -351,7 +363,7 @@ def _spans(text: str, lang: str, her: list[re.Pattern[str]]) -> list[Span]:
     return sorted(chosen)
 
 
-def _fake(table: Table, real: str, kind: str, gender: str, lang: str, rng: random.Random) -> str:
+def _fake(table: Table, real: str, kind: str, gender: str, lang: str) -> str:
     key = "HER" if kind == "HER" else f"{kind}:{_fold(real)}"
     if key in table._fake_of:
         return table._fake_of[key]
@@ -363,7 +375,7 @@ def _fake(table: Table, real: str, kind: str, gender: str, lang: str, rng: rando
         pool = []
     free = [f for f in pool if _fold(f) not in table._taken]
     if free:
-        fake = rng.choice(free)
+        fake = free[0]
     else:
         label = _PLACEHOLDER.get(kind, kind.lower())
         table._count[label] = table._count.get(label, 0) + 1
@@ -441,9 +453,8 @@ def _map(node: Any, fn: Any, key: str | None = None) -> Any:
 _SEP = "\n\n"
 
 
-def swap[T: BaseModel](req: T, rng: random.Random | None = None) -> tuple[T, Table]:
+def swap[T: BaseModel](req: T) -> tuple[T, Table]:
     """The request as the model may see it, and the table to undo it."""
-    rng = rng or random.Random()
     lang = getattr(req, "lang", "es")
     data = req.model_dump()
     name = ((data.get("personal") or {}).get("name") or "").strip()
@@ -457,6 +468,9 @@ def swap[T: BaseModel](req: T, rng: random.Random | None = None) -> tuple[T, Tab
     # Fakes must not collide with any word already in the request.
     table._taken = {_fold(w) for s in originals for w in re.findall(r"\w+", s)}
 
+    if name:
+        # Hers first: she gets the first free name, whoever is named before her.
+        _fake(table, name, "HER", "f", lang)
     # One NER pass over the whole request: one pass per string took over a second.
     texts = _cap([_one_way(s) for s in originals], lang)
     joined = _SEP.join(texts)
@@ -468,12 +482,10 @@ def swap[T: BaseModel](req: T, rng: random.Random | None = None) -> tuple[T, Tab
         pieces, last = [], at
         for s, e, kind, gender in spans:
             if s >= at and e <= end:
-                pieces += [joined[last:s], _fake(table, joined[s:e], kind, gender, lang, rng)]
+                pieces += [joined[last:s], _fake(table, joined[s:e], kind, gender, lang)]
                 last = e
         out[original] = "".join(pieces) + joined[last:end]
         at = end + len(_SEP)
-    if name:
-        table.back[_fake(table, name, "HER", "f", lang, rng)] = name
     return type(req).model_validate(_map(data, lambda s: out[s])), table
 
 
