@@ -13,7 +13,8 @@ The documents are written (`docs/compliance/`, `34ef1ad`, `c937417`). What is le
 - [ ] Lawyer: Art. 9 basis for her data (his consent is not hers). The E2EE design and `controller-memo.md` are the position to test, processor-for-content first.
 - [ ] Lawyer: may `docs/legal/` (4.7 MB of saved vendor pages) become extracted text + hashes? It backs the Art. 28 position, so it is the lawyer's call.
 - [ ] Native-reader pass on EN and IT copy and goldens (paid if no reader is found).
-- [ ] Trademark (EUIPO/USPTO classes 9 and 42) and a domain with no *track*/*cycle*/*period*.
+- [x] A domain with no *track*/*cycle*/*period*: `leiapp.app` (OAV's, on Cloudflare).
+- [ ] Trademark (EUIPO/USPTO classes 9 and 42).
 - [ ] Breach drill (scenario B4) before the first real user (`breach-procedure.md`).
 - [ ] Ask a few couples, her included, about `/for-her` and the portrait before open launch (`dpia.md`).
 - [ ] `docs/compliance/evidence/` with the first release (`ai-act-memo.md` § 6.4).

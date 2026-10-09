@@ -9,7 +9,7 @@ Nothing is deployed. Every item below costs money or a signature, so OAV starts 
 `fly auth whoami` works on this machine. `docs/runbooks.md` holds secrets, rotation and rollback.
 
 ## To do
-- [ ] Create: Fly app in `ams` (vs `fra`: assumed `ams`), Pages project, Worker, Resend EU account, domain.
+- [ ] Create: Fly app in `ams` (vs `fra`: assumed `ams`), Pages project, Worker, Resend EU account. Domain: `leiapp.app` (OAV's, on Cloudflare). Pages project `lei` exists (`lei-3vv.pages.dev`). The CSP `connect-src` must then name the gateway's own host (see `_headers`).
 - [ ] Cloud Supabase: `supabase db dump` first, then `supabase db push` for `0002`.
 - [ ] Paste the two OTP templates from `supabase/templates/` into the cloud project's Auth settings.
 - [ ] Turn on manual linking and add the Google provider with a real OAuth client (runbooks § 4).
