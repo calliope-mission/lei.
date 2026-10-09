@@ -204,6 +204,10 @@ Every generated line passes all three; personal context adds a fourth.
 
 1. **Shoulder.** A woman reading it over his shoulder feels *loved*, not
    *watched*.
+   In chat, a question about her passes when it helps him notice her or
+   know her better (what lights her up, what he saw in her face). It fails
+   when it asks for a record: times, patterns, cross-checks between days,
+   how bad she is. Knowing her, not tracking her (OAV, 2026-10-10).
 2. **Voice.** Can you hear her saying it?
 3. **Repeat.** Would this be fine if he said it to his partner verbatim?
    Whatever the app writes becomes his vocabulary. He will repeat it.

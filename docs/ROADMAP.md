@@ -33,7 +33,7 @@
 
 | file | status | next |
 |---|---|---|
-| `docs/plans/chat-quality.md` | active | shoulder cluster: stop closing questions that ask him to report on her; test on cached failing lines first (free) |
+| `docs/plans/chat-quality.md` | active | re-run the chat eval (~$2) to see the judge with the constructive-question rule |
 
 ### production
 
