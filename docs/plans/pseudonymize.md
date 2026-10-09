@@ -1,7 +1,7 @@
 ---
 status: active
 step: compliance
-next: live chat eval once (~$2) to see the voice hold with fake names; then the consent and compliance docs
+next: update consent texts (bump version), anthropic-retention-note, dpia, threat-model: her name no longer leaves
 ---
 # Pseudonymize before the model
 
@@ -52,7 +52,7 @@ This narrows what the provider receives. It does not replace ZDR or the lawyer's
 - [x] Wired into `pipeline.py` after the floor. `run_pipeline(rng=...)` only for the seeded eval.
 - [x] `tests/test_pseudo.py`: per language, what goes and what stays; round trip; no eaten neighbour words; fresh fakes; the pipeline sends fakes and returns her name.
 - [x] Covered by `test_the_pipeline_sends_fakes_and_returns_her_name` (every prompt the model got, checked for every real identifier).
-- [ ] Live chat eval once (~$2): does the voice hold with fake names?
+- [x] Live chat eval (2026-10-09, 24 fixtures): ES 21, EN 21, IT 20 of 24 (62/72; before the swap 53-57). The voice holds. The 10 failures are the known shoulder/voice cluster from `chat-quality.md`, none from a fake name or placeholder.
 - [ ] Update `consent-texts` (bump version), `anthropic-retention-note.md`, `dpia.md`, `threat-model.md`: "her first name" no longer leaves.
 
 ## Decisions
