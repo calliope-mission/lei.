@@ -22,7 +22,7 @@ Control what the two agents write and how they behave, with real use from OAV an
   - The preview backend runs on OAV's PC, so traces go to a local Phoenix there. Nothing new leaves the machine; no new subprocessor.
   - Testers are told in writing before they use it (a preview-only notice). This is not consent v2; real users never see this mode.
   - Content traces are deleted at the end of the tester phase. The date goes in this plan.
-- After the tester phase: production feedback is enums only (thumbs + reason chip, no text, no output).
+- After the tester phase: production feedback is enums by default (thumbs + reason chip, no text, no output); full traces only for users who opt in to help improve lei.
 
 ## Phases
 1. **Preview content tracing.** OpenInference spans to local Phoenix: one trace per request; child spans for floor, swap, the model call (input, output, tokens, model, prompt version), lint, repair, swap back. Know Her turns share a `session.id` so a conversation reads as one thread (multi-turn). Same span shape as the offline `--trace`, so one reading habit serves both.
@@ -31,7 +31,7 @@ Control what the two agents write and how they behave, with real use from OAV an
 2. **Thumbs up / down.** On every tip, chat turn and Know Her turn. Down opens "what was wrong?": reason chips (too long, wrong tone, not her, felt like tracking, wrong fact, other) plus optional text. Sent through the gateway to the backend and attached to that trace as a Phoenix annotation.
    - Copy in three languages, through the voice and lint, like every string.
 3. **Evals from use.** Each thumbs-down becomes a dataset row (pseudonymized) and a regression case for the offline evals. Judges run as Phoenix evaluators on traces. A multi-turn eval for Know Her: a simulated him, N turns, judged on the questions asked (shoulder rule) and on what `extract` stored.
-4. **Switch to production mode.** Before the first real user: the content flag off, thumbs to enum-only telemetry, preview traces deleted, the compliance docs say what feedback carries.
+4. **Switch to production mode.** Before the first real user: the content flag off, thumbs to enum telemetry by default, the opt-in (its own consent) for full traces, preview traces deleted, the compliance docs say what feedback carries.
 
 ## To do
 - [x] OAV: after testers, enums by default plus an opt-in for full traces.
