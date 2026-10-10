@@ -40,7 +40,7 @@
 
 | file | status | next |
 |---|---|---|
-| `docs/plans/evals.md` | active | phase 2: thumbs up/down with "what was wrong?", attached to the trace; testers told before `--trace` is used |
+| `docs/plans/evals.md` | active | phase 2b: thumbs on chat turns and Know Her turns, and a session id so a conversation is one thread |
 
 ### production
 

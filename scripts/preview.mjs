@@ -71,7 +71,7 @@ try {
   } else {
     run('backend', 'uv', ['run', 'python', '-m', 'lei.main'], backend);
   }
-  run('gateway', 'npx', ['wrangler', 'dev', '--local', '--port', '8787', '--var', `ALLOWED_ORIGIN:${ORIGIN}`], join(ROOT, 'apps', 'gateway'));
+  run('gateway', 'npx', ['wrangler', 'dev', '--local', '--port', '8787', '--var', `ALLOWED_ORIGIN:${ORIGIN}`, ...(TRACE ? ['--var', 'TRACE_FEEDBACK:1'] : [])], join(ROOT, 'apps', 'gateway'));
   run('tunnel', 'cloudflared', ['tunnel', '--no-autoupdate', '--config', join(ROOT, 'scripts', 'preview-tunnel.yml'), 'run'], ROOT);
 
   console.log('building…');
@@ -79,7 +79,7 @@ try {
     cwd: ROOT,
     stdio: 'inherit',
     shell: win,
-    env: { ...process.env, VITE_GATEWAY_URL: gateway, VITE_SUPABASE_URL: supabase },
+    env: { ...process.env, VITE_GATEWAY_URL: gateway, VITE_SUPABASE_URL: supabase, ...(TRACE ? { VITE_TRACE_FEEDBACK: '1' } : {}) },
   });
   const headers = join(ROOT, 'apps', 'web', 'dist', '_headers');
   writeFileSync(headers, readFileSync(headers, 'utf8').replace("connect-src 'self'", `connect-src 'self' ${gateway} ${supabase}`));

@@ -27,7 +27,8 @@
     "askingHint": "One moment. I am on it.",
     "rateWhy": "What is wrong with it?",
     "rateThanks": "Noted.",
-    "rateLocal": "It stays on your phone."
+    "rateLocal": "It stays on your phone.",
+    "rateShared": "In this test version, what you write comes to us, to make lei. better."
   },
   "cycle": {
     "title": "Cycle",

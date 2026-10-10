@@ -107,7 +107,7 @@ def test_a_request_is_one_root_with_the_pipeline_steps_under_it(
     monkeypatch.setattr(product_trace, "_on", True)
 
     client = product_trace.TracingClient(Capture())
-    run_pipeline(chat_request("es"), client=client, ui_lang="es", emit=lambda e: None)
+    res = run_pipeline(chat_request("es"), client=client, ui_lang="es", emit=lambda e: None)
 
     spans = exporter.get_finished_spans()
     roots = [s for s in spans if s.parent is None]
@@ -118,3 +118,5 @@ def test_a_request_is_one_root_with_the_pipeline_steps_under_it(
     swap_out = next(s for s in spans if s.name == "swap").attributes["output.value"]
     assert "Lucía" not in swap_out and "Marta" in swap_out
     assert "Lucía" in roots[0].attributes["output.value"]
+    # The reply names its root span, so his thumb can find this trace.
+    assert res.trace == format(roots[0].context.span_id, "016x")

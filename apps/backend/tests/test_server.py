@@ -165,3 +165,25 @@ def test_main_boots_with_its_log_config(monkeypatch) -> None:
     # Config() applies the logging dict; a malformed one raises here, not on Fly.
     uvicorn.Config(main.app, log_config=main.LOG_CONFIG)
     assert "body" not in str(main.LOG_CONFIG["formatters"]["access"])
+
+
+def test_feedback_is_gone_when_tracing_is_off() -> None:
+    """Production never traces, so it never takes his words about a reply."""
+    r = app_with(AssertionError("no model call")).post(
+        "/v1/feedback",
+        json={"trace": "0" * 16, "rating": "down", "reason": "x"},
+        headers={"x-internal-token": "t"},
+    )
+    assert r.status_code == 404
+
+
+def test_feedback_shape() -> None:
+    from lei.server import _valid_feedback
+
+    good = {"trace": "0123456789abcdef", "rating": "down", "reason": "too long"}
+    assert _valid_feedback(good)
+    assert _valid_feedback({"trace": "0123456789abcdef", "rating": "up"})
+    assert not _valid_feedback({**good, "extra": 1})
+    assert not _valid_feedback({**good, "rating": "meh"})
+    assert not _valid_feedback({**good, "trace": "../../etc"})
+    assert not _valid_feedback({**good, "reason": "x" * 501})

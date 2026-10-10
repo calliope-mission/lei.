@@ -1,7 +1,7 @@
 ---
 status: active
 step: evals
-next: phase 2: thumbs up/down with "what was wrong?", attached to the trace; testers told before `--trace` is used
+next: phase 2b: thumbs on chat turns and Know Her turns, and a session id so a conversation is one thread
 ---
 # Evals layer: traces, feedback, regression
 
@@ -40,6 +40,8 @@ Control what the two agents write and how they behave, with real use from OAV an
 - [x] OAV: Phoenix on this PC.
 - [x] Testers' notice: OAV accepts that consent v2 is not true for testers in `--trace` mode during this phase; tracked as a high-priority item in `compliance.md`.
 - After phase 2: the chat lint rules (`chat-quality.md`).
-- [ ] Phase 2.
+- [x] Phase 2a (2026-10-10): the tip's thumbs reach its trace. Each reply carries `trace` (the root span id, preview only; optional in both schemas, absent otherwise). `POST /v1/feedback` on the gateway (404 unless `TRACE_FEEDBACK=1`, set only by `preview.mjs --trace`) relays to the backend (404 unless tracing), which adds a HUMAN annotation `thumbs` (label up/down, his words as the explanation) in Phoenix. The line under the box says his words reach us in this test version (`today.rateShared`, es/en/it). The production `/v1/rate` is unchanged: the thumb only. Smoke: reply → thumbs-down → annotation read back from Phoenix.
+- [ ] Phase 2b: thumbs on chat and Know Her turns; `session.id` for threads (a wire change).
+- [ ] Reason chips (too long, wrong tone, not her, felt like tracking, wrong fact): copy through the voice first.
 - [ ] Phase 3.
 - [ ] Phase 4 (gates `soft-launch`).

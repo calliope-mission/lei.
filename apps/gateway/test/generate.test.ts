@@ -2,6 +2,7 @@ import { SELF, env, fetchMock, runDurableObjectAlarm, runInDurableObject } from 
 import { type JWK, SignJWT, exportJWK, generateKeyPair } from "jose";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Env } from "../src/env";
+import worker from "../src/index";
 
 declare module "cloudflare:test" {
   interface ProvidedEnv extends Env {}
@@ -237,6 +238,33 @@ describe("POST /v1/generate", () => {
     await runInDurableObject(userStub(), (_, state) => {
       expect(state.storage.sql.exec("SELECT count(*) AS c FROM counts").one().c).toBe(0);
     });
+  });
+
+  it("/v1/feedback is gone unless the preview runs with --trace", async () => {
+    const res = await SELF.fetch("https://gw.test/v1/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: ORIGIN, authorization: `Bearer ${await jwt()}` },
+      body: JSON.stringify({ trace: "0123456789abcdef", rating: "down", reason: "too long" }),
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it("/v1/feedback on --trace relays to the backend with the internal token, logs no body", async () => {
+    const body = JSON.stringify({ trace: "0123456789abcdef", rating: "down", reason: "Marisol-canary" });
+    fetchMock
+      .get(env.BACKEND_URL)
+      .intercept({ path: "/v1/feedback", method: "POST", headers: { "x-internal-token": "test-internal-token" }, body })
+      .reply(204);
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void logs.push(JSON.stringify(a)));
+    const req = new Request("https://gw.test/v1/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: ORIGIN, authorization: `Bearer ${await jwt()}` },
+      body,
+    });
+    const res = await worker.fetch(req, { ...env, TRACE_FEEDBACK: "1" });
+    expect(res.status).toBe(204);
+    expect(logs.join()).not.toContain("Marisol-canary");
   });
 
   it("/v1/rate without a valid token is 401", async () => {

@@ -46,6 +46,30 @@ def start(project: str = "lei-preview") -> bool:
     return True
 
 
+def span_id() -> str | None:
+    """The current span's id (16 hex), or None when tracing is off."""
+    if not _on:
+        return None
+    from opentelemetry import trace
+
+    ctx = trace.get_current_span().get_span_context()
+    return format(ctx.span_id, "016x") if ctx.is_valid else None
+
+
+def annotate(span: str, rating: str, reason: str | None) -> None:
+    """His thumb on that request's trace, as a human annotation in Phoenix."""
+    from phoenix.client import Client
+
+    Client().spans.add_span_annotation(
+        span_id=span,
+        annotation_name="thumbs",
+        annotator_kind="HUMAN",
+        label=rating,
+        score=1.0 if rating == "up" else 0.0,
+        explanation=reason,
+    )
+
+
 def _tracer() -> Any:
     from opentelemetry import trace
 

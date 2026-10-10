@@ -32,9 +32,9 @@ export interface OutputByKind {
 }
 
 export type AiResult<K extends GenerateRequest['kind'] = GenerateRequest['kind']> =
-  | { readonly status: 'ok'; readonly output: OutputByKind[K] }
+  | { readonly status: 'ok'; readonly output: OutputByKind[K]; readonly trace?: string }
   /** The safety floor: fixed plain text, rendered verbatim, no chip. */
-  | { readonly status: 'blocked'; readonly category: 'medical' | 'self-harm' | 'coercion' | 'violence'; readonly text: string }
+  | { readonly status: 'blocked'; readonly category: 'medical' | 'self-harm' | 'coercion' | 'violence'; readonly text: string; readonly trace?: string }
   | AiError;
 
 export interface AiError {
@@ -105,9 +105,10 @@ export async function generate<R extends GenerateRequest>(req: R): Promise<AiRes
   const parsed = AiResponseSchema.safeParse(body);
   if (!parsed.success) return error('upstream');
   const data = parsed.data;
-  if (data.status === 'blocked') return { status: 'blocked', category: data.category, text: data.text };
+  const trace = data.trace ? { trace: data.trace } : {};
+  if (data.status === 'blocked') return { status: 'blocked', category: data.category, text: data.text, ...trace };
   if (data.kind !== req.kind) return error('upstream');
-  return { status: 'ok', output: data.output as OutputByKind[R['kind']] };
+  return { status: 'ok', output: data.output as OutputByKind[R['kind']], ...trace };
 }
 
 /**
@@ -129,6 +130,29 @@ export async function rate(rating: 'up' | 'down'): Promise<void> {
     });
   } catch {
     // The ratio loses one vote. He is told nothing, because nothing is owed to him here.
+  }
+}
+
+/**
+ * Preview with `--trace` only (docs/plans/evals.md): his thumb and his words
+ * go to that reply's trace on the preview PC. In every other build this is
+ * false and his reason stays in the vault, as `rate` says.
+ */
+export const TRACE_FEEDBACK = import.meta.env['VITE_TRACE_FEEDBACK'] === '1';
+
+export async function feedback(trace: string, rating: 'up' | 'down', reason?: string): Promise<void> {
+  const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
+  if (!TRACE_FEEDBACK || !gateway) return;
+  const session = await getSession();
+  if (session.status !== 'ok') return;
+  try {
+    await fetch(`${gateway}/v1/feedback`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ trace, rating, ...(reason ? { reason: reason.slice(0, 500) } : {}) }),
+    });
+  } catch {
+    // Best effort, like the thumb.
   }
 }
 

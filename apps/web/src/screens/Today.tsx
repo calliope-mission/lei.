@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
 import { markShown, pick } from '@lei/core/rotation';
-import { cycleContextOf, errorKey, generate, personalContextOf, rate, type AiResult } from '../api';
+import { TRACE_FEEDBACK, cycleContextOf, errorKey, feedback, generate, personalContextOf, rate, type AiResult } from '../api';
 import { corpus, t, type Lang } from '../i18n';
 import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
@@ -245,7 +245,7 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
                   </div>
                 </Card>
               </div>
-              <Rate key={ai.output.title} lang={lang} tip={ai.output.title} />
+              <Rate key={ai.output.title} lang={lang} tip={ai.output.title} trace={ai.trace} />
               <div className="row-end">
                 <Pill variant="ghost" onClick={ask}>
                   {t(lang, 'actions.tryAnother')}
@@ -281,8 +281,11 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
  * contents quietly went nowhere would be worse than no box.
  *
  * Keyed on the tip title upstream, so asking for another resets it.
+ *
+ * On the preview with `--trace` his thumb and his words also go to that tip's
+ * trace (`feedback`), and the line under the box says so instead.
  */
-function Rate({ lang, tip }: { lang: Lang; tip: string }) {
+function Rate({ lang, tip, trace }: { lang: Lang; tip: string; trace?: string | undefined }) {
   const { update } = useVault();
   const [given, setGiven] = useState<'up' | 'down' | null>(null);
   const [reason, setReason] = useState('');
@@ -298,6 +301,7 @@ function Rate({ lang, tip }: { lang: Lang; tip: string }) {
     setGiven(rating);
     void rate(rating);
     if (rating === 'up') {
+      if (trace) void feedback(trace, 'up');
       keep('up');
       setSent(true);
     }
@@ -336,6 +340,7 @@ function Rate({ lang, tip }: { lang: Lang; tip: string }) {
             testId="rate-send"
             onClick={() => {
               keep('down', reason.trim().slice(0, 500) || undefined);
+              if (trace) void feedback(trace, 'down', reason.trim() || undefined);
               setSent(true);
             }}
           >
@@ -343,7 +348,7 @@ function Rate({ lang, tip }: { lang: Lang; tip: string }) {
           </Pill>
         </div>
       )}
-      {given === 'down' && <p className="plain muted small">{t(lang, 'today.rateLocal')}</p>}
+      {given === 'down' && <p className="plain muted small">{t(lang, TRACE_FEEDBACK ? 'today.rateShared' : 'today.rateLocal')}</p>}
     </div>
   );
 }

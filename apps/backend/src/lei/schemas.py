@@ -191,6 +191,8 @@ class OkResponse(_Strict):
     kind: Kind
     generated: Literal[True] = True
     output: dict[str, Any]
+    # Preview tracing only: the root span id, so a thumb can find its trace.
+    trace: str | None = None
 
 
 class BlockedResponse(_Strict):
@@ -199,6 +201,7 @@ class BlockedResponse(_Strict):
     status: Literal["blocked"]
     category: BlockCategory
     text: str
+    trace: str | None = None
 
 
 AiResponse = OkResponse | BlockedResponse

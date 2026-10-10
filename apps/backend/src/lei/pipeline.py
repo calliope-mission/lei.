@@ -39,7 +39,7 @@ from .schemas import (
     StopReason,
     redact_telemetry,
 )
-from .trace import span
+from .trace import span, span_id
 from .voice import voice
 
 # Read by the model, never by him. The repair channel is the model layer's call
@@ -178,6 +178,8 @@ def run_pipeline(
     """One request. Traced as one CHAIN span when preview tracing is on."""
     with span(req.kind) as rec:
         res = _run(req, client=client, ui_lang=ui_lang, emit=emit, rec=rec)
+        if (sid := span_id()) and isinstance(res, (OkResponse, BlockedResponse)):
+            res = res.model_copy(update={"trace": sid})
         rec["outcome"] = getattr(res, "status", None) or getattr(res, "code", None)
         rec["output"] = res.model_dump_json() if isinstance(res, BaseModel) else repr(res)
         return res

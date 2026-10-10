@@ -22,7 +22,7 @@ from .pseudo import warm
 from .schemas import parse_request
 from .settings import Settings
 from .telemetry import emit_stdout
-from .trace import TracingClient
+from .trace import TracingClient, annotate
 from .trace import start as start_tracing
 
 # Bounds the portrait plus history. Generous, not unbounded.
@@ -41,7 +41,8 @@ def create_app(settings: Settings, client: ModelClient | None = None) -> FastAPI
     token = settings.internal_token.encode()
     if client is None:
         client = AnthropicClient() if os.environ.get("ANTHROPIC_API_KEY") else _Unconfigured()
-    if start_tracing():
+    tracing = start_tracing()
+    if tracing:
         client = TracingClient(client)
     # Load the NER models now, not on the first request (several seconds).
     warm()
@@ -68,8 +69,29 @@ def create_app(settings: Settings, client: ModelClient | None = None) -> FastAPI
         if isinstance(res, Failure):
             return _json(502, res.code)
         return Response(
-            content=res.model_dump_json(), status_code=200, media_type="application/json"
+            content=res.model_dump_json(exclude_none=True),
+            status_code=200,
+            media_type="application/json",
         )
+
+    @app.post("/v1/feedback")
+    async def feedback(request: Request) -> Response:
+        """Preview tracing only: his thumb and his words on one trace. Gone
+        (404) when tracing is off, which is always in production."""
+        if not tracing:
+            return _json(404, "not_found")
+        presented = request.headers.get("x-internal-token", "").encode()
+        if not hmac.compare_digest(presented, token):
+            return _json(401, "unauthorized")
+        body = await _read_capped(request)
+        try:
+            data = json.loads(body or b"")
+        except ValueError:
+            return _json(400, "invalid")
+        if not _valid_feedback(data):
+            return _json(400, "invalid")
+        await run_in_threadpool(annotate, data["trace"], data["rating"], data.get("reason"))
+        return Response(status_code=204)
 
     return app
 
@@ -87,6 +109,19 @@ async def _read_capped(request: Request) -> bytes | None:
             return None
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+def _valid_feedback(data: object) -> bool:
+    if not isinstance(data, dict) or not set(data) <= {"trace", "rating", "reason"}:
+        return False
+    trace, reason = data.get("trace"), data.get("reason")
+    return (
+        isinstance(trace, str)
+        and len(trace) == 16
+        and all(c in "0123456789abcdef" for c in trace)
+        and data.get("rating") in ("up", "down")
+        and (reason is None or (isinstance(reason, str) and len(reason) <= 500))
+    )
 
 
 def _json(status_code: int, code: str) -> Response:

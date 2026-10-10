@@ -27,7 +27,8 @@
     "askingHint": "Un momento. Estoy con ello.",
     "rateWhy": "¿Qué falla?",
     "rateThanks": "Apuntado.",
-    "rateLocal": "Se queda en tu teléfono."
+    "rateLocal": "Se queda en tu teléfono.",
+    "rateShared": "En esta versión de prueba, lo que escribas nos llega para mejorar lei."
   },
   "cycle": {
     "title": "Ciclo",

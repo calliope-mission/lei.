@@ -136,8 +136,11 @@ export const PortraitSchema = z.strictObject({
 });
 
 /** `generated` is the Art. 50(2) machine-readable marker; see the backend's OkResponse. */
+/** Preview tracing only: the root span id, so a thumb can find its trace (docs/plans/evals.md). */
+const TraceSchema = z.string().regex(/^[0-9a-f]{16}$/u).optional();
+
 const ok = <K extends string, O extends z.ZodType>(kind: K, output: O) =>
-  z.strictObject({ status: z.literal('ok'), kind: z.literal(kind), generated: z.literal(true), output });
+  z.strictObject({ status: z.literal('ok'), kind: z.literal(kind), generated: z.literal(true), output, trace: TraceSchema });
 
 /** `blocked` is the safety floor: fixed plain text, no voice, still HTTP 200. */
 export const AiResponseSchema = z.union([
@@ -149,6 +152,7 @@ export const AiResponseSchema = z.union([
     status: z.literal('blocked'),
     category: z.enum(['medical', 'self-harm', 'coercion', 'violence']),
     text: z.string(),
+    trace: TraceSchema,
   }),
 ]);
 

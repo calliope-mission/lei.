@@ -116,6 +116,33 @@ async function rate(request: Request, env: Env, cors: Record<string, string>): P
   return parsed.rating;
 }
 
+/**
+ * Preview tracing only: his thumb and his words about one reply, relayed to
+ * the backend, which pins them on that reply's trace in the local Phoenix.
+ * Off (404) unless the preview started with `--trace`; production never sets
+ * TRACE_FEEDBACK. The body is relayed, never logged; the backend validates it.
+ */
+async function feedback(request: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  if (env.TRACE_FEEDBACK !== "1") return json(404, { code: "not_found" }, cors);
+  const buf = await request.arrayBuffer();
+  if (buf.byteLength > 1024) return json(413, { code: "invalid" }, cors);
+  const header = request.headers.get("authorization") ?? "";
+  const auth = await verify(header.startsWith("Bearer ") ? header.slice(7).trim() : "", env);
+  if (auth.status === "invalid") return json(401, { code: "invalid" }, cors);
+  if (auth.status === "unavailable") return json(503, { code: "unavailable" }, cors);
+  try {
+    const upstream = await fetch(`${env.BACKEND_URL}/v1/feedback`, {
+      method: "POST",
+      headers: { ...JSON_HEADERS, "x-internal-token": env.INTERNAL_TOKEN },
+      body: buf,
+      signal: AbortSignal.timeout(10_000),
+    });
+    return new Response(null, { status: upstream.status === 204 ? 204 : upstream.status === 400 ? 400 : 502, headers: cors });
+  } catch {
+    return json(502, { code: "upstream" }, cors);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const cors = corsHeaders(request, env);
@@ -136,6 +163,11 @@ export default {
       if (typeof out !== "string") return out;
       console.log({ route: "/v1/rate", status: 204, rating: out });
       return new Response(null, { status: 204, headers: cors });
+    }
+    if (request.method === "POST" && pathname === "/v1/feedback") {
+      const res = await feedback(request, env, cors);
+      console.log({ route: "/v1/feedback", status: res.status });
+      return res;
     }
     return json(404, { code: "not_found" }, cors);
   },
