@@ -62,22 +62,27 @@ export function errorKey(code: AiErrorCode): UiKey {
   return `errors.${code}`;
 }
 
-export async function generate<R extends GenerateRequest>(req: R): Promise<AiResult<R['kind']>> {
+export async function generate<R extends GenerateRequest>(req: R, session?: string): Promise<AiResult<R['kind']>> {
   // Validate before anything leaves the device: a malformed intent is a bug
   // here, not a round trip.
   if (!GenerateRequestSchema.safeParse(req).success) return error('invalid');
   const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
   if (!gateway) return error('disabled');
 
-  const session = await getSession();
-  if (session.status === 'disabled') return error('disabled');
-  if (session.status === 'offline') return error('no-session');
+  const auth = await getSession();
+  if (auth.status === 'disabled') return error('disabled');
+  if (auth.status === 'offline') return error('no-session');
 
   let res: Response;
   try {
     res = await fetch(`${gateway}/v1/generate`, {
       method: 'POST',
-      headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
+      headers: {
+        authorization: `Bearer ${auth.token}`,
+        'content-type': 'application/json',
+        // Preview tracing only: the Know Her thread id (docs/plans/evals.md).
+        ...(TRACE_FEEDBACK && session ? { 'x-lei-session': session } : {}),
+      },
       body: JSON.stringify(req),
     });
   } catch {

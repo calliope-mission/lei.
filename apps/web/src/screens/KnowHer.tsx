@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toEpochDay, type IsoDate } from '@lei/core/cycle';
-import { cycleContextOf, errorKey, generate, personalContextOf, type AiErrorCode } from '../api';
+import { TRACE_FEEDBACK, cycleContextOf, errorKey, feedback, generate, personalContextOf, type AiErrorCode } from '../api';
 import { corpus, t, type Lang } from '../i18n';
 import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
@@ -46,12 +46,19 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
   const [blocked, setBlocked] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ code: AiErrorCode; retry: () => void } | null>(null);
   const [showNote, setShowNote] = useState(() => !noteSeen());
+  // Preview tracing only: one id per conversation, and each of her turns' trace.
+  // Neither is stored: a reload starts a new thread, which is fine for a test build.
+  const [session, setSession] = useState(() => crypto.randomUUID());
+  const [traces, setTraces] = useState<Record<string, string>>({});
 
   const opener = c.chat.openers[((toEpochDay(today) ?? 0) + skips) % c.chat.openers.length] ?? '';
   const lastHer = [...vault.chat].reverse().find((x) => x.role === 'her');
 
-  const restart = () =>
+  const restart = () => {
     update((prev) => ({ ...prev, chat: [], deleted: [...prev.deleted, ...prev.chat.map((x) => x.id)] }));
+    setSession(crypto.randomUUID());
+    setTraces({});
+  };
 
   /** His message goes in, her turn comes back, then the registrar runs silently. */
   const send = async (message: string) => {
@@ -74,7 +81,7 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
       personal,
       history: vault.chat.slice(-HISTORY).map(({ role, text }) => ({ role, text: text.slice(0, 2000) })),
       message,
-    });
+    }, session);
     setBusy(false);
     if (res.status === 'blocked') {
       // A floor hit rolls his line out of the transcript: the fixed string is the whole answer.
@@ -93,11 +100,13 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
     }
     setDraft('');
     const her = turn('her', res.output.text);
+    const herTrace = res.trace;
+    if (herTrace) setTraces((prev) => ({ ...prev, [her.id]: herTrace }));
     const chatClose = res.output.closeTopic;
     update((prev) => ({ ...prev, chat: [...prev.chat, her], closedTopics: closing(chatClose)(prev) }));
 
     // The registrar, and it stays silent: no count, no "added to her profile".
-    const extracted = await generate({ kind: 'extract', lang, personal, question: question.slice(0, 400), answer: message });
+    const extracted = await generate({ kind: 'extract', lang, personal, question: question.slice(0, 400), answer: message }, session);
     if (extracted.status !== 'ok') return;
     const now = new Date().toISOString();
     const fresh: Observation[] = extracted.output.observations.map((o) => ({ ...o, id: crypto.randomUUID(), at: now }));
@@ -119,9 +128,12 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
         {vault.chat.length === 0 && <p className="turn her voice">{c.chat.intro}</p>}
         {vault.chat.map((x) =>
           x.role === 'her' ? (
-            <p key={x.id} className="turn her voice" data-testid="chat-turn" data-role="her">
-              {x.text} <AiChip lang={lang} />
-            </p>
+            <div key={x.id}>
+              <p className="turn her voice" data-testid="chat-turn" data-role="her">
+                {x.text} <AiChip lang={lang} />
+              </p>
+              {TRACE_FEEDBACK && traces[x.id] && <TurnRate lang={lang} trace={traces[x.id] as string} />}
+            </div>
           ) : (
             <p key={x.id} className="turn him plain" data-testid="chat-turn" data-role="him">
               {x.text === SKIP ? t(lang, 'knowHer.skipped') : x.text}
@@ -173,6 +185,63 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
           {t(lang, 'knowHer.restart')}
         </Pill>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Preview with `--trace` only: his thumb on one of her turns, and on a thumbs
+ * down his words, pinned on that turn's trace. Nothing goes in the vault.
+ */
+function TurnRate({ lang, trace }: { lang: Lang; trace: string }) {
+  const [given, setGiven] = useState<'up' | 'down' | null>(null);
+  const [reason, setReason] = useState('');
+  const [sent, setSent] = useState(false);
+
+  if (sent) {
+    return (
+      <p className="mono muted small" role="status" data-testid="turn-rate-done">
+        {t(lang, 'today.rateThanks')}
+      </p>
+    );
+  }
+  if (given === 'down') {
+    return (
+      <div className="composer" data-testid="turn-rate">
+        <textarea
+          rows={2}
+          maxLength={500}
+          placeholder={t(lang, 'today.rateWhy')}
+          aria-label={t(lang, 'today.rateWhy')}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        <Pill
+          onClick={() => {
+            void feedback(trace, 'down', reason.trim() || undefined);
+            setSent(true);
+          }}
+        >
+          {t(lang, 'actions.send')}
+        </Pill>
+        <p className="plain muted small">{t(lang, 'today.rateShared')}</p>
+      </div>
+    );
+  }
+  return (
+    <div className="row" data-testid="turn-rate">
+      <Pill
+        variant="ghost"
+        onClick={() => {
+          void feedback(trace, 'up');
+          setSent(true);
+        }}
+      >
+        {t(lang, 'actions.rateUp')}
+      </Pill>
+      <Pill variant="ghost" onClick={() => setGiven('down')}>
+        {t(lang, 'actions.rateDown')}
+      </Pill>
     </div>
   );
 }

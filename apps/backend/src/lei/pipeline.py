@@ -174,9 +174,11 @@ def run_pipeline(
     client: ModelClient,
     ui_lang: str,
     emit: Callable[[dict], None],
+    session: str | None = None,
 ) -> AiResponse | Failure:
-    """One request. Traced as one CHAIN span when preview tracing is on."""
-    with span(req.kind) as rec:
+    """One request. Traced as one CHAIN span when preview tracing is on;
+    ``session`` threads a Know Her conversation (chat turns and their extract)."""
+    with span(req.kind, attrs={"session.id": session} if session else None) as rec:
         res = _run(req, client=client, ui_lang=ui_lang, emit=emit, rec=rec)
         if (sid := span_id()) and isinstance(res, (OkResponse, BlockedResponse)):
             res = res.model_copy(update={"trace": sid})

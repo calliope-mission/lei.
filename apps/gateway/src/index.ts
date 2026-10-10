@@ -18,6 +18,12 @@ function json(status: number, body: unknown, extra: Record<string, string>): Res
   return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
+/** Preview tracing only: the Know Her thread id, relayed when it is a UUID. */
+function session(request: Request, env: Env): Record<string, string> {
+  const id = request.headers.get("x-lei-session") ?? "";
+  return env.TRACE_FEEDBACK === "1" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u.test(id) ? { "x-lei-session": id } : {};
+}
+
 interface Meta {
   anon: boolean | null;
   limited: boolean;
@@ -60,7 +66,7 @@ async function generate(request: Request, env: Env, cors: Record<string, string>
   try {
     const upstream = await fetch(`${env.BACKEND_URL}/v1/generate`, {
       method: "POST",
-      headers: { ...JSON_HEADERS, "x-internal-token": env.INTERNAL_TOKEN },
+      headers: { ...JSON_HEADERS, "x-internal-token": env.INTERNAL_TOKEN, ...session(request, env) },
       body: buf,
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });

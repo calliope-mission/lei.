@@ -240,6 +240,31 @@ describe("POST /v1/generate", () => {
     });
   });
 
+  it("x-lei-session reaches the backend only on --trace, and only as a UUID", async () => {
+    const sid = "0b6c3a3e-6a35-4f0e-9a2b-7d1c2f3e4a5b";
+    const seen: (string | null)[] = [];
+    const send = async (traceOn: boolean, id: string) => {
+      fetchMock
+        .get(env.BACKEND_URL)
+        .intercept({ path: "/v1/generate", method: "POST" })
+        .reply((opts) => {
+          seen.push(new Headers(opts.headers as HeadersInit).get("x-lei-session"));
+          return { statusCode: 200, data: { status: "ok" } };
+        });
+      jwksReply(200);
+      const req = new Request("https://gw.test/v1/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: ORIGIN, authorization: `Bearer ${await jwt()}`, "x-lei-session": id },
+        body: JSON.stringify(BODY),
+      });
+      return worker.fetch(req, traceOn ? { ...env, TRACE_FEEDBACK: "1" } : env);
+    };
+    await send(false, sid);
+    await send(true, sid);
+    await send(true, "not-a-uuid");
+    expect(seen).toEqual([null, sid, null]);
+  });
+
   it("/v1/feedback is gone unless the preview runs with --trace", async () => {
     const res = await SELF.fetch("https://gw.test/v1/feedback", {
       method: "POST",

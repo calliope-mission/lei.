@@ -77,7 +77,12 @@ def _tracer() -> Any:
 
 
 @contextmanager
-def span(name: str, kind: str = "CHAIN", input_text: str | None = None) -> Iterator[dict]:
+def span(
+    name: str,
+    kind: str = "CHAIN",
+    input_text: str | None = None,
+    attrs: dict[str, str] | None = None,
+) -> Iterator[dict]:
     """A span when tracing is on; a plain dict either way. Put ``output`` and
     any metadata in the dict."""
     rec: dict = {}
@@ -90,6 +95,8 @@ def span(name: str, kind: str = "CHAIN", input_text: str | None = None) -> Itera
         s.set_attribute("openinference.span.kind", kind)
         if input_text is not None:
             s.set_attribute("input.value", input_text)
+        for k, v in (attrs or {}).items():
+            s.set_attribute(k, v)
         try:
             yield rec
         finally:

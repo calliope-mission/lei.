@@ -11,6 +11,7 @@ line is method, path and status (see ``main.LOG_CONFIG``).
 import hmac
 import json
 import os
+import re
 
 from fastapi import FastAPI, Request, Response
 from starlette.concurrency import run_in_threadpool
@@ -63,8 +64,14 @@ def create_app(settings: Settings, client: ModelClient | None = None) -> FastAPI
         if req is None:
             return _json(400, "invalid")
         # The model call blocks; off the event loop so /health keeps answering.
+        session = request.headers.get("x-lei-session", "")
         res = await run_in_threadpool(
-            run_pipeline, req, client=client, ui_lang=req.lang, emit=emit_stdout
+            run_pipeline,
+            req,
+            client=client,
+            ui_lang=req.lang,
+            emit=emit_stdout,
+            session=session if tracing and _UUID.fullmatch(session) else None,
         )
         if isinstance(res, Failure):
             return _json(502, res.code)
@@ -109,6 +116,9 @@ async def _read_capped(request: Request) -> bytes | None:
             return None
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
 def _valid_feedback(data: object) -> bool:

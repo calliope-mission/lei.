@@ -107,11 +107,16 @@ def test_a_request_is_one_root_with_the_pipeline_steps_under_it(
     monkeypatch.setattr(product_trace, "_on", True)
 
     client = product_trace.TracingClient(Capture())
-    res = run_pipeline(chat_request("es"), client=client, ui_lang="es", emit=lambda e: None)
+    sid = "0b6c3a3e-6a35-4f0e-9a2b-7d1c2f3e4a5b"
+    res = run_pipeline(
+        chat_request("es"), client=client, ui_lang="es", emit=lambda e: None, session=sid
+    )
 
     spans = exporter.get_finished_spans()
     roots = [s for s in spans if s.parent is None]
     assert [r.name for r in roots] == ["chat"]
+    # A Know Her conversation reads as one thread in Phoenix.
+    assert roots[0].attributes["session.id"] == sid
     kids = {s.name for s in spans if s.parent and s.parent.span_id == roots[0].context.span_id}
     assert {"floor", "swap", "chat", "lint"} <= kids  # "chat" here is the LLM call
     # The swap table never reaches a span: her real name is only in the final output.
