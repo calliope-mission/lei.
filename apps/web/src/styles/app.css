@@ -485,8 +485,9 @@ textarea {
   gap: var(--space-4);
 }
 .turn.her {
-  font-size: var(--size-serif-25);
-  line-height: 1.3;
+  /* A chat turn, not a headline: the same weight on the page as his. */
+  font-size: var(--size-ui-17);
+  line-height: 1.4;
 }
 .turn.him {
   border-left: 2px solid var(--cream-25);

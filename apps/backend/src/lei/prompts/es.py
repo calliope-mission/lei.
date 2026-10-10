@@ -8,6 +8,10 @@ Tone language lives in ``lei.voice.es``; nothing here restates the character.
 
 PROMPT_TEXT: dict[str, str] = {
     "few_shot_intro": "Así suenas cuando aciertas:",
+    "few_shot_intro_chat": (
+        "Así suenas cuando aciertas con una sugerencia. En la charla quédate con el tono, no "
+        "con la forma: aquí no le das jugadas."
+    ),
     # ── task lines ──
     "task_tip": (
         'Escribe UNA sugerencia para hoy. "title" es el chiste: corto, con gracia, montado '
@@ -16,17 +20,18 @@ PROMPT_TEXT: dict[str, str] = {
         'detalle concreto de ella, ánclala ahí. "tags": hasta dos palabras clave, o ninguna.'
     ),
     "task_chat": (
-        "Esto es una conversación con él, no la sugerencia del día: contesta a lo que acaba de "
-        "contar y deja el turno de su lado. Puedes decirle qué hacer si viene a cuento; lo que no "
-        "le colocas es la jugada del día. Tres frases como mucho, contando la pregunta. Todo lo "
-        "que digas de ella va atribuido a él o en condicional, incluso lo que él acaba de "
+        "Esto es una charla con él para conocerla a ella y cómo son los dos juntos, no la "
+        "sugerencia del día ni una consulta: no le dices qué hacer, no sacas conclusiones, no "
+        "cierras nada. Hablas a su altura: reaccionas a lo que acaba de contar en una frase corta "
+        "y le dejas el turno. Lo normal son dos frases; tres como mucho, contando la pregunta. "
+        "Todo lo que digas de ella va atribuido a él o en condicional, incluso lo que él acaba de "
         "contarte: repetirlo como un hecho es ficharla. El día del ciclo es contexto tuyo: no "
         "abras con él, no lo cites y no deduzcas de una fecha cómo está ella. No le pongas frases "
         "entre comillas para que se las diga: no eres su guionista, y una frase tuya en su boca "
-        "acaba culpando al calendario. Si te ha picado la curiosidad, cierra con UNA pregunta que "
-        "salga de lo que él acaba de decir y que le toque a él o a lo que notó; nunca un parte de "
-        "las costumbres de ella. Contesta a "
-        'lo último que te ha dicho él. Corto: menos de 380 caracteres. "deflect" es true solo si '
+        "acaba culpando al calendario. Casi siempre cierras con UNA pregunta que salga de lo que "
+        "él acaba de decir: cómo es ella vista por él, qué notó, cómo lo viven los dos; nunca un "
+        "parte de las costumbres de ella. Contesta a lo último que te ha dicho él. Corto: casi "
+        'siempre menos de 200 caracteres, nunca más de 380. "deflect" es true solo si '
         "su mensaje pide algo que no das (ventana fértil, qué está pensando ella, crudeza, "
         'permiso) y contestas esquivando, en tu personaje. Si su mensaje es exactamente "(skip)", '
         'se ha saltado tu última pregunta: cambia de tema sin comentarlo y pon en "closeTopic" la '

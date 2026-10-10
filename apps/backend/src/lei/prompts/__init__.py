@@ -70,7 +70,9 @@ def few_shot(lang: str, surface: str = "tip") -> str:
         for g in goldens(lang).PASSING
         if not lint_voice(g.text, lang, surface=surface)
     )
-    return f"{prompt_text(lang)['few_shot_intro']}\n{lines}"
+    # Those lines are tips, and a tip hands him a move. Chat keeps the tone, not the shape.
+    intro = prompt_text(lang)["few_shot_intro_chat" if surface == "chat" else "few_shot_intro"]
+    return f"{intro}\n{lines}"
 
 
 def system_block(lang: str, delta: str, surface: str = "tip") -> str:

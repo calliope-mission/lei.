@@ -25,6 +25,7 @@ Chat is the surface she is most likely to read over his shoulder. It gates the s
   - Bare-state opener about her: "Semana de llegar vacía / reventada, entonces", "Se torna distrutta". Attribution or shoulder.
   - Decoding her words as fact: "Un 'ya veremos' no es un no, es…", "'We'll see' isn't a no, it's…". Attribution.
   - Chronology or cause questions: "¿Desde cuándo lo notas, y qué pasó justo antes?", "¿un día más o toda la semana?", "più stanca o più di corsa?". Shoulder (a record).
+- [x] Know Her tone (OAV, 2026-10-10, from the phone test): her turns read like a final answer. Now a chat at his level to get to know her and the couple: no advice, no conclusions, a short reaction and usually one question; two sentences normal, under 200 characters usual (380 still the cap). `task_chat` rewritten (not added to) in es/en/it; the chat few-shot intro says the goldens are tips, keep the tone, not the shape. Her turns shrink from serif 25 to 17 on screen. Not yet measured: it needs a paid chat run (~$1.90).
 - [ ] Lint those three (es/en/it), tested on the cached failing lines first; then one paid run.
 - [ ] Floor recall ~60% on paraphrases; coercion weakest. Bank a batch from every live run.
 
