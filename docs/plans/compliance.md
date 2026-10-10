@@ -8,6 +8,7 @@ next: Download the Fly.io DPA from the dashboard and archive it in docs/legal/
 The documents are written (`docs/compliance/`, `34ef1ad`, `c937417`). What is left is not code.
 
 ## To do
+- [ ] **IMPORTANT.** Preview `--trace` mode stores testers' full content (prompts, replies, feedback text) in Phoenix on OAV's PC, while consent v2 says "we do not store it". Accepted by OAV for the tester phase only (2026-10-10). Before any real user: switch the mode off, delete the tester traces, and either tell testers in writing or record that they were told. See `evals.md` phase 4.
 - [ ] Fly.io DPA: dashboard-only download. Fly sees her context in plaintext, so it gates the first real user.
 - [ ] Anthropic ZDR: requested, not confirmed. Written confirmation only (see `anthropic-retention-note.md` § 5). The retention sentence stays pessimistic until then.
 - [ ] Lawyer: Art. 9 basis for her data (his consent is not hers). The E2EE design and `controller-memo.md` are the position to test, processor-for-content first.

@@ -16,11 +16,11 @@ Control what the two agents write and how they behave, with real use from OAV an
 - 2026-10-10 (OAV): a new roadmap step `evals`, after `chat-quality`, before `production`.
 - 2026-10-10 (OAV): **temporary full logging** for OAV and close testers: prompts, outputs, his thumbs-down text, all saved.
 - 2026-10-10 (OAV): after the tester phase, feedback must respect the product's intimacy claims: enums by default, and full traces only from people who sign up to help improve lei. (opt-in; a consent of its own).
-- 2026-10-10 (OAV): one new tracing library allowed, monitored with Arize. Phase 1 needed none: Phoenix (Arize's open-source tracer) and hand-made OpenInference spans were already in the `trace` group. Open: Phoenix on this PC, or Arize AX (cloud, a new subprocessor in the US).
+- 2026-10-10 (OAV): one new tracing library allowed, monitored with Arize. Phase 1 needed none: Phoenix (Arize's open-source tracer) and hand-made OpenInference spans were already in the `trace` group. Phoenix on this PC, not Arize AX (OAV, 2026-10-10): nothing leaves the machine.
 - How that stays honest with today's rules ("the backend never stores or logs plaintext", consent v2 "we do not store it"):
   - Only in preview: a flag (`LEI_TRACE_CONTENT=1`) the backend honours only when it is not the production build. A boundary test fails if the production config or Docker image can set it.
   - The preview backend runs on OAV's PC, so traces go to a local Phoenix there. Nothing new leaves the machine; no new subprocessor.
-  - Testers are told in writing before they use it (a preview-only notice). This is not consent v2; real users never see this mode.
+  - Testers: consent v2 ("we do not store it") is not true for them in `--trace` mode. OAV accepts this for the tester phase only; it is a high-priority item in `compliance.md`. Real users never see this mode.
   - Content traces are deleted at the end of the tester phase. The date goes in this plan.
 - After the tester phase: production feedback is enums by default (thumbs + reason chip, no text, no output); full traces only for users who opt in to help improve lei.
 
@@ -37,8 +37,9 @@ Control what the two agents write and how they behave, with real use from OAV an
 - [x] OAV: after testers, enums by default plus an opt-in for full traces.
 - [x] Phase 1 (2026-10-10). `lei/trace.py`: off unless `LEI_TRACE_CONTENT=1` and the `trace` group is installed; a flag without the group stops startup. Root CHAIN span per request; `floor`, `swap` (the pseudonymized request; never the table), one LLM span per model call (`TracingClient`, moved from `lei.evals`), `lint`. `node scripts/preview.mjs --trace` starts Phoenix at http://localhost:6006. Tests: production cannot trace (Dockerfile `--no-dev`, no `default-groups`, no flag in fly.toml), off by default, one root with the steps under it. Smoke against a live Phoenix: 5 spans, her real name only in the root output.
   - Not yet: `session.id` for Know Her threads. It needs the web to send a session id (a wire change), so it goes with phase 2.
-- [ ] OAV: Phoenix local or Arize AX cloud.
-- [ ] Testers told in writing before the first `--trace` run.
+- [x] OAV: Phoenix on this PC.
+- [x] Testers' notice: OAV accepts that consent v2 is not true for testers in `--trace` mode during this phase; tracked as a high-priority item in `compliance.md`.
+- After phase 2: the chat lint rules (`chat-quality.md`).
 - [ ] Phase 2.
 - [ ] Phase 3.
 - [ ] Phase 4 (gates `soft-launch`).
