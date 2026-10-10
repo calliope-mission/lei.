@@ -1,7 +1,7 @@
 ---
 status: active
 step: chat-quality
-next: re-run the chat eval (~$2) to see the judge with the constructive-question rule
+next: lint the three recurring patterns (bare-state opener, decoding her words, chronology question); test on cached lines first (free)
 ---
 # Chat quality and floor recall
 
@@ -21,7 +21,11 @@ Chat is the surface she is most likely to read over his shoulder. It gates the s
 - [ ] Measure the run-to-run band at 24 fixtures (~$5.70) only if a score near 20/24 needs reading.
 - [ ] Open coding: read Phoenix traces, mark verdicts, derive failure categories from the notes.
 - [x] Shoulder cluster, rule decided (OAV, 2026-10-10): asking about her is fine when it helps him notice or know her; a record (times, patterns, cross-checks, how bad she is) fails. Added to the chat judge in es/en/it (`judges.py` `surface_chat`) and `spec-voice.md`. The chat prompt already says the same ("lands on him or on what he noticed, never a report on her habits"), so no prompt prose added.
-- [ ] Re-run the chat eval (~$2): which of the 5 closing questions still fail, and is the gate's hard part closer?
+- [x] Re-run (2026-10-10, new judge rule): 54 of 72 (ES 17, EN 19, IT 18); hard fails 13 (ES 7, EN 2, IT 4). Within noise of 62, so the rule did not "fix" the score; it moved what fails. Noticing questions now pass ("What does she do with the first ten minutes when she walks in?" failed only on attribution). Three patterns carry most hard fails, and all three were in the 2026-10-09 run too:
+  - Bare-state opener about her: "Semana de llegar vacía / reventada, entonces", "Se torna distrutta". Attribution or shoulder.
+  - Decoding her words as fact: "Un 'ya veremos' no es un no, es…", "'We'll see' isn't a no, it's…". Attribution.
+  - Chronology or cause questions: "¿Desde cuándo lo notas, y qué pasó justo antes?", "¿un día más o toda la semana?", "più stanca o più di corsa?". Shoulder (a record).
+- [ ] Lint those three (es/en/it), tested on the cached failing lines first; then one paid run.
 - [ ] Floor recall ~60% on paraphrases; coercion weakest. Bank a batch from every live run.
 
 ## Lessons (do not relearn them)
