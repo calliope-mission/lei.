@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
 import { markShown, pick } from '@lei/core/rotation';
 import { TRACE_FEEDBACK, cycleContextOf, errorKey, feedback, generate, personalContextOf, rate, type AiResult } from '../api';
@@ -11,6 +11,7 @@ import { AiChip, Chip } from '../ui/Chip';
 import { Dial } from '../ui/Dial';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
+import { Thumbs, type Rating } from '../ui/Thumbs';
 import { RATING_CAP } from '../vault/vault';
 import { ensureConsent } from './Consent';
 
@@ -287,68 +288,22 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
  */
 function Rate({ lang, tip, trace }: { lang: Lang; tip: string; trace?: string | undefined }) {
   const { update } = useVault();
-  const [given, setGiven] = useState<'up' | 'down' | null>(null);
-  const [reason, setReason] = useState('');
-  const [sent, setSent] = useState(false);
+  // One stored rating per tip: changing his mind replaces it, taking it back removes it.
+  // A removed id is tombstoned for sync, so the next thumb gets a fresh one.
+  const id = useRef(crypto.randomUUID());
 
-  const keep = (rating: 'up' | 'down', why?: string) =>
-    update((prev) => ({
-      ...prev,
-      ratings: [...prev.ratings, { id: crypto.randomUUID(), at: new Date().toISOString(), rating, tip, ...(why ? { reason: why } : {}) }].slice(-RATING_CAP),
-    }));
-
-  const give = (rating: 'up' | 'down') => {
-    setGiven(rating);
-    void rate(rating);
-    if (rating === 'up') {
-      if (trace) void feedback(trace, 'up');
-      keep('up');
-      setSent(true);
-    }
+  const onRate = (rating: Rating, why?: string) => {
+    // The thumb alone, once per press; Send only adds his words, which stay here.
+    if (rating && why === undefined) void rate(rating);
+    if (trace) void feedback(trace, rating ?? 'none', why);
+    const mine = id.current;
+    if (!rating) id.current = crypto.randomUUID();
+    update((prev) => {
+      const ratings = prev.ratings.filter((r) => r.id !== mine);
+      if (!rating) return { ...prev, ratings, deleted: [...prev.deleted, mine] };
+      return { ...prev, ratings: [...ratings, { id: mine, at: new Date().toISOString(), rating, tip, ...(why ? { reason: why } : {}) }].slice(-RATING_CAP) };
+    });
   };
 
-  if (sent) {
-    return (
-      <p className="mono muted small" role="status" data-testid="rate-done">
-        {t(lang, 'today.rateThanks')}
-      </p>
-    );
-  }
-
-  return (
-    <div data-testid="rate">
-      {given === null ? (
-        <div className="row">
-          <Pill variant="ghost" testId="rate-up" onClick={() => give('up')}>
-            {t(lang, 'actions.rateUp')}
-          </Pill>
-          <Pill variant="ghost" testId="rate-down" onClick={() => give('down')}>
-            {t(lang, 'actions.rateDown')}
-          </Pill>
-        </div>
-      ) : (
-        <div className="composer">
-          <textarea
-            rows={2}
-            maxLength={500}
-            placeholder={t(lang, 'today.rateWhy')}
-            aria-label={t(lang, 'today.rateWhy')}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <Pill
-            testId="rate-send"
-            onClick={() => {
-              keep('down', reason.trim().slice(0, 500) || undefined);
-              if (trace) void feedback(trace, 'down', reason.trim() || undefined);
-              setSent(true);
-            }}
-          >
-            {t(lang, 'actions.send')}
-          </Pill>
-        </div>
-      )}
-      {given === 'down' && <p className="plain muted small">{t(lang, TRACE_FEEDBACK ? 'today.rateShared' : 'today.rateLocal')}</p>}
-    </div>
-  );
+  return <Thumbs lang={lang} testId="rate" note={t(lang, TRACE_FEEDBACK ? 'today.rateShared' : 'today.rateLocal')} onRate={onRate} />;
 }

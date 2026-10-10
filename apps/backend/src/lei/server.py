@@ -129,7 +129,7 @@ def _valid_feedback(data: object) -> bool:
         isinstance(trace, str)
         and len(trace) == 16
         and all(c in "0123456789abcdef" for c in trace)
-        and data.get("rating") in ("up", "down")
+        and data.get("rating") in ("up", "down", "none")
         and (reason is None or (isinstance(reason, str) and len(reason) <= 500))
     )
 

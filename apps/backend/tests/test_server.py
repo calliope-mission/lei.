@@ -183,6 +183,7 @@ def test_feedback_shape() -> None:
     good = {"trace": "0123456789abcdef", "rating": "down", "reason": "too long"}
     assert _valid_feedback(good)
     assert _valid_feedback({"trace": "0123456789abcdef", "rating": "up"})
+    assert _valid_feedback({"trace": "0123456789abcdef", "rating": "none"})  # taken back
     assert not _valid_feedback({**good, "extra": 1})
     assert not _valid_feedback({**good, "rating": "meh"})
     assert not _valid_feedback({**good, "trace": "../../etc"})

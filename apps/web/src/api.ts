@@ -145,7 +145,7 @@ export async function rate(rating: 'up' | 'down'): Promise<void> {
  */
 export const TRACE_FEEDBACK = import.meta.env['VITE_TRACE_FEEDBACK'] === '1';
 
-export async function feedback(trace: string, rating: 'up' | 'down', reason?: string): Promise<void> {
+export async function feedback(trace: string, rating: 'up' | 'down' | 'none', reason?: string): Promise<void> {
   const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
   if (!TRACE_FEEDBACK || !gateway) return;
   const session = await getSession();

@@ -8,6 +8,7 @@ import type { Category, Observation, Turn } from '../vault/vault';
 import { AiChip } from '../ui/Chip';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
+import { Thumbs } from '../ui/Thumbs';
 import { ensureConsent } from './Consent';
 
 const HISTORY = 8;
@@ -194,54 +195,5 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
  * down his words, pinned on that turn's trace. Nothing goes in the vault.
  */
 function TurnRate({ lang, trace }: { lang: Lang; trace: string }) {
-  const [given, setGiven] = useState<'up' | 'down' | null>(null);
-  const [reason, setReason] = useState('');
-  const [sent, setSent] = useState(false);
-
-  if (sent) {
-    return (
-      <p className="mono muted small" role="status" data-testid="turn-rate-done">
-        {t(lang, 'today.rateThanks')}
-      </p>
-    );
-  }
-  if (given === 'down') {
-    return (
-      <div className="composer" data-testid="turn-rate">
-        <textarea
-          rows={2}
-          maxLength={500}
-          placeholder={t(lang, 'today.rateWhy')}
-          aria-label={t(lang, 'today.rateWhy')}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-        <Pill
-          onClick={() => {
-            void feedback(trace, 'down', reason.trim() || undefined);
-            setSent(true);
-          }}
-        >
-          {t(lang, 'actions.send')}
-        </Pill>
-        <p className="plain muted small">{t(lang, 'today.rateShared')}</p>
-      </div>
-    );
-  }
-  return (
-    <div className="row" data-testid="turn-rate">
-      <Pill
-        variant="ghost"
-        onClick={() => {
-          void feedback(trace, 'up');
-          setSent(true);
-        }}
-      >
-        {t(lang, 'actions.rateUp')}
-      </Pill>
-      <Pill variant="ghost" onClick={() => setGiven('down')}>
-        {t(lang, 'actions.rateDown')}
-      </Pill>
-    </div>
-  );
+  return <Thumbs lang={lang} testId="turn-rate" note={t(lang, 'today.rateShared')} onRate={(rating, why) => void feedback(trace, rating ?? 'none', why)} />;
 }

@@ -57,7 +57,8 @@ def span_id() -> str | None:
 
 
 def annotate(span: str, rating: str, reason: str | None) -> None:
-    """His thumb on that request's trace, as a human annotation in Phoenix."""
+    """His thumb on that request's trace, as a human annotation in Phoenix.
+    Same name on the same span updates it: "none" is a thumb taken back."""
     from phoenix.client import Client
 
     Client().spans.add_span_annotation(
@@ -65,7 +66,7 @@ def annotate(span: str, rating: str, reason: str | None) -> None:
         annotation_name="thumbs",
         annotator_kind="HUMAN",
         label=rating,
-        score=1.0 if rating == "up" else 0.0,
+        score={"up": 1.0, "down": 0.0}.get(rating),
         explanation=reason,
     )
 
