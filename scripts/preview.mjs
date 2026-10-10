@@ -9,6 +9,9 @@
  *
  *   supabase start            (first, if not running)
  *   node scripts/preview.mjs
+ *   node scripts/preview.mjs --trace   content traces to a local Phoenix,
+ *                                      http://localhost:6006 (docs/plans/evals.md).
+ *                                      Tell testers before you use it.
  *
  * Do not run `npm run dev` at the same time: both want :8787 and :8081.
  */
@@ -22,13 +25,14 @@ const PROJECT = 'lei';
 const BRANCH = 'preview';
 const ORIGIN = process.env.PREVIEW_ORIGIN ?? `https://${BRANCH}.lei-3vv.pages.dev`;
 const win = process.platform === 'win32';
+const TRACE = process.argv.includes('--trace');
 // Fixed hostnames, routed by scripts/preview-tunnel.yml.
 const gateway = 'https://preview-api.leiapp.app';
 const supabase = 'https://preview-auth.leiapp.app';
 
 const children = [];
-function run(name, cmd, args, cwd, onLine) {
-  const child = spawn(cmd, args, { cwd, shell: win, env: process.env });
+function run(name, cmd, args, cwd, env = process.env) {
+  const child = spawn(cmd, args, { cwd, shell: win, env });
   children.push(child);
   const pipe = (stream) => {
     let buf = '';
@@ -38,7 +42,6 @@ function run(name, cmd, args, cwd, onLine) {
       buf = lines.pop();
       for (const line of lines) {
         console.log(`[${name}] ${line}`);
-        onLine?.(line);
       }
     });
   };
@@ -61,7 +64,13 @@ function stopAll() {
 process.on('SIGINT', stopAll);
 
 try {
-  run('backend', 'uv', ['run', 'python', '-m', 'lei.main'], join(ROOT, 'apps', 'backend'));
+  const backend = join(ROOT, 'apps', 'backend');
+  if (TRACE) {
+    run('phoenix', 'uv', ['run', '--group', 'trace', 'phoenix', 'serve'], backend);
+    run('backend', 'uv', ['run', '--group', 'trace', 'python', '-m', 'lei.main'], backend, { ...process.env, LEI_TRACE_CONTENT: '1' });
+  } else {
+    run('backend', 'uv', ['run', 'python', '-m', 'lei.main'], backend);
+  }
   run('gateway', 'npx', ['wrangler', 'dev', '--local', '--port', '8787', '--var', `ALLOWED_ORIGIN:${ORIGIN}`], join(ROOT, 'apps', 'gateway'));
   run('tunnel', 'cloudflared', ['tunnel', '--no-autoupdate', '--config', join(ROOT, 'scripts', 'preview-tunnel.yml'), 'run'], ROOT);
 
@@ -81,7 +90,7 @@ try {
     stdio: 'inherit',
     shell: win,
   });
-  console.log(`\nlive: ${ORIGIN}\nCtrl+C stops the backend, gateway and tunnels.`);
+  console.log(`\nlive: ${ORIGIN}${TRACE ? '\ntraces: http://localhost:6006' : ''}\nCtrl+C stops the backend, gateway and tunnels.`);
 } catch (e) {
   console.error(String(e));
   stopAll();

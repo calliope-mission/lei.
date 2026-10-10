@@ -22,14 +22,19 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from lei.model import ModelClient, ModelResult
-from lei.prompts import PromptSpec
+from lei.trace import TracingClient
+
+__all__ = ["TracingClient", "case", "start"]
 
 
 def start(project: str) -> Any:
     """Register the Phoenix exporter; returns the provider, to flush at the end."""
     from phoenix.otel import register
 
+    from lei import trace
+
+    # The pipeline's own spans (floor, swap, lint) nest under each fixture too.
+    trace.enable()
     return register(project_name=project, batch=True, verbose=False)
 
 
@@ -37,32 +42,6 @@ def _tracer() -> Any:
     from opentelemetry import trace
 
     return trace.get_tracer("lei.evals")
-
-
-class TracingClient:
-    """One LLM span per model call. Nests under whatever span is current."""
-
-    def __init__(self, inner: ModelClient) -> None:
-        self._inner = inner
-
-    def complete(self, spec: PromptSpec, *, repair_note: str | None = None) -> ModelResult:
-        messages = [("system", spec.system), ("user", spec.user)]
-        if repair_note:
-            messages.append(("repair", repair_note))
-        with _tracer().start_as_current_span(spec.kind) as span:
-            span.set_attribute("openinference.span.kind", "LLM")
-            span.set_attribute("llm.model_name", spec.model)
-            for i, (role, content) in enumerate(messages):
-                span.set_attribute(f"llm.input_messages.{i}.message.role", role)
-                span.set_attribute(f"llm.input_messages.{i}.message.content", content)
-            span.set_attribute("input.value", spec.user)
-            result = self._inner.complete(spec, repair_note=repair_note)
-            span.set_attribute("output.value", result.text or f"[{result.stop_reason}]")
-            span.set_attribute("llm.output_messages.0.message.role", "assistant")
-            span.set_attribute("llm.output_messages.0.message.content", result.text or "")
-            span.set_attribute("llm.token_count.prompt", result.usage.input_tokens)
-            span.set_attribute("llm.token_count.completion", result.usage.output_tokens)
-            return result
 
 
 @contextmanager

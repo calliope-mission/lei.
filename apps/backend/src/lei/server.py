@@ -22,6 +22,8 @@ from .pseudo import warm
 from .schemas import parse_request
 from .settings import Settings
 from .telemetry import emit_stdout
+from .trace import TracingClient
+from .trace import start as start_tracing
 
 # Bounds the portrait plus history. Generous, not unbounded.
 BODY_LIMIT = 64 * 1024
@@ -39,6 +41,8 @@ def create_app(settings: Settings, client: ModelClient | None = None) -> FastAPI
     token = settings.internal_token.encode()
     if client is None:
         client = AnthropicClient() if os.environ.get("ANTHROPIC_API_KEY") else _Unconfigured()
+    if start_tracing():
+        client = TracingClient(client)
     # Load the NER models now, not on the first request (several seconds).
     warm()
 

@@ -40,7 +40,7 @@
 
 | file | status | next |
 |---|---|---|
-| `docs/plans/evals.md` | todo | OAV reads this plan; then build phase 1 (preview content tracing, behind a flag production refuses) |
+| `docs/plans/evals.md` | active | phase 2: thumbs up/down with "what was wrong?", attached to the trace; testers told before `--trace` is used |
 
 ### production
 

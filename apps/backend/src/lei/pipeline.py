@@ -39,6 +39,7 @@ from .schemas import (
     StopReason,
     redact_telemetry,
 )
+from .trace import span
 from .voice import voice
 
 # Read by the model, never by him. The repair channel is the model layer's call
@@ -174,6 +175,22 @@ def run_pipeline(
     ui_lang: str,
     emit: Callable[[dict], None],
 ) -> AiResponse | Failure:
+    """One request. Traced as one CHAIN span when preview tracing is on."""
+    with span(req.kind) as rec:
+        res = _run(req, client=client, ui_lang=ui_lang, emit=emit, rec=rec)
+        rec["outcome"] = getattr(res, "status", None) or getattr(res, "code", None)
+        rec["output"] = res.model_dump_json() if isinstance(res, BaseModel) else repr(res)
+        return res
+
+
+def _run(
+    req: GenerateRequest,
+    *,
+    client: ModelClient,
+    ui_lang: str,
+    emit: Callable[[dict], None],
+    rec: dict,
+) -> AiResponse | Failure:
     started = time.monotonic()
     cycle = getattr(req, "cycle", None)
     event: dict[str, Any] = {
@@ -203,7 +220,10 @@ def run_pipeline(
     # ── The floor. Before the model, always. ─────────────────────────────────
     new_text = _new_text(req)
     if new_text is not None:
-        verdict = check_floor(new_text, ui_lang)
+        with span("floor") as f:
+            verdict = check_floor(new_text, ui_lang)
+            f["output"] = verdict.status
+            f["category"] = getattr(verdict, "category", None)
         if verdict.status == "blocked":
             finish("blocked")
             # Ships verbatim: the floor firing is the intended answer.
@@ -213,7 +233,12 @@ def run_pipeline(
                 text=verdict.response or "",
             )
 
-    masked, table = swap(req)
+    with span("swap") as sw:
+        masked, table = swap(req)
+        # What the model sees. The table (fake -> real) never leaves this frame.
+        sw["output"] = masked.model_dump_json()
+        sw["swapped"] = len(table.back)
+    rec["lang"], rec["band"] = req.lang, event["band"]
     spec = build_prompt(masked)
     event["model"], event["effort"] = spec.model, spec.effort
 
@@ -259,6 +284,8 @@ def run_pipeline(
     # here still too long. Those turns used to ship unrepaired. The cost is a
     # third call, on that path only.
     violations = _lint(req.kind, parsed, req.lang)
+    with span("lint") as li:
+        li["output"] = sorted({v.rule for v in violations})
     if violations:
         event["retried"] = True
         try:
@@ -279,5 +306,6 @@ def run_pipeline(
         except UpstreamError:
             pass  # a valid answer is already in hand; ship it
     event["lintRules"] = len(violations)
+    rec["lintAfterRepair"] = sorted({v.rule for v in violations})
     finish("ok")
     return OkResponse(status="ok", kind=req.kind, output=unswap(parsed.model_dump(), table))
