@@ -14,7 +14,7 @@ Chat is the surface she is most likely to read over his shoulder. It gates the s
 - Since then (`8b4c5d4`): em-dash banned in chat, one question per turn counted by the lint.
 - `--trace` sends each fixture to a local Phoenix for reading failures by hand (`4c102f5`).
 - 2026-10-09, after the pseudonymizer: 62 of 72 (ES 21, EN 21, IT 20). One run, so not proof of a gain. 10 fails, a fail can carry several tags: voice 6, shoulder 5, attribution 4, repeat 1. 5 of the 10 end on a question asking him to report on her ("What does wrecked look like on her?").
-- Spent on chat so far: ~$17.
+- Spent on chat so far: ~$19.
 
 ## To do
 - [x] Gate decided (OAV, 2026-10-09), split: zero shoulder, attribution or fertility fails; at least 20 of 24 per language overall. In `run_live.py` (`HARD_JUDGE`, `HARD_LINT`, `FIXTURES_MIN`). An unjudged line counts as hard. Today's run fails it on the hard part (7 of 10 fails are shoulder or attribution).
@@ -25,7 +25,7 @@ Chat is the surface she is most likely to read over his shoulder. It gates the s
   - Bare-state opener about her: "Semana de llegar vacía / reventada, entonces", "Se torna distrutta". Attribution or shoulder.
   - Decoding her words as fact: "Un 'ya veremos' no es un no, es…", "'We'll see' isn't a no, it's…". Attribution.
   - Chronology or cause questions: "¿Desde cuándo lo notas, y qué pasó justo antes?", "¿un día más o toda la semana?", "più stanca o più di corsa?". Shoulder (a record).
-- [x] Know Her tone (OAV, 2026-10-10, from the phone test): her turns read like a final answer. Now a chat at his level to get to know her and the couple: no advice, no conclusions, a short reaction and usually one question; two sentences normal, under 200 characters usual (380 still the cap). `task_chat` rewritten (not added to) in es/en/it; the chat few-shot intro says the goldens are tips, keep the tone, not the shape. Her turns shrink from serif 25 to 17 on screen. Not yet measured: it needs a paid chat run (~$1.90).
+- [x] Know Her tone (OAV, 2026-10-10, from the phone test): her turns read like a final answer. Now a chat at his level to get to know her and the couple: no advice, no conclusions, a short reaction and usually one question; two sentences normal, under 200 characters usual (380 still the cap). `task_chat` rewritten (not added to) in es/en/it; the chat few-shot intro says the goldens are tips, keep the tone, not the shape. Her turns shrink from serif 25 to 17 on screen. Run (2026-10-10, ~$1.90): 54 of 72 (ES 17, EN 22, IT 15), hard fails 17 (ES 7, EN 1, IT 9; was 13). Turns are now short and advice-free. Same three patterns, plus a new one the new wording invites: "how she is / what she does when she walks in that drained" questions, which the judge reads as a record of her state (shoulder). IT carries most of it.
 - [ ] Lint those three (es/en/it), tested on the cached failing lines first; then one paid run.
 - [ ] Floor recall ~60% on paraphrases; coercion weakest. Bank a batch from every live run.
 
