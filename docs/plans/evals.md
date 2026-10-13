@@ -1,7 +1,7 @@
 ---
 status: active
 step: evals
-next: phase 2b: thumbs on chat turns and Know Her turns, and a session id so a conversation is one thread
+next: OAV's manual review: export traces to CSV, annotate in Excel, import back into Phoenix
 ---
 # Evals layer: traces, feedback, regression
 
@@ -22,6 +22,10 @@ Control what the two agents write and how they behave, with real use from OAV an
   - The preview backend runs on OAV's PC, so traces go to a local Phoenix there. Nothing new leaves the machine; no new subprocessor.
   - Testers: consent v2 ("we do not store it") is not true for them in `--trace` mode. OAV accepts this for the tester phase only; it is a high-priority item in `compliance.md`. Real users never see this mode.
   - Content traces are deleted at the end of the tester phase. The date goes in this plan.
+- 2026-10-13 (OAV): manual review of both agents (Today's tips, Know Her) on leiapp.app. Phoenix self-hosted on this PC, Excel to annotate:
+  - leiapp.app runs with `--trace` while OAV tests (this reverses "no `--trace` on the public domain" for that period). Anyone else with the link is traced too; off again before testers or real users.
+  - CSV, not .xlsx: no new library. Excel's list separator is read from Windows, so a double-click opens it in columns.
+  - His verdicts go back into Phoenix as a HUMAN annotation `review`, next to `thumbs`, and feed phase 3.
 - After the tester phase: production feedback is enums by default (thumbs + reason chip, no text, no output); full traces only for users who opt in to help improve lei.
 
 ## Phases
@@ -44,6 +48,9 @@ Control what the two agents write and how they behave, with real use from OAV an
 - [ ] Phase 2b: thumbs on chat and Know Her turns; `session.id` for threads (a wire change).
   - Built (`4356366`). Phone test (OAV, 2026-10-10): the box was squeezed by the note line in the same flex row. Now one `Thumbs` component for the tip and Know Her: the pressed thumb stays pressed; pressing it again takes it back (`rating: none`, which overwrites the Phoenix annotation, same name on the same span); the other one switches; closing the box keeps his text. On the tip a taken-back thumb leaves the vault (tombstoned for sync).
   - Know Her thumbs without `--trace` (OAV, 2026-10-13): leiapp.app runs without tracing, so her lines had no thumbs. Now every line has them, stored in the vault like a tip's (`surface: 'chat'`), kept out of the `/v1/rate` tip count, and still sent to the trace when there is one.
+- [ ] Manual review round trip (OAV, 2026-10-13): `python -m lei.evals.review export` writes the traces (tip, chat, extract) with his thumbs to a CSV in `~/lei-reviews/`, outside the repo; he fills `verdict` (good/ok/bad), `problem`, `note` in Excel; `review import <file>` attaches them in Phoenix. Re-export keeps earlier verdicts.
+  - Built (2026-10-13, `lei/evals/review.py`, `tests/test_review.py`). Live: 18 stored traces exported; an Excel-style `;` cp1252 file imported into `lei-smoke` and read back.
+  - Found: `localhost:6006` is the `laiive-phoenix` Docker container of another project; `lei-preview` traces have been landing there, and `preview.mjs --trace`'s own Phoenix cannot bind its ports. Works, but lei's traces live in another project's container.
 - [ ] Reason chips (too long, wrong tone, not her, felt like tracking, wrong fact): copy through the voice first.
 - [ ] Phase 3.
 - [ ] Phase 4 (gates `soft-launch`).
