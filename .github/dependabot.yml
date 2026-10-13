@@ -1,0 +1,21 @@
+# Security updates only (limit 0 turns off routine version bumps); the ignore
+# rules apply to security updates too.
+# vitest majors are skipped: @cloudflare/vitest-plugin decides which vitest the
+# gateway tests can run on (CLAUDE.md Decisions). Move by hand when it supports the next one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: vitest
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: uv
+    directory: /apps/backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
