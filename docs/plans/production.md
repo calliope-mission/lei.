@@ -26,6 +26,6 @@ Every item below costs money or a signature, so OAV starts it.
 - [ ] Wire deploy secrets; `deploy.yml` fires on `main` only. First real CI run on GitHub.
 - [ ] Spend caps: daily caps (anon 8, account 30, global 1,500) and the Anthropic Console cap.
 - [ ] Decide where privacy and terms are published, then wire their two Settings links.
-- [ ] Security: GitHub Dependabot reports 43 alerts on `main` (3 critical, 12 high, 21 moderate, 7 low), 2026-10-13. Triage before real users.
+- [ ] Security: GitHub Dependabot reports 30 alerts on `main` (0 critical, 10 high, 14 moderate, 6 low) after the 2026-10-13 updates and the vitest 5 move (was 43). Triage before real users.
 - [ ] A second phone with a Google-linked account needs `signInWithOAuth` (`ponytail:` marker in `account.ts`).
 - [x] The `her.` quarry on `main`: kept in history under the release merge, tagged `her-final` (OAV, 2026-10-13).
