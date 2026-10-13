@@ -57,7 +57,7 @@ NOTES = [
         "span_id": TIP,
         "name": "review",
         "result": {"label": "good", "explanation": "sí"},
-        "metadata": {"problem": "length"},
+        "metadata": {"problem": ["too long", "gives advice"]},
     },
 ]
 
@@ -67,7 +67,7 @@ def test_rows_are_the_reviewed_kinds_oldest_first_with_his_words_and_thumbs():
     assert [r["kind"] for r in rows] == ["tip", "chat"]
     tip, chat = rows
     assert tip["reply"] == "La playlist\nPonla bajito."
-    assert (tip["verdict"], tip["problem"], tip["note"]) == ("good", "length", "sí")
+    assert (tip["verdict"], tip["problem"], tip["note"]) == ("good", "too long, gives advice", "sí")
     assert chat["he_said"] == "Toma té, nunca café."
     assert chat["reply"] == "¿Y tú cómo lo notas?"
     assert (chat["thumb"], chat["his_reason"], chat["session"]) == (
@@ -96,7 +96,7 @@ def test_csv_round_trip_keeps_accents_newlines_and_ids(tmp_path, sep):
 def test_excel_plain_csv_save_in_the_windows_code_page_still_reads(tmp_path):
     path = tmp_path / "r.csv"
     path.write_bytes(
-        "trace;verdict;problem;note\nt-1234567890123456;bad;tono;demasiado técnico\n".encode(
+        "trace;verdict;problem;note\nt-1234567890123456;bad;wrong tone;demasiado técnico\n".encode(
             "cp1252"
         )
     )
@@ -105,7 +105,12 @@ def test_excel_plain_csv_save_in_the_windows_code_page_still_reads(tmp_path):
 
 def test_annotation_from_an_edited_row():
     ann = annotation_for(
-        {"trace": f"t-{TIP}", "verdict": " Bad ", "problem": "advice", "note": "le dice qué hacer"}
+        {
+            "trace": f"t-{TIP}",
+            "verdict": " Bad ",
+            "problem": "Gives advice; too long",
+            "note": "le dice",
+        }
     )
     assert ann == {
         "span_id": TIP,
@@ -113,8 +118,8 @@ def test_annotation_from_an_edited_row():
         "annotator_kind": "HUMAN",
         "label": "bad",
         "score": 0.0,
-        "explanation": "le dice qué hacer",
-        "metadata": {"problem": "advice"},
+        "explanation": "le dice",
+        "metadata": {"problem": ["too long", "gives advice"]},
     }
 
 
@@ -122,5 +127,7 @@ def test_a_blank_row_sends_nothing_and_a_bad_verdict_stops():
     assert annotation_for({"trace": f"t-{TIP}", "verdict": "", "problem": "", "note": ""}) is None
     with pytest.raises(ValueError, match="good, ok or bad"):
         annotation_for({"trace": f"t-{TIP}", "verdict": "meh"})
+    with pytest.raises(ValueError, match="'boring': use too long"):
+        annotation_for({"trace": f"t-{TIP}", "problem": "too long, boring"})
     with pytest.raises(ValueError, match="span id"):
         annotation_for({"trace": "1.23457E+15", "verdict": "ok"})

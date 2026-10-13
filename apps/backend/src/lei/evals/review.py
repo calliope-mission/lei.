@@ -29,6 +29,18 @@ from typing import Any
 PROJECT = "lei-preview"
 KINDS = ("tip", "chat", "extract")
 VERDICTS = {"good": 1.0, "ok": 0.5, "bad": 0.0}
+# The fixed list for ``problem`` (OAV, 2026-10-13), so the reviews can be
+# counted. One cell may hold several, separated by commas.
+PROBLEMS = (
+    "too long",
+    "wrong tone",
+    "gives advice",
+    "not her",
+    "feels like tracking",
+    "wrong fact",
+    "grammar",
+    "other",
+)
 COLUMNS = [
     "trace",
     "time",
@@ -86,6 +98,19 @@ def _he_said(kind: str, swap_output: str | None) -> str:
     return ""
 
 
+def _joined(problem: list[str] | str | None) -> str:
+    return ", ".join(problem) if isinstance(problem, list) else (problem or "")
+
+
+def problems_in(cell: str) -> list[str]:
+    """The cell's problems, in list order. Raises ValueError on one off the list."""
+    given = [p.strip().lower() for p in cell.replace(";", ",").replace("/", ",").split(",")]
+    given = [p for p in given if p]
+    if wrong := [p for p in given if p not in PROBLEMS]:
+        raise ValueError(f"problem {', '.join(wrong)!r}: use {', '.join(PROBLEMS)}")
+    return [p for p in PROBLEMS if p in given]
+
+
 def rows_from(spans: list[dict], annotations: list[dict]) -> list[dict[str, str]]:
     """One row per root span of a reviewed kind, oldest first."""
     swaps = {
@@ -117,7 +142,7 @@ def rows_from(spans: list[dict], annotations: list[dict]) -> list[dict[str, str]
                 "thumb": "" if thumb.get("label") in (None, "none") else thumb["label"],
                 "his_reason": thumb.get("explanation") or "",
                 "verdict": result.get("label") or "",
-                "problem": (review.get("metadata") or {}).get("problem", ""),
+                "problem": _joined((review.get("metadata") or {}).get("problem")),
                 "note": result.get("explanation") or "",
             }
         )
@@ -161,9 +186,10 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 def annotation_for(row: dict[str, str]) -> dict[str, Any] | None:
     """The ``review`` annotation for one edited row; None if he left it blank.
-    Raises ValueError on a verdict that is not good / ok / bad."""
+    Raises ValueError on a verdict that is not good / ok / bad, or a problem
+    off the fixed list."""
     verdict = (row.get("verdict") or "").strip().lower()
-    problem = (row.get("problem") or "").strip()
+    problem = problems_in(row.get("problem") or "")
     note = (row.get("note") or "").strip()
     if not (verdict or problem or note):
         return None
@@ -215,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         write_csv(rows, out, list_separator())
         print(f"{len(rows)} rows -> {out}")
         print("Fill verdict (good / ok / bad), problem and note; save as CSV; then run import.")
+        print(f"problem, one or more separated by commas: {', '.join(PROBLEMS)}")
         return 0
 
     rows = read_csv(a.file)

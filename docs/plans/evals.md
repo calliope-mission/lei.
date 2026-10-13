@@ -51,6 +51,7 @@ Control what the two agents write and how they behave, with real use from OAV an
 - [ ] Manual review round trip (OAV, 2026-10-13): `python -m lei.evals.review export` writes the traces (tip, chat, extract) with his thumbs to a CSV in `~/lei-reviews/`, outside the repo; he fills `verdict` (good/ok/bad), `problem`, `note` in Excel; `review import <file>` attaches them in Phoenix. Re-export keeps earlier verdicts.
   - Built (2026-10-13, `lei/evals/review.py`, `tests/test_review.py`). Live: 18 stored traces exported; an Excel-style `;` cp1252 file imported into `lei-smoke` and read back.
   - Found: `localhost:6006` is the `laiive-phoenix` Docker container of another project; `lei-preview` traces have been landing there, and `preview.mjs --trace`'s own Phoenix cannot bind its ports. Works, but lei's traces live in another project's container.
+  - OAV (2026-10-13): one shared Phoenix is fine; lei keeps using `laiive-phoenix`. `problem` is a fixed list, several per cell: too long, wrong tone, gives advice, not her, feels like tracking, wrong fact, grammar, other. Import refuses anything else.
 - [ ] Reason chips (too long, wrong tone, not her, felt like tracking, wrong fact): copy through the voice first.
 - [ ] Phase 3.
 - [ ] Phase 4 (gates `soft-launch`).
