@@ -11,9 +11,10 @@ name: deploy
 # because a schema the code has not seen is safer than code the schema has not
 # seen.
 
+# Manual only until the Fly, Worker and Supabase secrets exist: until then a
+# push to main is a red run (docs/plans/production.md). Put `push: branches:
+# [main]` back with the secrets.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

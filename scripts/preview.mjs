@@ -22,7 +22,9 @@ import { repoRoot } from './lib/serve.mjs';
 
 const ROOT = repoRoot(import.meta.url);
 const PROJECT = 'lei';
-const BRANCH = 'preview';
+// PREVIEW_BRANCH=main PREVIEW_ORIGIN=https://leiapp.app serves the production domain from this PC
+// (docs/plans/production.md); the gateway allows one origin, so the preview URL loses the API meanwhile.
+const BRANCH = process.env.PREVIEW_BRANCH ?? 'preview';
 const ORIGIN = process.env.PREVIEW_ORIGIN ?? `https://${BRANCH}.lei-3vv.pages.dev`;
 const win = process.platform === 'win32';
 const TRACE = process.argv.includes('--trace');

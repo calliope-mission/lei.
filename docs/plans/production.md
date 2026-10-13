@@ -1,11 +1,21 @@
 ---
-status: todo
+status: active
 step: production
-next: OAV creates the Fly app (ams), Cloudflare Pages project and Worker, and a Resend account
+next: leiapp.app runs from this PC; next the Fly app, gateway Worker and cloud Supabase
 ---
 # Production (Phase 7)
 
-Nothing is deployed. Every item below costs money or a signature, so OAV starts it.
+Every item below costs money or a signature, so OAV starts it.
+
+## Web-only demo release (OAV, 2026-10-13)
+- OAV moved the release ahead of the roadmap order: the web app alone, as a demo.
+- `main` = a merge commit (`7dada57`) whose tree is exactly `develop`; the old `her.` history is its first parent, tagged `her-final`. No force-push.
+- Pages project `lei` is direct-upload, not Git-connected, and `main` is its production branch: deployed by hand with `wrangler pages deploy apps/web/dist --project-name=lei --branch=main`, live at https://lei-3vv.pages.dev.
+- Build it with `VITE_GATEWAY_URL= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build:web`: `apps/web/.env` holds the local URLs and leaks them into a plain build.
+- Without those settings, suggestions, Know Her and sync answer "not available"; the cycle screens work on the device.
+- `deploy.yml` is manual only (`workflow_dispatch`) until the secrets exist; a push to `main` made it a red run. Put `push: [main]` back with the secrets.
+- Until Fly and cloud Supabase (OAV, 2026-10-13): leiapp.app talks to this PC like the preview: `PREVIEW_BRANCH=main PREVIEW_ORIGIN=https://leiapp.app node scripts/preview.mjs`. The gateway allows one origin, so the preview URL has no API meanwhile. No `--trace` on the public domain.
+
 `fly auth whoami` works on this machine. `docs/runbooks.md` holds secrets, rotation and rollback.
 
 ## To do
@@ -16,5 +26,6 @@ Nothing is deployed. Every item below costs money or a signature, so OAV starts 
 - [ ] Wire deploy secrets; `deploy.yml` fires on `main` only. First real CI run on GitHub.
 - [ ] Spend caps: daily caps (anon 8, account 30, global 1,500) and the Anthropic Console cap.
 - [ ] Decide where privacy and terms are published, then wire their two Settings links.
+- [ ] Security: GitHub Dependabot reports 43 alerts on `main` (3 critical, 12 high, 21 moderate, 7 low), 2026-10-13. Triage before real users.
 - [ ] A second phone with a Google-linked account needs `signInWithOAuth` (`ponytail:` marker in `account.ts`).
-- [ ] Decide what happens to the `her.` quarry on `main` at the first release.
+- [x] The `her.` quarry on `main`: kept in history under the release merge, tagged `her-final` (OAV, 2026-10-13).
