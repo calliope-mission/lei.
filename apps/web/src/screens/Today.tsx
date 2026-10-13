@@ -285,8 +285,11 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
  *
  * On the preview with `--trace` his thumb and his words also go to that tip's
  * trace (`feedback`), and the line under the box says so instead.
+ *
+ * Know Her rates her lines with it too (`surface="chat"`): stored the same way,
+ * but kept out of the count, which is the tips' ratio.
  */
-function Rate({ lang, tip, trace }: { lang: Lang; tip: string; trace?: string | undefined }) {
+export function Rate({ lang, tip, trace, surface = 'tip', testId = 'rate' }: { lang: Lang; tip: string; trace?: string | undefined; surface?: 'tip' | 'chat'; testId?: string }) {
   const { update } = useVault();
   // One stored rating per tip: changing his mind replaces it, taking it back removes it.
   // A removed id is tombstoned for sync, so the next thumb gets a fresh one.
@@ -294,16 +297,16 @@ function Rate({ lang, tip, trace }: { lang: Lang; tip: string; trace?: string | 
 
   const onRate = (rating: Rating, why?: string) => {
     // The thumb alone, once per press; Send only adds his words, which stay here.
-    if (rating && why === undefined) void rate(rating);
+    if (rating && why === undefined && surface === 'tip') void rate(rating);
     if (trace) void feedback(trace, rating ?? 'none', why);
     const mine = id.current;
     if (!rating) id.current = crypto.randomUUID();
     update((prev) => {
       const ratings = prev.ratings.filter((r) => r.id !== mine);
       if (!rating) return { ...prev, ratings, deleted: [...prev.deleted, mine] };
-      return { ...prev, ratings: [...ratings, { id: mine, at: new Date().toISOString(), rating, tip, ...(why ? { reason: why } : {}) }].slice(-RATING_CAP) };
+      return { ...prev, ratings: [...ratings, { id: mine, at: new Date().toISOString(), rating, tip, ...(surface === 'chat' ? { surface } : {}), ...(why ? { reason: why } : {}) }].slice(-RATING_CAP) };
     });
   };
 
-  return <Thumbs lang={lang} testId="rate" note={t(lang, TRACE_FEEDBACK ? 'today.rateShared' : 'today.rateLocal')} onRate={onRate} />;
+  return <Thumbs lang={lang} testId={testId} note={t(lang, TRACE_FEEDBACK ? 'today.rateShared' : 'today.rateLocal')} onRate={onRate} />;
 }

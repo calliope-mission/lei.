@@ -23,7 +23,7 @@ export interface Turn {
 }
 
 /**
- * What he thought of a generated tip. His judgement of her, never hers: the
+ * What he thought of a generated tip or one of her Know Her lines. His judgement of her, never hers: the
  * reason is his own words about a line the app wrote, and it never leaves the
  * device — only the thumb itself is counted, and only as an enum.
  */
@@ -33,8 +33,10 @@ export interface Rating {
   readonly rating: 'up' | 'down';
   /** Only on a thumbs down, and only if he wrote one. ≤ 500. */
   readonly reason?: string;
-  /** The title of the tip he rated, so the list means something to him later. */
+  /** The title of the tip he rated, or her chat line, so the list means something to him later. */
   readonly tip: string;
+  /** Set on a Know Her line; absent on a tip, which is every rating stored before it. */
+  readonly surface?: 'chat';
 }
 
 export interface Consent {

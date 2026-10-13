@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toEpochDay, type IsoDate } from '@lei/core/cycle';
-import { TRACE_FEEDBACK, cycleContextOf, errorKey, feedback, generate, personalContextOf, type AiErrorCode } from '../api';
+import { cycleContextOf, errorKey, generate, personalContextOf, type AiErrorCode } from '../api';
 import { corpus, t, type Lang } from '../i18n';
 import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
@@ -8,8 +8,8 @@ import type { Category, Observation, Turn } from '../vault/vault';
 import { AiChip } from '../ui/Chip';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
-import { Thumbs } from '../ui/Thumbs';
 import { ensureConsent } from './Consent';
+import { Rate } from './Today';
 
 const HISTORY = 8;
 /** The literal the skip button sends; `extract` answers it with `closeTopic`. */
@@ -133,7 +133,7 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
               <p className="turn her voice" data-testid="chat-turn" data-role="her">
                 {x.text} <AiChip lang={lang} />
               </p>
-              {TRACE_FEEDBACK && traces[x.id] && <TurnRate lang={lang} trace={traces[x.id] as string} />}
+              <Rate lang={lang} tip={x.text} trace={traces[x.id]} surface="chat" testId="turn-rate" />
             </div>
           ) : (
             <p key={x.id} className="turn him plain" data-testid="chat-turn" data-role="him">
@@ -190,10 +190,3 @@ export function KnowHer({ lang, today }: { lang: Lang; today: IsoDate }) {
   );
 }
 
-/**
- * Preview with `--trace` only: his thumb on one of her turns, and on a thumbs
- * down his words, pinned on that turn's trace. Nothing goes in the vault.
- */
-function TurnRate({ lang, trace }: { lang: Lang; trace: string }) {
-  return <Thumbs lang={lang} testId="turn-rate" note={t(lang, 'today.rateShared')} onRate={(rating, why) => void feedback(trace, rating ?? 'none', why)} />;
-}
