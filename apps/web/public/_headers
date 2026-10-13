@@ -1,0 +1,12 @@
+# Applied by Cloudflare Pages and by nothing else — the dev server ignores it,
+# so `node scripts/csp_check.mjs` serves the real build with these headers and
+# fails on any violation. Two things to remember when the domains become real:
+# `connect-src` must name the gateway's own host, and `*.workers.dev` stops
+# covering it the moment the Worker gets a custom domain.
+/*
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://*.supabase.co https://*.workers.dev; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

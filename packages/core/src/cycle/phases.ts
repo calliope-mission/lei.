@@ -2,9 +2,9 @@
  * Phase allocation.
  *
  * The v4 prototype computed `ov = len - 14` and derived ranges from it with no
- * clamping. At `cycleLen=21, periodLen=7` that yields a folicular range of
+ * clamping. At `cycleLen=21, periodLen=7` that yields a follicular range of
  * `[8, 5]` — inverted, rendering a negative-width segment — while day 8
- * simultaneously resolved to `ovulacion`, overlapping a menstrual range of
+ * simultaneously resolved to `ovulation`, overlapping a menstrual range of
  * `[1, 7]`. This module allocates sequentially instead, so the four ranges are
  * always contiguous, non-empty, non-overlapping, and exactly cover the cycle.
  *
@@ -12,7 +12,7 @@
  * boundary logic, so the two can never disagree.
  */
 
-export const PHASES = ['menstrual', 'folicular', 'ovulacion', 'lutea'] as const;
+export const PHASES = ['menstrual', 'follicular', 'ovulation', 'luteal'] as const;
 export type Phase = (typeof PHASES)[number];
 
 /** Inclusive day range, 1-based. */
@@ -45,7 +45,7 @@ export function clampCycleLen(cycleLen: number): number {
 export function clampPeriodLen(periodLen: number, cycleLen: number): number {
   const len = clampCycleLen(cycleLen);
   if (!Number.isFinite(periodLen)) return Math.min(5, len - 5);
-  // Leave room for at least one folicular day, the three-day ovulation window,
+  // Leave room for at least one follicular day, the three-day ovulation window,
   // and at least one luteal day.
   const hardMax = len - (OV_HALF_WIDTH * 2 + 1) - 2;
   return clamp(Math.round(periodLen), PERIOD_LEN_MIN, Math.min(PERIOD_LEN_MAX, hardMax));
@@ -63,7 +63,7 @@ export function phaseRanges(cycleLenRaw: number, periodLenRaw: number): PhaseRan
   const periodLen = clampPeriodLen(periodLenRaw, cycleLen);
 
   // Ovulation centre: nominally 14 days before the next period, but pulled
-  // forward far enough to leave a folicular day and pushed back far enough to
+  // forward far enough to leave a follicular day and pushed back far enough to
   // leave a luteal day.
   const centre = clamp(
     cycleLen - LUTEAL_NOMINAL,
@@ -76,16 +76,16 @@ export function phaseRanges(cycleLenRaw: number, periodLenRaw: number): PhaseRan
 
   return {
     menstrual: { from: 1, to: periodLen },
-    folicular: { from: periodLen + 1, to: ovFrom - 1 },
-    ovulacion: { from: ovFrom, to: ovTo },
-    lutea: { from: ovTo + 1, to: cycleLen },
+    follicular: { from: periodLen + 1, to: ovFrom - 1 },
+    ovulation: { from: ovFrom, to: ovTo },
+    luteal: { from: ovTo + 1, to: cycleLen },
   };
 }
 
 /**
  * Phase for a given cycle day.
  *
- * Days past `cycleLen` — the period is overdue — resolve to `lutea`, which is
+ * Days past `cycleLen` — the period is overdue — resolve to `luteal`, which is
  * where she actually is. Days below 1 are treated as day 1 rather than throwing;
  * a UI should never have been able to ask, and a crash is worse than a clamp.
  */
@@ -93,7 +93,7 @@ export function phaseForDay(day: number, cycleLen: number, periodLen: number): P
   const ranges = phaseRanges(cycleLen, periodLen);
   const d = Math.round(day);
   if (d <= ranges.menstrual.to) return 'menstrual';
-  if (d <= ranges.folicular.to) return 'folicular';
-  if (d <= ranges.ovulacion.to) return 'ovulacion';
-  return 'lutea';
+  if (d <= ranges.follicular.to) return 'follicular';
+  if (d <= ranges.ovulation.to) return 'ovulation';
+  return 'luteal';
 }

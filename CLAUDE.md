@@ -1,90 +1,93 @@
-# CLAUDE.md — `her.`
+# CLAUDE.md
 
-An intimate companion app for men in committed relationships. It reads his
-partner's menstrual cycle and turns it into warm, specific suggestions for
-showing up well. He is the user. She is the beneficiary — and the reason
-anyone else will ever install it.
+## Project
+- What it is: `lei.`, a companion app for men in committed relationships. It reads his partner's cycle and suggests warm, specific, funny ways to show up well. He is the user; she is the reason anyone installs it. Formerly `her.`.
+- Stack: React + Vite PWA (`apps/web`), Cloudflare Worker gateway (`apps/gateway`), Python backend `lei` with uv (`apps/backend`), Supabase (Postgres, auth), Anthropic API. TS packages `@lei/core`, `@lei/content`.
+- Main folders: `packages/content/{es,en,it}` corpus JSON; `apps/backend/src/lei/{voice,lint,floor,prompts,evals}`; `tests/boundaries.test.ts` holds the architecture rules; `docs/` holds the specs.
+- Branches: work goes to `develop`; `main` is releases and the only branch that deploys. Until the first release `main` holds old `her.` code, checked out read-only at `../LEI-main`: port by hand, never merge or import.
 
-## The rule that outranks everything
+## Standing rules (each one is owned by a doc and pinned by a test where possible)
+- **She will read this over his shoulder.** If a surface could be described as tracking her, it is wrong. Notes for him, never a log of her.
+- Voice is the product. Runtime source: `apps/backend/src/lei/voice/{es,en,it}.py`; reasoning in `docs/spec-voice.md`. Read the language's voice before writing any user string. Three languages written natively, same keys in all three. Everything passes `apps/backend/src/lei/lint`.
+- Sex: `docs/spec-intimacy.md`. What may be learned about her: `docs/spec-personalization.md` (always attributed to him, never fact).
+- Brand: `docs/brand.md`; `assets/Lei - Brand Guide.dc.html` wins. Hex only in `apps/web/src/styles/tokens.css`.
+- Not a period tracker, not medical. **Fertility ban is absolute**: no window, conception advice, pregnancy prediction or chance figure, anywhere.
+- Not gamified: no streaks, badges, counters, progress of her. The ring is a dial and a loader.
+- Her data is end-to-end encrypted in one blob; the server never holds a key; the backend never stores or logs plaintext.
+- The safety floor (`apps/backend/src/lei/floor`) screens every input in all three languages before any model call. Not optional.
+- Four AI functions only: `tip`, `chat`, `extract`, `portrait` (a fifth breaks the build). Only `lei/model.py` imports `anthropic`.
+- Instant-try: anonymous session on first open, no signup screen. When the anchor date is too old, say "I don't know".
+- Design: `docs/architecture.md`, `docs/threat-model.md`, `docs/runbooks.md`, `docs/compliance/`.
 
-**She will read this over his shoulder.** Every screen, every string, every
-asset is written knowing that. If a surface could be described as *tracking
-her*, it is wrong regardless of how well it works or how good it looks.
+## Commands
+- Install: `npm install && (cd apps/backend && uv sync --group dev)`
+- Run: `npm run dev` (web :5173, gateway :8787, backend :8081; needs `apps/backend/.env`)
+- Test: `npm test`, `npm run eval` (boundaries + pytest gates), `npm run e2e`, `npm run csp`, `npm run offline`
+- Lint/format: `npm run typecheck`, `npm run lint:py`
+- Live eval (costs money): `cd apps/backend && uv run python -m lei.evals.run_live --stage fixtures --kind chat --fixtures 24 [--trace]`
 
-Notes *for him* — never a log *of her*.
+## Rules
+- Verify before saying a task is done: run the tests, or check the result in the browser for UI changes.
+- Keep changes small and focused on the task.
+- Ask before deleting files, adding dependencies, or changing the roadmap order.
 
-## Voice
+## Two ways to work
+Pick one at the start of every task. If unsure, ask me in one line.
+My shortcuts: `quick:` at the start of my message means quick fix. `plan:` means planned work.
 
-Voice is not styling in this product. It is the product.
+### Quick fix (no plan)
+Use it when ALL of these are true:
+- It fits in one session.
+- It is small and clear: a UI change, a bug fix, debugging, a small improvement.
+- No new dependency, no database or schema change, no change to a public API.
 
-- Source of truth at runtime: `src/ai/voice.ts`. Every AI system prompt
-  composes it. Never write tone language into an individual prompt.
-- The reasoning behind it: `docs/spec-voice.md`.
-- Intimacy and sex constraints: `docs/spec-intimacy-content-rules.md`.
-- What may be learned and stored about her: `docs/spec-personalization.md`.
-  Personalized context is always attributed to him, never asserted as fact.
-- Never write a user-facing string without reading `voice.ts` first.
-- Run `lintVoice()` on anything generated.
+How:
+- Fix it now. Do not create or update a plan.
+- Debugging: reproduce first, find the cause, then fix. No guess fixes.
+- Verify it works.
+- If you learned something lasting (a gotcha, a rule), add one line to "Decisions".
+- If it changes the state of an active plan, update only that plan's `next` line.
+- If it grows (more than one session, many files, or any "no" item above), stop and ask me to turn it into a plan.
 
-These rules are stated once, in those files. Do not restate them here — a
-duplicated rule is a rule that will diverge.
+### Planned work (uses a plan)
+Everything else: multi-step or multi-session work, new features, refactors, data or architecture changes.
 
-## Brand
+## Roadmap and plans
+- `docs/ROADMAP.md` is the roadmap. I own the step order. Never change it without asking.
+- Plans live in `docs/plans/`. One file per feature or refactor.
+- Every plan starts with this frontmatter:
+  ```yaml
+  ---
+  status: todo | active | blocked | done
+  step: <roadmap step slug>
+  next: <one line>
+  ---
+  ```
+- Before working: read the plan. If there is none, create one and ask me which roadmap step it belongs to.
+- After each finished step: tick it, update `status` and `next`, write down any decision taken.
+- When a plan is finished: set `status: done` and move it to `docs/plans/done/`.
+- `/roadmap` refreshes the status section of `docs/ROADMAP.md`.
 
-`docs/brand.md`. Cream paper, black ink, letterpress serif, no second colour.
-Design tokens are the only source of colour and type values; a hex literal in
-a component is a bug.
+## Tracking files
+- The only tracking files are: this file, `docs/ROADMAP.md`, and `docs/plans/`.
+- Quick fixes are recorded only in git history, so commit messages must say what changed and why.
+- Do not create handoff, status, summary, audit, or report files. Put that information in a plan or in "Decisions".
 
-## Standing constraints
+## Decisions
+- Do not re-apply these rejected audit findings: `assets/support.js` is the brand guide runtime; `vault.ts` `hex()` is not `codec.ts` `toHex()`; `docker-compose.yml` runs the shipped image; the floor `__init__.py` wrappers stay; axe runs in all three languages.
+- `0001_init.sql` is applied in the cloud: never edit it. New schema goes in a new migration.
+- Vault writers take `(prev) => next`. The app lock is a gate, not a key: nothing under `src/vault` imports it.
+- Consent bodies are hashed against their versioned docs: bump the version when you edit the copy.
+- Local Supabase runs on 553xx ports. If it fails on logflare: `supabase start -x logflare,vector`.
+- The backend reads only `apps/backend/.env`, never the root `.env` (DB password).
+- vitest is pinned `~3.2` for the workers pool; the Worker `compatibility_date` is pinned to 2026-03-10.
+- Run Playwright scripts from inside `apps/web`. Build e2e dates on the local calendar, not `toISOString()`.
+- Python on Windows: `write_text(..., newline='
+')`. Bash `| tee` hides exit codes: redirect instead.
+- Never `docker system prune --volumes`: other projects' data lives in named volumes on this machine.
 
-- Not a period tracker for women. The user is her partner.
-- Not a medical tool. No fertility windows, no pregnancy prediction, no
-  conception advice. The four phase names may be shown as labels — amended
-  2026-08-17, logged in `product-status.md` — but never paired with a fertility
-  claim, a chance-of-conceiving figure, or a "best day to try".
-- Not gamified. No streaks, badges, counters, progress rings.
-- The frame is always *understand her better*, never *get her to do X*.
-- Instant-try survives to production: an anonymous session on first open, no
-  signup screen, value reachable before he has an account. Amended 2026-08-17
-  from "localStorage-first" — the store is a Supabase anonymous session, because
-  a real `user_id` is what makes rate limits and row-level security possible
-  without asking him for anything.
-- The app must be able to say it does not know. When the cycle anchor is too old
-  to extrapolate from, it says so plainly instead of rendering a confident day.
-
-## AI functions
-
-Five. The pattern is fixed: warm system prompt → specific user prompt →
-JSON-only output → one job per call. Anything regeneratable receives its own
-prior outputs and is told to change angle, sense or scale. The list and the
-model routing live in `docs/architecture.md`; adding a sixth breaks the build.
-
-## Safety floor
-
-Some input must never reach the character. `packages/core/src/safety` screens his
-raw text before any model call and answers medical red flags, self-harm, coercion
-and violence with fixed plain strings. It is the one place the voice is switched
-off, and it is not optional.
-
-## Docs map
-
-| File | Owns |
-|---|---|
-| `CLAUDE.md` | Pointers and standing constraints. Nothing else. |
-| `docs/brand.md` | Name, tagline, materiality, tokens, assets. |
-| `docs/spec-voice.md` | Character, register, banned constructions, chat rules. |
-| `docs/spec-intimacy-content-rules.md` | What may be said about sex. |
-| `docs/spec-personalization.md` | What the app may learn, store and say back. |
-| `docs/architecture.md` | Boundaries, data flow, the AI call shape, storage tiers. |
-| `product-status.md` | Decision log. Append, never rewrite. |
-
-Rules in those files are enforced by `tests/boundaries.test.ts` wherever a test
-can express them. A rule with a test is a rule; a rule with only prose is a
-preference. When you add a constraint, add the test that fails without it.
-
-## Handoff file (read by the project tracker)
-
-Read `handoff.md` once, at the start of a session, before the first plan or code change. Do not
-re-read it later in the same session — the conversation is the fresher source. Re-read only after
-a `/clear`, a `/compact`, or if I say the repo moved outside this session. If it conflicts with
-the repo, trust the repo and say so.
+## How to write final responses
+- Plain English. Short sentences. Bullet points.
+- Clear structure: what changed, what is next, what I must decide.
+- Put in [brackets] what I should know or need to learn.
+- This applies to final responses only, not to code, commits, or plan files.

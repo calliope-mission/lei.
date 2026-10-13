@@ -1,27 +1,31 @@
-# Brand — `her.`
+# Brand — `lei.`
 
-Status: decided, except where marked open.
-Date: 2026-08-16
+Status: decided, from the Lei Brand Guide v1, except where marked **open**.
+Date: 2026-08-28. Source of record: `assets/Lei - Brand Guide.dc.html`. If
+this page and the guide disagree, the guide is right and this page is amended.
+
+Formerly `her.`; the guide evolved the Nocturne Ember direction into the brand
+below. The cream-paper, no-second-colour direction of `her.` is retired.
 
 ---
 
-## Core
+## Name
 
-**`her.` is a pocket notebook kept by a man who's paying attention.**
+**`lei.`** — lowercase, Instrument Serif italic, closed with an ember period.
+The period is the only coloured glyph in the wordmark and is never dropped.
+Always rendered as the display name: nav, onboarding, chat header, notifications,
+"Ask lei." on the primary button.
 
-Lowercase, trailing period, always rendered as the display name. The register
-is wit, not reverence. It addresses him directly and names the cycle plainly —
-no seasons, no weather, no poetry. Day 22 is day 22.
+**"Know Her"** (Conócela · Conoscila) is a feature name — the third tab — not the
+brand. It never appears as a wordmark.
 
-**Tagline:** *Notes for a man who's trying.*
+Wordmark rules: never unitalicise, never recolour, never stretch. Clear space
+equal to the mark's diameter on all sides.
 
-Sits under the wordmark. It is a subtitle, not the share asset. The longer
-"trying to understand her" variant was cut: it explains the joke and loses the
-double meaning.
-
-**URL:** `knowher.app`. The domain carries the promise; the wordmark stays
-`her.` Same pattern as notion.so or cash.app. No URL containing *track*,
-*cycle* or *period* — the shoulder test applies to the address bar.
+**Tagline — open.** The guide carries the descriptor *"Cycle awareness for the
+men who show up."* Whether that is the tagline, or whether a line in the
+narrator's voice replaces it, is undecided. Nothing ships under the wordmark
+until it is.
 
 ---
 
@@ -30,68 +34,136 @@ double meaning.
 A notebook of notes *about her* is surveillance. A notebook of notes *for him*
 is a man trying. Every element on screen is addressed to him.
 
-Concretely, this forbids:
+Forbidden, carried over unchanged from `her.`:
 
-- Charts, graphs or any visualisation of her cycle
-- Health-app iconography — droplets, hearts, rings, thermometers
-- Any screen that reads as a record of her body
-- Pink, in any tint, anywhere
+- Any screen that reads as a record of her body: history, averages, a log
+- Charts or graphs of her cycle (`recharts`, `chart.js`, `d3` are banned by test)
+- Pink fills, in any tint, anywhere
 - Stock photography of couples
+- Health-app iconography — droplets, hearts, thermometers
 
-A date, plainly stated, is enough.
+Amended: the **ring** is allowed, because it is the brand's one motif and it
+draws his position in her cycle as a dial, not a measurement of her. Its rules
+are below and are the whole reason it survives the guardrail.
 
 ---
 
-## Materiality
+## Colour
 
-Cream paper, black ink, letterpress serif. **No second colour.**
+One dark ground, three warm signals. Lived-in, not medical. **No blues, no
+clinical mint.**
 
-The decision came from the object question, not from taste: he opens this when
-something feels off, and what he wants in his hand is a notebook, not an
-instrument. The earlier warm-dark direction (near-black, whiskey accent) is
-demoted to a variant, not deleted.
+| Token | Hex | Role |
+|---|---|---|
+| `--ink` | `#170D0F` | the only background surface |
+| `--ink-deep` | `#0F0809` | cards |
+| `--cream` | `#FBEFE4` | text on ink; rgba tints for rules and tracks |
+| `--ember` | `#E4572E` | primary accent: CTAs, the period, phase labels |
+| `--gold` | `#F2C879` | secondary accent: highlights, the dial marker, the loader arc |
+| `--oxblood` | `#8C2F45` | depth — gradient stops only |
+| `--clay` | `#B98B76` | secondary text, labels |
 
-**Consequence to solve:** removing the accent removes the entire emphasis
-system. Hierarchy has to come from weight, scale, rule, position, or a pencil
-second layer — ink is the app talking, pencil is his own marks. The pencil
-idea is untested but would supply an interaction language for free.
+Rules, all decided:
+
+- Ink is the only background. Cards sit on ink-deep.
+- Ember and gold are the only colours allowed on interactive elements.
+- Oxblood is a shadow and gradient colour, **never a solid fill** — at area it
+  reads as an error state. It exists only inside gradient tokens.
+- The phase gradient (ember → gold → oxblood → a muted ink arc) is used only
+  for the dial and the arc divider.
+- Hex values live in `apps/web/src/styles/tokens.css` and nowhere else. Not in
+  a component, not in a stylesheet, not as a colour name. The single exception
+  is the `theme-color` meta in `apps/web/index.html`, commented as such. A
+  boundary test enforces both.
+
+The hex values in this table are documentation. The token file is the source.
 
 ---
 
 ## Type
 
-Letterpress serif for the wordmark and for the app's voice. UI sans, if any,
-confined to controls and never to the app speaking.
+**A serif for what she's feeling. A grotesque for what he should do. Mono for
+data.**
 
-**Open:** which serif. Cormorant Garamond is likely too delicate — letterpress
-wants ink spread. Test heavier old-style serifs against it, and test at 14px
-on a phone rather than at 72px in a wordmark. The wordmark is not the hard case.
+| Token | Face | Job |
+|---|---|---|
+| `--font-voice` | Instrument Serif, italic | the wordmark, headlines, the register line, "And in bed", her turns in chat, the portrait — the narrator speaking |
+| `--font-ui` | Bricolage Grotesque | UI, body, buttons, the move's title and body, his own lines in chat, the fixed floor strings |
+| `--font-mono` | IBM Plex Mono | data and micro-labels: the day number, `D17 / 29`, the `AI` chip |
+
+Guide sizes for Bricolage: 28/600 section titles, 17/500 the move, 14/400 body.
+All three faces are self-hosted via `@fontsource`; no third-party request from a
+page that shows her name.
+
+The floor speaks in Bricolage, never in the serif: fixed copy has no character.
 
 ---
 
-## Tokens
+## The ring
 
-Every colour, size, weight and space lives in `src/styles/tokens.css` as CSS
-custom properties, mirrored in `tailwind.tokens.js`. A hex value appearing in
-a component is a bug, not a shortcut.
+One motif, three jobs. The guide's third job was "progress ring — loading,
+chat, streaks"; the product keeps loading and drops streaks, by standing
+constraint.
+
+| Job | Component | What it is |
+|---|---|---|
+| Dial | `Dial` | the full ring; four arcs proportional to `phaseRanges(cycleLen, periodLen)`; a gold marker at `day / cycleLen · 360°`; mono day and ember phase label inside; a `dim` variant for the stale state |
+| Divider | `Arc` | the ring unrolled — a horizontal gradient rule between sections |
+| Loader | `Ring` | indeterminate: one gold arc turning over a faint cream track |
+
+Rules, decided:
+
+- Never fewer than four segments. The four-arc ring is the mark at every size
+  (96 / 56 / 32 px minimum) and is never split into fewer.
+- Never fill the centre.
+- Never a streak, never a percentage, never a count of her. `Ring` takes no
+  numeric prop; a boundary test says so. The dial shows *where* he is in her
+  cycle, not *how much* of anything.
+- Never fewer than the four brand colours in the dial gradient; never an
+  off-palette colour on the mark.
+
+---
+
+## Components
+
+- **Pill** (`--radius-pill: 999px`): primary = ember fill, ink text (as the guide draws "Ask lei."; cream on ember is 3.25:1 and fails contrast)
+  ("Ask lei."); secondary = gold outline. Every tap target ≥ 44 px.
+- **Chip**: pill-shaped tag, cream-tinted ground, clay text, lowercase
+  (`patience`, `rest`, `check-in`). The `AI` chip is the same shape in mono.
+- **Card** (`--radius-card: 22px`): ink-deep on ink, no border, a gold
+  micro-label above the title.
+- **Tabs**: Today · Cycle · Know Her, bottom, ember for the active tab.
+- **Masthead**: wordmark left, language pill and gear right.
+
+---
+
+## Misuse
+
+Wrong: an upright wordmark; a recoloured or stretched wordmark; an off-palette
+colour on the logo or mark; oxblood as a button; blue or mint anywhere; a ring
+with three segments or a filled centre; a ring that means a number about her.
 
 ---
 
 ## The share asset
 
-The single most important unbuilt thing in this project.
-
-One image a woman would screenshot and send to a friend. It is **a real tip on
-real paper in the real type** — not the tagline, not the logo, not a feature
-list. Nothing else in go-to-market should move before it exists.
+Still the single most important unbuilt thing. One image a woman would
+screenshot and send to a friend: **a real move, in the real type, on ink** —
+the dial small in the corner, the serif line, the move card. Not the tagline,
+not the logo, not a feature list. Nothing else in go-to-market moves first.
 
 ---
 
-## Open and blocking
+## Open
 
-**Trademark.** HER is an established dating app for queer women — same
-relationship category, and it owns the search results for the word. Clear
-`her.` and `knowher.app` against USPTO and EUIPO in classes 9 and 42, and
-confirm the domain at a registrar, before any money goes into logo work,
-packaging or paid distribution. Nothing in this document is final until that
-comes back clean.
+- **Domain.** `knowher.app` belonged to `her.` and carries a word from the old
+  name. Nothing containing *track*, *cycle* or *period* — the shoulder test
+  applies to the address bar. Not chosen, not registered.
+- **Trademark.** Clear `lei.` against EUIPO and USPTO in classes 9 and 42 before
+  any money goes into paid distribution. *Lei* is a common word in Italian
+  (*she* / formal *you*) and a currency in Romania; a wordmark this short will
+  clear or fail on the class, not the word.
+- **Raster icons.** The PWA and store icons are the four-arc ring on ink at the
+  guide's three sizes plus the platform sizes. Vector exists in the guide;
+  rasters do not yet.
+- **Tagline.** See above.

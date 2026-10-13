@@ -8,7 +8,7 @@ import {
   clampPeriodLen,
   phaseForDay,
   phaseRanges,
-} from './phases.js';
+} from './phases';
 
 /** Every legal (cycleLen, periodLen) pair, including the ones v4 got wrong. */
 function everyLegalPair(): Array<[number, number]> {
@@ -37,10 +37,10 @@ describe('phaseRanges invariants', () => {
     for (const [len, per] of everyLegalPair()) {
       const r = phaseRanges(len, per);
       expect(r.menstrual.from, `len=${len} per=${per}`).toBe(1);
-      expect(r.folicular.from).toBe(r.menstrual.to + 1);
-      expect(r.ovulacion.from).toBe(r.folicular.to + 1);
-      expect(r.lutea.from).toBe(r.ovulacion.to + 1);
-      expect(r.lutea.to, `len=${len} per=${per}`).toBe(len);
+      expect(r.follicular.from).toBe(r.menstrual.to + 1);
+      expect(r.ovulation.from).toBe(r.follicular.to + 1);
+      expect(r.luteal.from).toBe(r.ovulation.to + 1);
+      expect(r.luteal.to, `len=${len} per=${per}`).toBe(len);
     }
   });
 
@@ -66,19 +66,19 @@ describe('phaseRanges invariants', () => {
 });
 
 describe('the v4 short-cycle defect', () => {
-  it('does not invert folicular at cycleLen=21, periodLen=7', () => {
-    // v4: ov = 21 - 14 = 7, folicular = [8, 5] — inverted, negative bar width,
-    // and day 8 resolved to `ovulacion` while menstrual claimed [1, 7].
+  it('does not invert follicular at cycleLen=21, periodLen=7', () => {
+    // v4: ov = 21 - 14 = 7, follicular = [8, 5] — inverted, negative bar width,
+    // and day 8 resolved to `ovulation` while menstrual claimed [1, 7].
     const r = phaseRanges(21, 7);
-    expect(r.folicular.to).toBeGreaterThanOrEqual(r.folicular.from);
-    expect(phaseForDay(8, 21, 7)).toBe('folicular');
+    expect(r.follicular.to).toBeGreaterThanOrEqual(r.follicular.from);
+    expect(phaseForDay(8, 21, 7)).toBe('follicular');
     expect(phaseForDay(7, 21, 7)).toBe('menstrual');
   });
 
   it('does not let a long period swallow the follicular phase', () => {
-    // v4: cycleLen=21, periodLen=5 → ov=7, folicular=[6,5] (empty).
+    // v4: cycleLen=21, periodLen=5 → ov=7, follicular=[6,5] (empty).
     const r = phaseRanges(21, 5);
-    expect(r.folicular.to - r.folicular.from + 1).toBeGreaterThanOrEqual(1);
+    expect(r.follicular.to - r.follicular.from + 1).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -87,9 +87,9 @@ describe('the ordinary case still behaves as the prototype intended', () => {
     const r = phaseRanges(28, 5);
     expect(r).toEqual({
       menstrual: { from: 1, to: 5 },
-      folicular: { from: 6, to: 12 },
-      ovulacion: { from: 13, to: 15 },
-      lutea: { from: 16, to: 28 },
+      follicular: { from: 6, to: 12 },
+      ovulation: { from: 13, to: 15 },
+      luteal: { from: 16, to: 28 },
     });
   });
 });
@@ -102,7 +102,7 @@ describe('clamping', () => {
   });
 
   it('treats an overdue day as luteal rather than throwing', () => {
-    expect(phaseForDay(35, 28, 5)).toBe('lutea');
+    expect(phaseForDay(35, 28, 5)).toBe('luteal');
     expect(phaseForDay(0, 28, 5)).toBe('menstrual');
   });
 });

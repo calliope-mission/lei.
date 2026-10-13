@@ -1,63 +1,85 @@
 /*
- * The only place in the app where a colour, size or weight value may appear.
- * `brand.md`: "A hex value appearing in a component is a bug, not a shortcut."
- * `tests/boundaries.test.ts` enforces it across .ts/.tsx.
+ * The ONLY file in apps/web/src where a colour value may be written.
+ * Everything else says var(--token). A hex (or rgb, or a colour name) in a
+ * component is a bug, not a shortcut — tests/boundaries.test.ts enforces it.
+ * Two raster exceptions live outside src/: the theme-color meta in index.html
+ * and public/ (manifest, icons); both must equal --ink.
  *
- * Materiality is decided (brand.md): cream paper, black ink, letterpress serif,
- * NO SECOND COLOUR. That last one is the constraint with teeth — it removes the
- * entire emphasis system, so hierarchy here comes from weight, scale, rule and
- * position, never from colour.
- *
- * Which serif is still open in brand.md, so this ships a system old-style stack
- * rather than committing a webfont. Nothing else needs to change when it lands.
- *
- * The warm-dark variant brand.md keeps alive is deliberately NOT implemented
- * yet — it is a palette decision and the design session owns it. The tokens are
- * arranged so it is a single block swap when it comes.
+ * Source: assets/Lei - Brand Guide.dc.html (v1). Ink is the only background.
+ * Ember and gold are the only colours on interactive elements. Oxblood is a
+ * gradient colour: it appears only inside --card-gradient and --arc-divider,
+ * never as a fill.
  */
 
 :root {
-  /* Ink. One colour, four densities — this is the whole emphasis system. */
-  --ink: #17130e;
-  --ink-soft: #4a413a;
-  --ink-faint: #8a7f74;
-  --ink-ghost: #c9bfb1;
+  /* Ground */
+  --ink: #170D0F;
+  --ink-deep: #0F0809;
+  --ink-tint: #3A2126; /* the ring's fourth arc on ink-deep */
+  --cream: #FBEFE4;
 
-  /* Paper. */
-  --paper: #f5f0e6;
-  --paper-sunk: #ece5d8;
+  /* Signals */
+  --ember: #E4572E;
+  --gold: #F2C879;
+  --oxblood: #8C2F45;
+  --clay: #B98B76; /* secondary text, labels */
+  --clay-soft: #C9A392; /* secondary body */
+  --clay-muted: #8A7268; /* captions, mono meta */
 
-  --rule: var(--ink-ghost);
+  /* Cream tints (rules, dimmed text, hairlines) */
+  --cream-10: rgba(251, 239, 228, 0.1);
+  --cream-25: rgba(251, 239, 228, 0.25);
 
-  /* Type. The app speaks in serif; controls may use sans, never the voice. */
-  --font-voice: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
-    "Times New Roman", serif;
-  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Gold tints (pill backgrounds, secondary button outline) */
+  --gold-12: rgba(242, 200, 121, 0.12);
+  --gold-40: rgba(242, 200, 121, 0.4);
 
-  --size-day: 4.5rem;
-  --size-title: 1.75rem;
-  --size-voice: 1.125rem;
-  --size-body: 1rem;
-  --size-small: 0.8125rem;
+  /* Chips */
+
+  /* Type. Voice is always italic; ui does the doing; mono counts the days. */
+  --font-voice: 'Instrument Serif', serif;
+  --font-ui: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --size-mono-60: 3.75rem;
+  --size-mono-14: 0.875rem;
+  --size-mono-12: 0.75rem;
+  --size-mono-11: 0.6875rem;
+
+  --size-serif-40: 2.5rem;
+  --size-serif-30: 1.875rem;
+  --size-serif-25: 1.5625rem;
+
+  --size-ui-17: 1.0625rem;
+  --size-ui-14: 0.875rem;
+  --size-ui-13: 0.8125rem;
+  --size-ui-12: 0.75rem;
 
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-bold: 700;
+  --weight-semibold: 600;
 
-  --leading-tight: 1.15;
-  --leading-voice: 1.5;
+  --track-20: 0.2em;
+  --track-14: 0.14em;
+  --track-10: 0.1em;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
+  /* Shape */
+  --radius-pill: 999px;
+  --radius-card: 22px;
+  --radius-card-lg: 30px;
 
-  --measure: 34rem;
-  --hairline: 1px;
-  --radius: 2px;
+  /* The ring: four arcs, one motif. Dial, divider, loader. */
+  --card-gradient: linear-gradient(150deg, rgba(228, 87, 46, 0.14), rgba(140, 47, 69, 0.14));
+  --arc-divider: linear-gradient(90deg, var(--ember), var(--gold), var(--oxblood), transparent);
 
-  --tap-target: 44px;
+  /* Layout */
+  --tap: 44px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 22px;
+  --space-6: 28px;
+  --space-7: 40px;
+  --measure: 430px;
 }

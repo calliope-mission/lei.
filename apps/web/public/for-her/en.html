@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>lei. — a page for her</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/for-her/for-her.css" />
+    <link rel="alternate" hreflang="es" href="/for-her/es.html" />
+    <link rel="alternate" hreflang="it" href="/for-her/it.html" />
+  </head>
+  <body>
+    <main>
+      <p class="wordmark">lei<span>.</span></p>
+      <nav class="langs" aria-label="Language">
+        <a href="/for-her/es.html" hreflang="es">Español</a> · English ·
+        <a href="/for-her/it.html" hreflang="it">Italiano</a>
+      </nav>
+
+      <h1>If you are reading this, he probably showed you this page. Or you found it yourself. Both are fine.</h1>
+
+      <p>
+        This page is for you. It says what lei. is, what it keeps about you, what it does not do, and how it is
+        deleted. It is written plainly and hides nothing, because the app talks about you and you have a right to
+        know exactly what is inside.
+      </p>
+
+      <h2>What it is</h2>
+      <p>
+        lei. is an app he uses. It tells him which day of your cycle you are on, going by the date he entered,
+        and suggests ways to be more present with you that day: what to do, what not to say, when to give you
+        room. Some of that is written in advance; some is written by an artificial intelligence.
+      </p>
+      <p>
+        It is not an app for you. It is an app for him, and its first rule is that everything in it is notes
+        <em>for him</em>, never a record <em>of you</em>. The app makes it a condition of use that you know he keeps it.
+      </p>
+
+      <h2>What it keeps about you</h2>
+      <div class="card">
+        <ul>
+          <li>Your first name, or whatever he calls you. No surname, no phone number, no email: it does not ask for them.</li>
+          <li>The first day of your last period, and how long your cycle and your period usually last. One date and two numbers, no history.</li>
+          <li>The notes he writes when the app asks him what he notices about you, what you like, what makes you happy. Each one is marked as something he said or something the app inferred, and he can see, correct or delete them one by one.</li>
+        </ul>
+      </div>
+      <p>
+        All of that is encrypted on his phone with a key that never leaves it. If he has added an account to keep
+        a copy, what reaches our server is ciphertext: we store it without being able to read it, and only he holds
+        the key that opens it.
+      </p>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It keeps no record of your body. No charts, no averages, no history.</li>
+        <li>It does not predict fertility or pregnancy, does not diagnose and gives no medical advice. It is not a medical tool.</li>
+        <li>It does not say what you want or what you feel. When it speaks about you, it says "he told me that...", never a fact.</li>
+        <li>It answers nothing that could be used to pressure you or talk you into anything. There it stops, and shows helplines.</li>
+      </ul>
+
+      <h2>What leaves his phone</h2>
+      <p>
+        Each time he asks for a suggestion, his phone sends the cycle day, the phase, your first name and his
+        notes to an artificial-intelligence provider, once, so that it can write the answer. Your period date does
+        not travel: the day computed from it does. We do not keep what is sent. The provider does not keep it beyond
+        its retention period and does not use it to train its models.
+      </p>
+      <p>
+        We will not tell you it is invisible. We tell you exactly this, which is what can honestly be promised.
+      </p>
+
+      <h2>What he can do, and what you can ask of him</h2>
+      <p>
+        He can show you everything that is stored: every note is visible. He can export it. And he can delete all
+        of it, on his phone and on our server, with one button: a real, immediate deletion, with no bin.
+      </p>
+      <p>
+        If you are not comfortable with him having this app, tell him. It is built so that deleting it is as easy
+        as installing it.
+      </p>
+
+      <hr class="rule" />
+
+      <h2>If you want to talk to us</h2>
+      <p>
+        Write to {{CONTROLLER_EMAIL}}. We will tell you the truth: what exists about you sits under his account,
+        encrypted with a key we do not have, and we cannot tell which account it is. If you give us the email of
+        that account, or he identifies it, we delete the whole account and confirm it to you. You also have the
+        right to complain to the Spanish data protection authority, the AEPD (www.aepd.es), or to the authority of
+        your own country.
+      </p>
+      <p class="muted">
+        Controller: Oscar Arroyo Vega ("ai safe earth"), {{CONTROLLER_ADDRESS}}.
+        Who else is involved, always under contract: Supabase (servers in Sweden; stores the ciphertext),
+        Fly.io (Amsterdam; handles each request for a moment, without storing it), Anthropic (United States; writes
+        the answer), Cloudflare (serves the site and passes requests through) and Resend (only his email, for his
+        sign-in code).
+      </p>
+      <p class="muted">For people aged 18 or over. lei. is not a medical device.</p>
+    </main>
+  </body>
+</html>

@@ -1,15 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-/**
- * `@her/core` is consumed as TypeScript source, not as a built artifact, so it
- * must not be pre-bundled — its `exports` point at `.ts` files and its internal
- * specifiers carry the `.js` suffix that `NodeNext` requires. Vite resolves
- * those back to `.ts`; esbuild's dependency optimiser does not.
- */
+// @lei/core and @lei/content are source-only workspace packages (.ts / .json,
+// resolved through their "exports"). Excluded from esbuild's pre-bundler,
+// which cannot follow TypeScript source.
 export default defineConfig({
   plugins: [react()],
-  optimizeDeps: { exclude: ['@her/core'] },
+  optimizeDeps: { exclude: ['@lei/core', '@lei/content'] },
   server: { port: 5173 },
   build: { target: 'es2022', sourcemap: true },
 });

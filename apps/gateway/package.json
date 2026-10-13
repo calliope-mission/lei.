@@ -1,16 +1,22 @@
 {
-  "name": "@her/gateway",
+  "name": "@lei/gateway",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite-node --watch src/main.ts",
-    "start": "vite-node src/main.ts"
+    "dev": "wrangler dev --local --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fastify/cors": "^10.0.2",
-    "@her/core": "*",
-    "fastify": "^5.2.1",
-    "jose": "^5.9.6"
+    "jose": "^6.2.10"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.12.0",
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.0",
+    "wrangler": "~4.72.0"
   }
 }

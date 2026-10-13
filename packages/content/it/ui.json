@@ -1,0 +1,185 @@
+{
+  "masthead": {
+    "settings": "Impostazioni"
+  },
+  "tabs": {
+    "today": "Oggi",
+    "cycle": "Ciclo",
+    "knowHer": "Conoscila"
+  },
+  "today": {
+    "header": "{name} · Giorno {day}",
+    "headerNoName": "Giorno {day}",
+    "moveLabel": "La mossa di oggi",
+    "bedLabel": "E a letto",
+    "forHerLabel": "Per lei, nello specifico",
+    "forHerIdle": "Per ora ho il giorno. Chiedi e lavoro con quello.",
+    "forHerIdleWithPortrait": "Ho il giorno e quello che mi hai raccontato. Chiedi.",
+    "forHerHint": "Più mi racconti in Conoscila, meno generica divento.",
+    "lateLine": "D{day} · {n} di ritardo",
+    "lateCopy": "Secondo i tuoi conti, non i suoi. Niente da interpretare. Aggiorna la data quando inizia.",
+    "staleTitle": "Non so dove sia.",
+    "staleCopy": "Quella data è vecchia. Dammene una nuova e torno.",
+    "unsetTitle": "Nessuna data, ancora.",
+    "unsetCopy": "Dimmi quando è iniziato il suo ultimo ciclo e da lì continuo io.",
+    "invalidCopy": "Quella data è nel futuro. Sono brava, ma non così brava. Mettine una già passata.",
+    "toCycle": "Metti la data",
+    "askingHint": "Un momento. Ci sto.",
+    "rateWhy": "Cosa non va?",
+    "rateThanks": "Annotato.",
+    "rateLocal": "Resta sul tuo telefono.",
+    "rateShared": "In questa versione di prova, quello che scrivi arriva a noi per migliorare lei."
+  },
+  "cycle": {
+    "title": "Ciclo",
+    "name": "Il suo nome",
+    "namePlaceholder": "Nome o soprannome",
+    "firstDay": "Primo giorno del suo ultimo ciclo",
+    "cycleLen": "Durata del ciclo",
+    "periodLen": "Durata delle mestruazioni",
+    "days": "giorni",
+    "how": "Una data e due durate. Niente storico, niente medie: quando inizia il prossimo, cambia la data.",
+    "aboutTitle": "Le quattro fasi",
+    "aboutIntro": "Quattro fasi. Ognuna cambia per cosa ha energia e quanto le costa. Il tuo lavoro cambia con loro.",
+    "knowMore": "Scopri di più",
+    "showLess": "Mostra meno",
+    "stored": "Salvato su questo dispositivo, cifrato. Il suo nome, una data e due durate.",
+    "privacy": "Privacy"
+  },
+  "knowHer": {
+    "title": "Conoscila",
+    "placeholder": "Quello che ti viene, come ti viene",
+    "send": "Invia",
+    "skip": "Salta questa",
+    "restart": "Ricomincia",
+    "toldTitle": "Quello che mi hai raccontato ({n})",
+    "noItems": "Niente ancora. Va bene così; parla.",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "saveItem": "Salva",
+    "cancelItem": "Annulla",
+    "inferredTag": "dedotto",
+    "saidTag": "l'hai detto tu",
+    "categories": {
+      "general": "Su di lei",
+      "food": "Cibo e bevande",
+      "music": "Musica",
+      "series": "Serie e film",
+      "events": "Piani e luoghi",
+      "surprises": "Le piace ricevere",
+      "memes": "Umorismo",
+      "phrases": "Parole che funzionano"
+    },
+    "skipped": "Saltata."
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "language": "Lingua",
+    "account": "Account e sincronizzazione",
+    "accountAnon": "Nessun account. Tutto vive su questo telefono.",
+    "accountUpgrade": "Aggiungi un account per sincronizzare",
+    "sync": "Sincronizzazione",
+    "recovery": "Codice di recupero",
+    "lock": "Blocco",
+    "lockOn": "Attivo",
+    "lockOff": "Disattivo",
+    "lockIdle": "Blocca dopo {n} min di inattività",
+    "lockWhy": "Per quando qualcuno prende il tuo telefono. Non per nasconderla.",
+    "export": "Esporta i miei dati",
+    "deleteAll": "Cancella tutto",
+    "deleteConfirm": "Tutto, ovunque, per sempre. Il suo nome, la data, quello che mi hai raccontato. Sicuro?",
+    "deleteDone": "Fatto. Non è rimasto niente di suo qui.",
+    "about": "Info",
+    "aiDisclosure": "Sull'IA",
+    "privacy": "Privacy",
+    "terms": "Termini",
+    "forHer": "Una pagina per lei",
+    "subprocessors": "Chi tratta i dati",
+    "version": "Versione"
+  },
+  "account": {
+    "signedOut": "Sessione chiusa. Resta tutto su questo telefono.",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "sendCode": "Invia un codice",
+    "codePlaceholder": "Il codice dell'email",
+    "verify": "Conferma",
+    "google": "Continua con Google",
+    "signOut": "Esci",
+    "upgradeBody": "Con un account, quello che mi racconti ti segue da un telefono all'altro, cifrato prima di uscire da questo.",
+    "syncOff": "Nessuna sincronizzazione. Vive tutto su questo telefono.",
+    "syncing": "Sincronizzo.",
+    "synced": "Aggiornato su tutti i tuoi telefoni.",
+    "conflict": "Un altro telefono ha scritto prima. Riprovo.",
+    "restoreTitle": "Il tuo codice",
+    "restoreBody": "Questo telefono non ha la chiave. Scrivi il codice che ti ho dato sull'altro e porto qui tutto.",
+    "restoreCode": "Codice di recupero",
+    "restore": "Recupera",
+    "restoreFailed": "Quel codice non apre niente. Guardalo di nuovo."
+  },
+  "recovery": {
+    "title": "Scrivilo",
+    "body": "Questo codice è l'unica chiave di quello che mi hai raccontato. Non posso recuperarlo. Un telefono nuovo senza codice parte vuoto.",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "saved": "L'ho salvato",
+    "newCode": "Nuovo codice di recupero",
+    "newCodeWarning": "Il codice vecchio smette di valere. Gli altri telefoni chiederanno questo.",
+    "lostBody": "Perdi il codice e il telefono, e perdi tutto. Non c'è una porta sul retro."
+  },
+  "disclosure": {
+    "title": "Prima di iniziare",
+    "body": "lei. è un'IA, non una dottoressa. Per adulti. Lei dovrebbe sapere che ce l'hai.",
+    "cta": "Capito"
+  },
+  "lock": {
+    "title": "Bloccata",
+    "body": "Sblocca con il blocco del tuo stesso telefono. Non serve altro.",
+    "unlock": "Sblocca",
+    "unavailable": "Questo telefono non ha un blocco schermo che io possa usare, quindi il blocco resta disattivo."
+  },
+  "actions": {
+    "save": "Salva",
+    "saved": "Salvato",
+    "another": "Un'altra",
+    "askLei": "Chiedi a lei.",
+    "tryAnother": "Provane un'altra",
+    "send": "Invia",
+    "skip": "Salta questa",
+    "restart": "Ricomincia",
+    "retry": "Riprova",
+    "knowMore": "Scopri di più",
+    "showLess": "Mostra meno",
+    "rateUp": "Utile",
+    "rateDown": "Non utile"
+  },
+  "states": {
+    "unset": "Nessuna data, ancora. Dimmi quando è iniziato il suo ultimo ciclo e da lì continuo io.",
+    "invalid": "Quella data è nel futuro. Sono brava, ma non così brava.",
+    "stale": "Non so dove sia. Quella data è vecchia; dammene una nuova.",
+    "late": "Secondo i tuoi conti. Niente da interpretare; aggiorna la data quando inizia."
+  },
+  "labels": {
+    "day": "Giorno",
+    "phase": "Fase",
+    "late": "di ritardo"
+  },
+  "ai": {
+    "chip": "IA",
+    "disclosure": "Scritto da un'IA a partire dal giorno, dalla fase e da quello che mi hai raccontato. Non una dottoressa, non lei."
+  },
+  "consent": {
+    "accept": "D'accordo",
+    "notNow": "Non ora",
+    "storageNote": "Quello che mi racconti resta su questo telefono, cifrato. Lo cancelli quando vuoi."
+  },
+  "errors": {
+    "offline": "Sei offline. Io resto qui.",
+    "limited": "Per oggi basta. Torna domani.",
+    "unavailable": "Qualcosa dalla mia parte non ha risposto. Riprova tra un po'.",
+    "refused": "Non saprei dirtelo. Chiedilo a lei.",
+    "generic": "Non è andata. Riprova.",
+    "invalid": "Qualcosa non è tornato dalla mia parte. Riprova.",
+    "upstream": "Non è arrivata risposta. Riprova tra un po'."
+  }
+}

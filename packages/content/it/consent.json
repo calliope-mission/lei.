@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "her-data",
+    "version": "v1",
+    "title": "Salvare i dati del suo ciclo",
+    "body": "lei. salva il suo nome, il primo giorno del suo ultimo ciclo, la durata del ciclo e quella delle mestruazioni, oltre a quello che le racconterai di lei in seguito. Questi dati sono cifrati su questo dispositivo con una chiave che non lo lascia. Se aggiungi un account, la copia cifrata viene sincronizzata con il nostro server, che la conserva senza poterla leggere. Puoi esportarli o cancellarli tutti in qualsiasi momento dalle Impostazioni; cancellarli revoca questo consenso."
+  },
+  {
+    "kind": "her-context-to-ai",
+    "version": "v2",
+    "title": "Inviare il suo contesto all'IA",
+    "body": "Per scrivere un suggerimento, lei. invia il giorno del suo ciclo, la fase e le note che hai scritto su di lei al fornitore di IA, una volta per richiesta. Prima che parta qualsiasi cosa, il suo nome e quelli di altre persone diventano nomi inventati, e indirizzi, numeri di telefono, email e documenti vengono sostituiti o tolti. La città, la sua età e i suoi gusti restano, perché il suggerimento ne ha bisogno. Il fornitore li usa per redigere la risposta e non li conserva oltre il proprio periodo di conservazione. Noi non li conserviamo dopo l'arrivo della risposta. Puoi revocare questo consenso cancellando i tuoi dati nelle Impostazioni; da quel momento non viene inviata nessuna altra richiesta."
+  }
+]

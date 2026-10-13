@@ -1,0 +1,10 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    ports:
+      - "8081:8080"
+    env_file:
+      - path: apps/backend/.env
+        required: false

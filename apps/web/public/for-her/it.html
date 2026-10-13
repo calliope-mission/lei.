@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>lei. — una pagina per lei</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/for-her/for-her.css" />
+    <link rel="alternate" hreflang="es" href="/for-her/es.html" />
+    <link rel="alternate" hreflang="en" href="/for-her/en.html" />
+  </head>
+  <body>
+    <main>
+      <p class="wordmark">lei<span>.</span></p>
+      <nav class="langs" aria-label="Lingua">
+        <a href="/for-her/es.html" hreflang="es">Español</a> ·
+        <a href="/for-her/en.html" hreflang="en">English</a> · Italiano
+      </nav>
+
+      <h1>Se stai leggendo questa pagina, probabilmente te l'ha mostrata lui. Oppure l'hai trovata tu. Vanno bene entrambe le cose.</h1>
+
+      <p>
+        Questa pagina è per te. Dice cos'è lei., cosa conserva su di te, cosa non fa e come si cancella. È scritta
+        in modo piano e non nasconde nulla, perché l'app parla di te e hai il diritto di sapere esattamente cosa c'è
+        dentro.
+      </p>
+
+      <h2>Cos'è</h2>
+      <p>
+        lei. è un'app che usa lui. Gli dice in quale giorno del tuo ciclo sei, in base alla data che ha inserito,
+        e gli suggerisce modi per essere più presente con te quel giorno: cosa fare, cosa non dire, quando lasciarti
+        spazio. Una parte è scritta in anticipo; una parte la scrive un'intelligenza artificiale.
+      </p>
+      <p>
+        Non è un'app per te. È un'app per lui, e la sua prima regola è che tutto ciò che contiene sono appunti
+        <em>per lui</em>, mai un registro <em>di te</em>. L'app pone come condizione d'uso che tu sappia che ce l'ha.
+      </p>
+
+      <h2>Cosa conserva su di te</h2>
+      <div class="card">
+        <ul>
+          <li>Il tuo nome, o il modo in cui ti chiama lui. Niente cognome, niente telefono, niente email: non li chiede.</li>
+          <li>Il primo giorno delle tue ultime mestruazioni, e quanto durano di solito il tuo ciclo e le tue mestruazioni. Una data e due numeri, senza storico.</li>
+          <li>Gli appunti che scrive lui quando l'app gli chiede cosa nota in te, cosa ti piace, cosa ti rende felice. Ognuno è segnato come qualcosa che ha detto lui o qualcosa che l'app ha dedotto, e lui può vederli, correggerli o cancellarli uno per uno.</li>
+        </ul>
+      </div>
+      <p>
+        Tutto questo è cifrato sul suo telefono con una chiave che non lo lascia mai. Se ha aggiunto un account per
+        avere una copia, quello che arriva al nostro server è testo cifrato: lo conserviamo senza poterlo leggere, e
+        la chiave per aprirlo ce l'ha solo lui.
+      </p>
+
+      <h2>Cosa non fa</h2>
+      <ul>
+        <li>Non tiene un registro del tuo corpo. Niente grafici, niente medie, niente storico.</li>
+        <li>Non prevede fertilità o gravidanza, non fa diagnosi e non dà consigli medici. Non è uno strumento medico.</li>
+        <li>Non dice cosa vuoi tu o cosa provi. Quando parla di te, dice "lui mi ha raccontato che...", mai un fatto.</li>
+        <li>Non risponde a nulla che possa servire a farti pressione o a convincerti di qualcosa. Lì si ferma, e mostra i numeri di aiuto.</li>
+      </ul>
+
+      <h2>Cosa esce dal suo telefono</h2>
+      <p>
+        Ogni volta che lui chiede un suggerimento, il suo telefono invia il giorno del ciclo, la fase, il tuo nome e
+        i suoi appunti a un fornitore di intelligenza artificiale, una volta, perché scriva la risposta. La data delle
+        tue mestruazioni non viaggia: viaggia il giorno calcolato a partire da quella. Noi non conserviamo ciò che
+        viene inviato. Il fornitore non lo conserva oltre il suo periodo di conservazione e non lo usa per addestrare i
+        suoi modelli.
+      </p>
+      <p>
+        Non ti diremo che è invisibile. Ti diciamo esattamente questo, che è quello che si può promettere davvero.
+      </p>
+
+      <h2>Cosa può fare lui, e cosa puoi chiedergli</h2>
+      <p>
+        Può mostrarti tutto ciò che è conservato: ogni appunto è visibile. Può esportarlo. E può cancellare tutto,
+        sul suo telefono e sul nostro server, con un pulsante: una cancellazione reale, immediata, senza cestino.
+      </p>
+      <p>
+        Se non ti va bene che abbia questa app, diglielo. È fatta perché cancellarla sia facile quanto installarla.
+      </p>
+
+      <hr class="rule" />
+
+      <h2>Se vuoi parlare con noi</h2>
+      <p>
+        Scrivici a {{CONTROLLER_EMAIL}}. Ti diremo la verità: quello che esiste su di te sta sotto il suo account,
+        cifrato con una chiave che non abbiamo, e non possiamo sapere quale account sia. Se ci dai l'email di
+        quell'account, o lui lo identifica, lo cancelliamo per intero e te lo confermiamo. Hai anche il diritto di
+        presentare reclamo all'autorità spagnola per la protezione dei dati, l'AEPD (www.aepd.es), oppure al Garante
+        per la protezione dei dati personali.
+      </p>
+      <p class="muted">
+        Titolare del trattamento: Oscar Arroyo Vega ("ai safe earth"), {{CONTROLLER_ADDRESS}}.
+        Chi altro interviene, sempre sotto contratto: Supabase (server in Svezia; conserva il testo cifrato),
+        Fly.io (Amsterdam; elabora ogni richiesta per un istante, senza conservarla), Anthropic (Stati Uniti; scrive
+        la risposta), Cloudflare (serve il sito e fa passare le richieste) e Resend (solo l'email di lui, per il suo
+        codice di accesso).
+      </p>
+      <p class="muted">Per maggiori di 18 anni. lei. non è un dispositivo medico.</p>
+    </main>
+  </body>
+</html>

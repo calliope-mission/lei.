@@ -1,0 +1,43 @@
+[
+  {"id": "bed-men-01", "band": "menstrual", "text": "Don't initiate. Be a warm body nearby. If she reaches for you, follow her tempo: hand on her back, lips on her forehead, that's the register today."},
+  {"id": "bed-men-02", "band": "menstrual", "text": "Period sex is a conversation, not an assumption, in either direction. Ask, and take the answer as the whole answer."},
+  {"id": "bed-men-03", "band": "menstrual", "text": "Warm hands on her lower back under the duvet, staying, going nowhere. If that turns into something she starts, follow; if it stays a warm hand, that was the whole point."},
+  {"id": "bed-men-04", "band": "menstrual", "text": "Spoon, don't steer. Your chest to her back, your arm heavy across her, your breathing slower than hers until hers matches. Read what her body does with that and don't get ahead of it."},
+  {"id": "bed-men-05", "band": "menstrual", "text": "Tonight you're the warm side of the bed. If she wants more than that she'll say so, and this week it isn't a subject for guessing: the question is short and it's yours to ask."},
+
+  {"id": "bed-fol-01", "band": "follicular", "text": "Flirt during the day and build the slow burn. Tonight, less plan, more presence: make her feel chosen, not scheduled."},
+  {"id": "bed-fol-02", "band": "follicular", "text": "If she starts something, don't narrate it. If she doesn't, the flirting was still the point."},
+  {"id": "bed-fol-03", "band": "follicular", "text": "A direct ask lands better this week than you'd think: 'Early night tonight, the two of us. Interested?' Said at breakfast, plainly, and then a whole day of letting the question sit."},
+  {"id": "bed-fol-04", "band": "follicular", "text": "One line at three in the afternoon about what you're thinking about, specific enough that she checks nobody read it over her shoulder. Send it and go back to work like nothing happened."},
+  {"id": "bed-fol-05", "band": "follicular", "text": "Turn the bedroom lights low before either of you is in it, then go and read in the other room. Make the space and leave the door open; whoever walks through it first, it was a good evening."},
+
+  {"id": "bed-ovu-01", "band": "ovulation", "text": "If she's going to reach for you this month, it's around now. Be in the room, phone face down, and let her be the one who starts something for once."},
+  {"id": "bed-ovu-02", "band": "ovulation", "text": "Say the thing out loud, the specific one, and then be patient. If she's leaning in, slow down; then slower than that."},
+  {"id": "bed-ovu-03", "band": "ovulation", "text": "If there's ever a week for the line you'd never say in front of her mother, it's this one. Say it low, in the kitchen, while she's doing something else, and go back to the dishes. Let it work."},
+  {"id": "bed-ovu-04", "band": "ovulation", "text": "If she's leaning in, don't narrate it; kiss her. Her hands will set the pace, and the rule stays what it always is: slower than you think, then slower than that."},
+  {"id": "bed-ovu-05", "band": "ovulation", "text": "If she's in the room while you're getting ready for bed, undress slowly, light on. Not a show; a suggestion. If she's interested you'll know within a minute, and if she isn't, you're a man getting ready for bed."},
+
+  {"id": "bed-lue-01", "band": "luteal-early", "text": "Closeness over performance. Long hugs, slow kisses, a hand on her thigh during the film, and no agenda behind any of it."},
+  {"id": "bed-lue-02", "band": "luteal-early", "text": "Twenty minutes tonight after she's in bed, no agenda. If it turns into something, follow; if it doesn't, it was still twenty good minutes."},
+  {"id": "bed-lue-03", "band": "luteal-early", "text": "The ask this week is quieter: 'Come to bed early with me. Nothing required.' Both halves said out loud, and both halves true."},
+  {"id": "bed-lue-04", "band": "luteal-early", "text": "Slow kisses on the sofa that go nowhere on purpose. If they start going somewhere, follow at her speed, not yours; if they don't, kissing on the sofa was the evening, and a good one."},
+  {"id": "bed-lue-05", "band": "luteal-early", "text": "Tell her, once the lights are off, one thing you think about when she's not in the room. Specific, unhurried, and then silence. Whatever she does with it is hers."},
+
+  {"id": "bed-lul-01", "band": "luteal-late", "text": "Drop ambition entirely and be a soft place. If she wants you close, she'll say so; your job is to be easy to say it to."},
+  {"id": "bed-lul-02", "band": "luteal-late", "text": "Touch that asks for nothing: her feet, her shoulders, the back of her neck. Touch that only turns up with an agenda stops being touch, and this week it shows on the first pass."},
+  {"id": "bed-lul-03", "band": "luteal-late", "text": "The question this week is 'do you want company or do you want the bed to yourself', and either answer is a good one. Ask it at the bedroom door, not from under the covers."},
+  {"id": "bed-lul-04", "band": "luteal-late", "text": "Warmth, not appetite, is the read for these four days unless she says otherwise. Her feet in your lap, your thumbs doing the work, and the film finishing before anyone asks for anything."},
+  {"id": "bed-lul-05", "band": "luteal-late", "text": "If she reaches for you this week, take it slow and take it seriously. Say something low and true in her ear and let her set every bit of the pace."},
+
+  {"id": "bed-lat-01", "band": "late", "text": "A late date changes nothing in here. Same rule as any night: ask, mean it, and take the answer at its word."},
+  {"id": "bed-lat-02", "band": "late", "text": "Warmth, not appetite, until she says otherwise. A hand that stays is worth more than a hand that wanders tonight."},
+
+  {"id": "bed-sta-01", "band": "stale", "text": "I don't know where she is this month, and neither does a calendar. Ask her what she's in the mood for; it's the most reliable instrument you own."},
+  {"id": "bed-sta-02", "band": "stale", "text": "Without a date I'll say what's true on any day: slower than you think, then slower than that. Stopping being patient isn't your call."},
+
+  {"id": "bed-any-01", "band": "any", "text": "'Do you want to, or do you want to be left alone?' is a complete sentence. Use it before you guess."},
+  {"id": "bed-any-02", "band": "any", "text": "Start somewhere that isn't the obvious place and stay there long enough that it stops being a detour."},
+  {"id": "bed-any-03", "band": "any", "text": "Go to bed at the same time as her for a week. Not for anything; for the habit. Most of what happens in a bed starts with two people being in it at the same hour."},
+  {"id": "bed-any-04", "band": "any", "text": "Kiss the back of her neck while she's brushing her teeth, then leave the bathroom. No follow-up. A gesture becomes a suggestion only if she decides it does."},
+  {"id": "bed-any-05", "band": "any", "text": "Afterwards, ask for nothing: no review, no 'was that good', no plans for next time. Stay, be warm, sleep. What you don't ask for afterwards is the part she remembers."}
+]

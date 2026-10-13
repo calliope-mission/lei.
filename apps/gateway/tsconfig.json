@@ -1,13 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "types": ["node"],
-    "paths": {
-      "@her/core/*": ["../../packages/core/src/*"]
-    }
+    "noEmit": true,
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-pool-workers"]
   },
-  "include": ["src/**/*.ts"],
-  "references": [{ "path": "../../packages/core" }]
+  "include": ["src/**/*.ts", "test/**/*.ts", "vitest.config.ts"]
 }

@@ -1,89 +1,123 @@
-import { isIsoDate, clampCycleLen, clampPeriodLen, type IsoDate } from '@her/core/cycle';
+import { useEffect, useSyncExternalStore } from 'react';
+import { computeCycleState, type CycleState, type IsoDate } from '@lei/core/cycle';
+import { EMPTY_VAULT, freshVault, loadVault, saveVault, wipeVault, type Vault } from './vault/vault';
 
 /**
- * Where the cycle configuration lives: this device, and nowhere else.
+ * The vault in memory, with the three guards a store read asynchronously
+ * needs. Ported from `main`'s App.tsx, out of React so it can be tested as a
+ * class.
  *
- * Slice 1 deliberately does NOT write to the `cycles` table, even though the
- * schema, the RLS policy and an authenticated session are all in place. Two
- * reasons, and the second is the load-bearing one:
+ * `latest` is what the newest write built on, which is not what a caller
+ * captured before its await — an AI call takes seconds, and in that time he
+ * can delete a line or write a portrait on another screen. Writers therefore
+ * take `(prev) => next`, never a value; `tests/boundaries.test.ts` enforces it.
  *
- * 1. `docs/legal/responsabilidades.md` leaves open whether tier 1 should be
- *    encrypted client-side. Writing plaintext dates now would mean rebuilding
- *    this path later, or worse, quietly keeping the plaintext.
- * 2. Until `dpia.md` §4 closes, holding no health data about a non-user on the
- *    server is the position that needs no argument.
+ * `queued` holds writes made while the vault is still decrypting. Saving then
+ * would encrypt an empty object over a vault nobody has read, and there is no
+ * recovery from that. They are applied to the shown value at once and replayed
+ * onto the real one when it arrives.
  *
- * The server never needed the date anyway: day and phase are computed here and
- * only the derived values are ever sent. Cross-device sync is a later slice and
- * an explicit decision, not a side effect of shipping a form.
- *
- * One date, not a history. A list of her period dates rendered on screen is the
- * log-of-her that `brand.md` forbids outright.
+ * `generation` is bumped by a wipe, so a request already in flight when he
+ * pressed delete cannot write the vault back afterwards.
  */
 
-const KEY = 'her.cycle.v1';
+export type Updater = (prev: Vault) => Vault;
 
-export interface CycleSettings {
-  /** The last start he knows about. `null` until he tells us. */
-  readonly anchor: IsoDate | null;
-  readonly cycleLen: number;
-  readonly periodLen: number;
+export interface Snapshot {
+  readonly vault: Vault;
+  /** The stored vault has been read (or found absent); writes now persist. */
+  readonly ready: boolean;
+  /** False when a blob exists that this device cannot decrypt. */
+  readonly readable: boolean;
 }
 
-export const DEFAULTS: CycleSettings = {
-  anchor: null,
-  cycleLen: 28,
-  periodLen: 5,
-};
-
-interface StoredShape {
-  anchor?: unknown;
-  cycleLen?: unknown;
-  periodLen?: unknown;
+interface Io {
+  load(): Promise<{ vault: Vault; readable: boolean }>;
+  save(vault: Vault): Promise<boolean>;
+  wipe(): Promise<void>;
 }
 
-/** Never throws. A corrupt or absent store reads as "he has not told us yet". */
-export function loadSettings(): CycleSettings {
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(KEY);
-  } catch {
-    return DEFAULTS; // private mode, or storage disabled
-  }
-  if (raw === null) return DEFAULTS;
+export class VaultStore {
+  private snapshot: Snapshot = { vault: EMPTY_VAULT, ready: false, readable: true };
+  private queued: Updater[] | null = [];
+  private generation = 0;
+  private loading = false;
+  private readonly listeners = new Set<() => void>();
 
-  let parsed: StoredShape;
-  try {
-    parsed = JSON.parse(raw) as StoredShape;
-  } catch {
-    return DEFAULTS;
+  constructor(private readonly io: Io = { load: loadVault, save: saveVault, wipe: wipeVault }) {}
+
+  get state(): Snapshot {
+    return this.snapshot;
   }
 
-  const anchor = isIsoDate(parsed.anchor) ? parsed.anchor : null;
-  const cycleLen =
-    typeof parsed.cycleLen === 'number' ? clampCycleLen(parsed.cycleLen) : DEFAULTS.cycleLen;
-  const periodLen =
-    typeof parsed.periodLen === 'number'
-      ? clampPeriodLen(parsed.periodLen, cycleLen)
-      : DEFAULTS.periodLen;
+  subscribe = (fn: () => void): (() => void) => {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  };
 
-  return { anchor, cycleLen, periodLen };
+  private set(next: Partial<Snapshot>): void {
+    this.snapshot = { ...this.snapshot, ...next };
+    for (const fn of this.listeners) fn();
+  }
+
+  /** Idempotent. A wipe during the load drops the result: the loaded value belongs to a dead generation. */
+  async load(): Promise<void> {
+    if (this.loading) return;
+    this.loading = true;
+    const gen = this.generation;
+    const { vault: stored, readable } = await this.io.load();
+    if (gen !== this.generation) return;
+    const waiting = this.queued ?? [];
+    this.queued = null;
+    const merged = waiting.reduce((acc, apply) => apply(acc), stored);
+    this.set({ vault: merged, ready: true, readable });
+    if (waiting.length > 0) void this.io.save(merged);
+  }
+
+  update(apply: Updater): void {
+    if (this.queued !== null) {
+      this.queued.push(apply);
+      this.set({ vault: apply(this.snapshot.vault) });
+      return;
+    }
+    const next = apply(this.snapshot.vault);
+    this.set({ vault: next });
+    void this.io.save(next);
+  }
+
+  /**
+   * A writer bound to the current generation. An AI call resolves into the
+   * writer it was handed when it started; if a wipe has happened since, that
+   * writer is dead and the answer is dropped rather than re-creating the key
+   * and writing a vault he was told no longer exists.
+   */
+  writer(): (apply: Updater) => void {
+    const gen = this.generation;
+    return (apply) => {
+      if (gen === this.generation) this.update(apply);
+    };
+  }
+
+  wipe(): void {
+    this.generation += 1;
+    this.queued = null;
+    this.set({ vault: freshVault(), ready: true, readable: true });
+    void this.io.wipe();
+  }
 }
 
-export function saveSettings(settings: CycleSettings): void {
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(settings));
-  } catch {
-    // Storage full or blocked. The in-memory state still drives this session;
-    // failing loudly here would be a worse experience than forgetting.
-  }
+export const store = new VaultStore();
+
+export function useVault() {
+  const snap = useSyncExternalStore(store.subscribe, () => store.state);
+  useEffect(() => {
+    void store.load();
+  }, []);
+  // Rebuilt every render so it carries that render's generation.
+  return { ...snap, update: store.writer(), wipe: () => store.wipe() };
 }
 
-/** Deletion means deletion — `consent-es.md` promises no soft delete anywhere. */
-export function clearSettings(): void {
-  try {
-    window.localStorage.removeItem(KEY);
-  } catch {
-    /* nothing to do, and nothing worth interrupting him for */
-  }
+/** `core` reads no clock, so today is injected here, at the edge. */
+export function cycleStateOf(vault: Vault, today: IsoDate): CycleState {
+  return computeCycleState({ anchor: vault.anchor, cycleLen: vault.cycleLen, periodLen: vault.periodLen, today });
 }

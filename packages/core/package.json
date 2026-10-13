@@ -1,14 +1,13 @@
 {
-  "name": "@her/core",
+  "name": "@lei/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "exports": {
     "./cycle": "./src/cycle/index.ts",
-    "./schemas": "./src/schemas/index.ts",
-    "./content": "./src/content/index.ts"
+    "./*": "./src/*.ts"
   },
   "dependencies": {
-    "zod": "^3.24.1"
+    "zod": "^4.0.0"
   }
 }

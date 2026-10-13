@@ -1,5 +1,5 @@
 {
-  "name": "her-monorepo",
+  "name": "lei",
   "private": true,
   "type": "module",
   "engines": {
@@ -7,24 +7,28 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/gateway",
-    "apps/web"
+    "apps/web",
+    "apps/gateway"
   ],
   "scripts": {
-    "typecheck": "tsc --build --force && tsc -p apps/web --noEmit",
-    "test": "vitest run && npm run test:py",
-    "test:py": "cd apps/backend && .venv\\Scripts\\python -m pytest -q",
-    "test:watch": "vitest",
-    "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && .venv\\Scripts\\python -m pytest -q tests/test_safety_floor.py tests/test_voice_lint.py tests/test_prompts.py tests/test_schemas.py tests/test_evals.py",
-    "eval:llm": "cd apps/backend && .venv\\Scripts\\python -m her_backend.eval_llm",
-    "dev:gateway": "npm run dev --workspace @her/gateway",
-    "dev:backend": "cd apps/backend && .venv\\Scripts\\python -m her_backend.main",
-    "dev:web": "npm run dev --workspace @her/web",
-    "build:web": "npm run build --workspace @her/web"
+    "dev": "concurrently -n web,gateway,backend \"npm:dev:web\" \"npm:dev:gateway\" \"npm:dev:backend\"",
+    "dev:web": "npm run dev --workspace @lei/web",
+    "dev:gateway": "npm run dev --workspace @lei/gateway",
+    "dev:backend": "cd apps/backend && uv run python -m lei.main",
+    "test": "vitest run && npm run test --workspace @lei/web && npm run test --workspace @lei/gateway && npm run test:py",
+    "test:py": "cd apps/backend && uv run pytest -q",
+    "typecheck": "tsc -b && tsc -p apps/web --noEmit && tsc -p apps/gateway --noEmit && tsc -p tsconfig.tools.json --noEmit && tsc -p apps/web/e2e --noEmit",
+    "eval": "vitest run tests/boundaries.test.ts && cd apps/backend && uv run pytest -q",
+    "build:web": "npm run build --workspace @lei/web",
+    "lint:py": "cd apps/backend && uv run ruff check .",
+    "e2e": "npm run e2e --workspace @lei/web",
+    "csp": "node scripts/csp_check.mjs",
+    "offline": "node scripts/offline_check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
+    "concurrently": "^9.1.2",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.2"
+    "vitest": "~3.2.0"
   }
 }

@@ -1,10 +1,32 @@
-@import "./tokens.css";
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  background: var(--ink);
+}
 
-/*
- * No charts, no rings, no droplets, no hearts, no progress anything — brand.md
- * forbids every visualisation of her cycle, and CLAUDE.md forbids gamification.
- * A date, plainly stated, is enough. Everything below is type on paper.
- */
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: var(--size-ui-17);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+
+/* The app-switcher card: nothing of hers is legible while the tab is hidden. */
+html.away #root {
+  filter: blur(14px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
 
 *,
 *::before,
@@ -12,403 +34,606 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-
-body {
+h1,
+h2,
+h3,
+h4,
+p {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-voice);
-  font-size: var(--size-body);
-  line-height: var(--leading-voice);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
-.page {
+a {
+  color: var(--gold);
+}
+
+/* Phone-first: one column, centred on anything wider. */
+.app {
   max-width: var(--measure);
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6) var(--space-12);
-  min-height: 100%;
   display: flex;
   flex-direction: column;
+  padding-top: env(safe-area-inset-top);
 }
-
-/* ── The masthead. The wordmark is the display name, always lowercase. ─────── */
 
 .masthead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--hairline) solid var(--rule);
+  padding: var(--space-4) var(--space-5) var(--space-3);
 }
 
 .wordmark {
-  font-size: var(--size-title);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-  margin: 0;
-}
-
-/* ── The day. Scale is the emphasis, because colour is not available. ──────── */
-
-.day {
-  font-size: var(--size-day);
-  line-height: var(--leading-tight);
+  font-family: var(--font-voice);
+  font-style: italic;
   font-weight: var(--weight-regular);
-  letter-spacing: -0.03em;
-  margin: var(--space-8) 0 0;
+  font-size: var(--size-serif-25);
+  line-height: 1;
+  color: var(--cream);
+}
+.wordmark .period {
+  color: var(--ember);
+  font-style: normal;
 }
 
-.day-label {
-  font-family: var(--font-ui);
-  font-size: var(--size-small);
-  letter-spacing: 0.08em;
+.lang {
+  font: var(--weight-medium) var(--size-mono-11) var(--font-mono);
+  letter-spacing: var(--track-10);
   text-transform: uppercase;
-  color: var(--ink-faint);
-  margin: 0;
+  color: var(--gold);
+  background: var(--gold-12);
+  border: 0;
+  border-radius: var(--radius-pill);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--space-3);
+  cursor: pointer;
 }
 
-.phase {
-  font-size: var(--size-title);
-  font-weight: var(--weight-regular);
-  margin: var(--space-1) 0 0;
+.gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  color: var(--clay);
+  border-radius: var(--radius-pill);
 }
 
-/* ── The voice. Anything the app says in character is set here. ────────────── */
-
-.voice {
-  font-size: var(--size-voice);
-  line-height: var(--leading-voice);
-  margin: var(--space-6) 0 0;
-  text-wrap: pretty;
+main {
+  flex: 1;
+  padding: 0 var(--space-5) var(--space-6);
 }
 
-.voice-lead {
-  font-size: var(--size-title);
-  line-height: var(--leading-tight);
-  margin: var(--space-6) 0 0;
-  text-wrap: balance;
-}
-
-.section {
-  margin-top: var(--space-8);
-  padding-top: var(--space-6);
-  border-top: var(--hairline) solid var(--rule);
-}
-
-.section-label {
-  font-family: var(--font-ui);
-  font-size: var(--size-small);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin: 0 0 var(--space-3);
-}
-
-.note {
-  font-size: var(--size-small);
-  color: var(--ink-soft);
-  margin: var(--space-4) 0 0;
-}
-
-.spacer {
-  flex: 1 1 auto;
-}
-
-.nav {
+.screen {
   display: flex;
-  gap: var(--space-1);
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
 }
 
-/* Three labels, one of them a short sentence, on a 360px phone. */
-.nav button {
-  font-size: var(--size-small);
-  padding-inline: var(--space-2);
+.screen > .pill {
+  align-self: flex-start;
 }
 
-.nav button[aria-current='page'] {
-  color: var(--ink);
-  border-bottom: 2px solid var(--ink);
-  border-radius: 0;
+.centre {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-7) 0;
 }
 
-/*
- * While the model is working. Not a spinner and not a skeleton: both are app
- * furniture, and this is a notebook. A word that fades is enough, and it is the
- * one place the app is allowed to say nothing useful.
- */
-.pending {
-  color: var(--ink-faint);
+.tabs {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--space-2);
+  background: var(--ink);
+  border-top: 1px solid var(--cream-10);
+  padding: var(--space-2) var(--space-5);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .pending {
-    animation: breathe 1.6s ease-in-out infinite;
-  }
-  @keyframes breathe {
-    0%,
-    100% {
-      opacity: 0.45;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-}
-
-/*
- * A blocked response from the safety floor. The one place the character is
- * switched off, so it is set plainly and never dressed up as the app talking.
- */
-.plain {
-  font-family: var(--font-ui);
-  font-size: var(--size-body);
-  border-left: 2px solid var(--ink);
-  padding-left: var(--space-4);
-}
-
-/*
- * The conversation.
- *
- * No bubbles, no avatars, no tails, no alternating alignment — that is chat-app
- * furniture and this is paper. It uses the split brand.md proposes instead:
- * **ink is the app talking, pencil is his own marks.** She is set in the voice
- * serif at full density; his lines are lighter and indented behind a rule, the
- * way something written in the margin looks next to something printed.
- *
- * It also happens to solve the shoulder test better than bubbles would: nothing
- * on screen reads as a messaging app someone else is being discussed in.
- */
-
-.conversacion {
-  margin-top: var(--space-6);
-  padding-top: var(--space-6);
-  border-top: var(--hairline) solid var(--rule);
-}
-
-.turno-ella {
-  margin: 0 0 var(--space-6);
-}
-
-.turno-el {
-  margin: 0 0 var(--space-6);
-  padding-left: var(--space-4);
-  border-left: var(--hairline) solid var(--ink-ghost);
-  color: var(--ink-soft);
-  font-size: var(--size-body);
-  line-height: var(--leading-voice);
-  white-space: pre-wrap;
-}
-
-/*
- * Deliberately NOT sticky. A pinned composer covered the last thing she said —
- * the one line he is actually there to read — and a bar welded to the bottom of
- * the screen is messaging-app furniture besides. The box sits after the
- * conversation, the way a reply sits after a letter.
- */
-.escribir {
-  padding-top: var(--space-2);
-}
-
-.escribir .field {
-  margin-top: var(--space-2);
-}
-
-/* ── What he has told the app. Visible, plain, individually deletable. ─────── */
-
-.observaciones {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.observaciones > li {
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-4);
-  border-bottom: var(--hairline) solid var(--rule);
-}
-
-.observaciones > li > .voice {
-  margin-top: 0;
-}
-
-.observacion-pie {
+.tab {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  justify-content: center;
+  min-height: var(--tap);
+  font-size: var(--size-ui-13);
+  font-weight: var(--weight-medium);
+  color: var(--clay); /* cream at 40% on ink is 3.5:1; clay reads at 6.4:1 */
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+}
+.tab[aria-current='page'] {
+  color: var(--ember);
+  font-weight: var(--weight-semibold);
 }
 
-.observacion-pie .note {
-  margin-top: 0;
-}
-
-textarea {
+/* The three registers. */
+.voice {
   font-family: var(--font-voice);
-  font-size: var(--size-voice);
-  line-height: var(--leading-voice);
-  width: 100%;
-  padding: var(--space-3);
-  color: var(--ink);
-  background: var(--paper-sunk);
-  border: var(--hairline) solid var(--ink-ghost);
-  border-radius: var(--radius);
-  resize: vertical;
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  line-height: 1.15;
 }
-
-textarea:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.mono {
+  font-family: var(--font-mono);
 }
-
-/* ── Controls. Sans lives here and nowhere else. ───────────────────────────── */
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-}
-
-button,
-.link-button {
+.plain {
   font-family: var(--font-ui);
-  font-size: var(--size-body);
-  min-height: var(--tap-target);
-  padding: var(--space-2) var(--space-4);
-  color: var(--ink);
-  background: transparent;
-  border: var(--hairline) solid var(--ink);
-  border-radius: var(--radius);
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.title {
+  font-size: var(--size-serif-40);
+}
+.subtitle {
+  font-size: var(--size-serif-30);
+}
+.lead {
+  font-size: var(--size-ui-17);
+}
+.muted {
+  color: var(--clay-soft);
+}
+.small {
+  font-size: var(--size-ui-14);
+}
+.gold {
+  color: var(--gold);
+}
+
+.label {
+  font-size: var(--size-mono-12);
+  letter-spacing: var(--track-20);
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+.register {
+  font-size: var(--size-serif-30);
+  line-height: 1.2;
+  font-weight: 400; /* it is an h1 for the outline, not for emphasis */
+  margin: 0;
+}
+
+.late {
+  font-size: var(--size-mono-14);
+  color: var(--gold);
+  letter-spacing: var(--track-10);
+}
+
+.bed,
+.portrait {
+  font-size: var(--size-serif-25);
+  line-height: 1.3;
+}
+
+/* Dial: the ring with his day inside. */
+.dial {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: var(--space-2) auto;
+}
+.dial svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dial-dim .dial-arc {
+  opacity: 0.35;
+}
+.dial-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.dial-day {
+  font-size: var(--size-mono-60);
+  line-height: 1;
+  color: var(--cream);
+}
+.dial-phase {
+  font-size: var(--size-mono-11);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--track-20);
+  text-transform: uppercase;
+  color: var(--ember);
+  margin-top: var(--space-1);
+}
+
+/* Ring: the loader. */
+.ring {
+  width: 48px;
+  height: 48px;
+  animation: ring-turn 1s linear infinite;
+}
+.ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+.ring-track {
+  stroke: var(--cream-10);
+}
+.ring-arc {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-dasharray: 40 86;
+}
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation-duration: 3s;
+  }
+}
+
+/* Arc: the ring unrolled. */
+.arc {
+  height: 2px;
+  border: 0;
+  margin: var(--space-3) 0;
+  background: var(--arc-divider);
+}
+
+/* Pill */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font: var(--weight-semibold) var(--size-ui-14) var(--font-ui);
+  text-decoration: none;
   cursor: pointer;
+  transition: opacity 120ms ease;
 }
-
-button:hover {
-  background: var(--paper-sunk);
-}
-
-button[disabled] {
-  color: var(--ink-ghost);
-  border-color: var(--ink-ghost);
+.pill:disabled {
+  opacity: 0.45;
   cursor: default;
 }
-
-button[disabled]:hover {
-  background: transparent;
+.pill-primary {
+  background: var(--ember);
+  color: var(--ink); /* the guide's primary button: ink on ember (5.2:1); cream on ember fails contrast */
+}
+.pill-secondary {
+  background: none;
+  color: var(--gold);
+  border-color: var(--gold-40);
+}
+.pill-secondary[aria-pressed='true'] {
+  background: var(--gold-12);
+}
+.pill-ghost {
+  background: none;
+  color: var(--clay);
+  padding: 0 var(--space-3);
+  font-weight: var(--weight-medium);
 }
 
-button.quiet {
-  border-color: transparent;
-  color: var(--ink-soft);
-  padding-inline: var(--space-2);
+/* Chip */
+.chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--cream-10);
+  color: var(--clay);
+  font-size: var(--size-ui-12);
+  text-transform: lowercase;
+  vertical-align: middle;
 }
-
-button.quiet:hover {
-  border-color: var(--rule);
-}
-
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-/* ── Form. Deliberately not a log: one date, not a history of her. ─────────── */
-
-.field {
-  display: block;
-  margin-top: var(--space-6);
-}
-
-.field-label {
-  display: block;
-  font-family: var(--font-ui);
-  font-size: var(--size-small);
-  color: var(--ink-soft);
-  margin-bottom: var(--space-2);
-}
-
-input {
-  font-family: var(--font-ui);
-  font-size: var(--size-body);
-  min-height: var(--tap-target);
-  width: 100%;
-  max-width: 18rem;
-  padding: var(--space-2) var(--space-3);
-  color: var(--ink);
-  background: var(--paper-sunk);
-  border: var(--hairline) solid var(--ink-ghost);
-  border-radius: var(--radius);
-}
-
-.field-error {
-  font-family: var(--font-ui);
-  font-size: var(--size-small);
-  color: var(--ink);
-  margin-top: var(--space-2);
-  border-left: 2px solid var(--ink);
-  padding-left: var(--space-3);
-}
-
-/*
- * `display: flex` on a summary removes the browser's disclosure marker, which
- * left this reading as a dead label rather than something openable. The marker
- * is drawn explicitly instead, so the affordance survives the layout.
- */
-details > summary {
-  font-family: var(--font-ui);
-  font-size: var(--size-small);
-  letter-spacing: 0.08em;
+.chip-ai {
+  font-size: var(--size-mono-11);
+  letter-spacing: var(--track-10);
   text-transform: uppercase;
-  color: var(--ink-faint);
-  cursor: pointer;
-  min-height: var(--tap-target);
+}
+
+/* Card */
+.card {
+  background: var(--ink-deep);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.card-gradient {
+  background: var(--card-gradient), var(--ink-deep);
+}
+.card-title {
+  font-size: var(--size-ui-17);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+.card-body {
+  font-size: var(--size-ui-14);
+  line-height: 1.55;
+  color: var(--clay-soft);
+}
+.card .pill {
+  align-self: flex-start;
+}
+
+/* Rows */
+.row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  list-style: none;
+  flex-wrap: wrap;
+}
+.row-end {
+  display: flex;
+  justify-content: flex-end;
+}
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-details > summary::-webkit-details-marker {
+/* Forms */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+.field-row {
+  display: flex;
+  gap: var(--space-3);
+}
+input,
+textarea {
+  font: var(--weight-regular) var(--size-ui-17) var(--font-ui);
+  color: var(--cream);
+  background: var(--ink-deep);
+  border: 1px solid var(--cream-10);
+  border-radius: 12px;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+  color-scheme: dark;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--clay-muted);
+}
+input:disabled,
+textarea:disabled {
+  opacity: 0.5;
+}
+input[type='number'] {
+  font-family: var(--font-mono);
+}
+.with-unit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.unit {
+  color: var(--clay);
+  font-size: var(--size-ui-13);
+}
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Phase cards */
+.phase-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.moon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.more summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--gold);
+  font-size: var(--size-ui-14);
+  font-weight: var(--weight-medium);
+}
+.more summary::-webkit-details-marker {
   display: none;
 }
-
-details > summary::after {
-  content: "";
-  width: 0.5em;
-  height: 0.5em;
-  border-right: var(--hairline) solid currentColor;
-  border-bottom: var(--hairline) solid currentColor;
-  transform: rotate(45deg) translate(-0.1em, -0.1em);
-  transition: transform 120ms ease-out;
+.more summary::before {
+  content: '+';
+  font-family: var(--font-mono);
+  width: 1em;
+}
+.more[open] summary::before {
+  content: '−';
+}
+.more[open] .more-open,
+.more:not([open]) .more-close {
+  display: none;
+}
+.more > p {
+  padding-top: var(--space-2);
 }
 
-details[open] > summary::after {
-  transform: rotate(-135deg) translate(-0.1em, -0.1em);
+/* Know Her: ink and pencil. Her turns carry the voice; his sit behind a rule. */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.turn.her {
+  /* A chat turn, not a headline: the same weight on the page as his. */
+  font-size: var(--size-ui-17);
+  line-height: 1.4;
+}
+.turn.him {
+  border-left: 2px solid var(--cream-25);
+  padding-left: var(--space-3);
+  color: var(--clay-soft);
+  font-size: var(--size-ui-14);
+}
+.composer {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.composer textarea {
+  flex: 1;
+}
+.told-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.told-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--cream-10);
 }
 
-details[open] > summary {
-  margin-bottom: var(--space-3);
-  color: var(--ink-soft);
+/* Gates: disclosure and lock, one card on ink. */
+.gate {
+  max-width: var(--measure);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  justify-content: center;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .page {
-    animation: settle 240ms ease-out;
-  }
-  @keyframes settle {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
+/* A consent card over whatever screen asked, so that screen keeps its place. */
+.gate-over {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--ink);
+  overflow-y: auto;
+}
+
+/* The loader beside its one line. */
+.centre-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--ink-deep);
+  background: color-mix(in srgb, var(--ink-deep) 75%, transparent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 10;
+}
+.sheet {
+  width: 100%;
+  max-width: var(--measure);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--ink);
+  border-radius: var(--radius-card-lg) var(--radius-card-lg) 0 0;
+  border-top: 1px solid var(--cream-10);
+  padding: var(--space-5) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+  outline: none;
+}
+.sheet-title {
+  font-family: var(--font-voice);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  font-size: var(--size-serif-30);
+  margin-bottom: var(--space-4);
+}
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.settings section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.settings h4 {
+  font-weight: var(--weight-medium);
+}
+.idle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.idle input {
+  width: 4.5em;
+}
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* Recovery and Restore: a card inside the account section, set apart because
+   what happens in it cannot be undone from anywhere else. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--cream-10);
+  border-radius: var(--radius-card);
+  background: var(--ink-deep);
+}
+.panel label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+/* The code itself: big enough to copy off the screen by hand, since that is
+   exactly what he is being asked to do. */
+.code {
+  font-size: var(--size-mono-14);
+  letter-spacing: var(--track-14);
+  color: var(--gold);
+  word-break: break-all;
+}
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.links a[aria-disabled='true'] {
+  color: var(--clay);
+  text-decoration: none;
 }

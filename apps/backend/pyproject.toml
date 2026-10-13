@@ -1,25 +1,47 @@
 [project]
-name = "her-backend"
+name = "lei-backend"
 version = "0.0.0"
-description = "her. private backend: safety floor, prompt assembly, the only Anthropic call"
-requires-python = ">=3.12"
+description = "lei. private backend: the safety floor, prompt assembly, the only Anthropic call"
+requires-python = ">=3.13"
 dependencies = [
-    "anthropic>=0.92",
     "fastapi>=0.115",
-    "uvicorn>=0.34",
+    "uvicorn[standard]>=0.34",
     "pydantic>=2.10",
+    "anthropic>=1.2,<2",
     "python-dotenv>=1.0",
+    "presidio-analyzer>=2.2.364",
+    "es-core-news-sm",
+    "en-core-web-sm",
+    "it-core-news-sm",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27"]
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9", "httpx>=0.27"]
+trace = [
+    "arize-phoenix>=20.16.0",
+    "arize-phoenix-otel>=0.17.2",
+]
 
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/lei"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["gate: deterministic eval gate"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.uv.sources]
+es-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl" }
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+it-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/it_core_news_sm-3.8.0/it_core_news_sm-3.8.0-py3-none-any.whl" }

@@ -1,0 +1,12 @@
+# NOTE: Docker reads the .dockerignore at the build-context root (the repo root),
+# not this one. Keep the repo-root .dockerignore a superset of these patterns.
+.venv
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+tests
+node_modules

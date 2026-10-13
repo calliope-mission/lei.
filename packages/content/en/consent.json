@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "her-data",
+    "version": "v1",
+    "title": "Storing her cycle data",
+    "body": "lei. stores her first name, the first day of her last period, her cycle length and her period length, plus anything you tell it about her later. This data is encrypted on this device with a key that stays on the device. If you add an account, the encrypted copy is synced to our server, which stores it without being able to read it. You can export or delete all of it at any time from Settings; deleting withdraws this consent."
+  },
+  {
+    "kind": "her-context-to-ai",
+    "version": "v2",
+    "title": "Sending her context to the AI",
+    "body": "To write a suggestion, lei. sends the day of her cycle, the phase and the notes you have written about her to the AI provider, once per request. Before anything leaves, her name and other people's names are changed to made-up ones, and addresses, phone numbers, emails and ID numbers are replaced or removed. The city, her age and her tastes stay, because the suggestion needs them. The provider uses it to write the answer and does not keep it beyond its own retention period. We do not store it after the answer arrives. You can withdraw this consent by deleting your data in Settings; after that no further requests are sent."
+  }
+]

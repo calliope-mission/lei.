@@ -1,0 +1,31 @@
+# The build context must be the repo root (packages/content lives there), so
+# deploy from the root with both paths spelled out:
+#   flyctl deploy --config apps/backend/fly.toml --dockerfile apps/backend/Dockerfile
+# Secrets (never in this file): ANTHROPIC_API_KEY, INTERNAL_TOKEN.
+app = "lei-backend"
+primary_region = "ams"
+
+[build]
+  dockerfile = "apps/backend/Dockerfile"
+
+[env]
+  BIND_HOST = "0.0.0.0"
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

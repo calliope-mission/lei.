@@ -1,15 +1,14 @@
 /*
- * Minimal app-shell cache. Hand-rolled rather than pulled from a plugin: this
- * app must work in a bedroom with bad wifi, and the offline behaviour is small
- * enough to read in one sitting and important enough to be worth reading.
+ * App-shell service worker. Navigations are network-first (a deploy is picked
+ * up), same-origin assets cache-first (they are content-hashed by the build).
  *
- * What is NOT cached, deliberately: anything from the gateway. A stale tip
- * served from cache would be a confident answer about a day that has since
- * moved, which is the exact failure the stale state exists to prevent.
+ * Nothing from another origin is ever cached — not the gateway, not Supabase.
+ * A cached tip is a confident answer about a day that has moved, which is the
+ * exact failure the stale state exists to prevent.
  */
 
-const CACHE = 'her-shell-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'lei-shell-v1';
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/maskable.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,12 +28,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) return;
 
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // never the API, never Supabase
-
-  // Navigations: network first, so a deploy is picked up, falling back to the
-  // cached shell when there is nothing to reach.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => caches.match('/index.html').then((r) => r ?? Response.error())),
@@ -42,7 +37,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache first, they are content-hashed by the build.
   event.respondWith(
     caches.match(request).then(
       (hit) =>

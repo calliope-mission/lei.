@@ -1,16 +1,21 @@
 node_modules/
 dist/
-*.tsbuildinfo
 .env
 .env.*
 !.env.example
-coverage/
-.DS_Store
-.eval-cache/
-.history/
+.dev.vars
 .venv/
 __pycache__/
 .pytest_cache/
-*.egg-info/
-.playwright-mcp/
-*.local.png
+coverage/
+.wrangler/
+.history/
+*.tsbuildinfo
+.DS_Store
+.eval-cache/
+
+# Playwright run output
+test-results/
+
+# Claude Code session flags
+.claude/state/

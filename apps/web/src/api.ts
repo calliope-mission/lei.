@@ -1,182 +1,187 @@
-import type { Tip, ChatTurn, Extraction, Portrait } from '@her/core/schemas';
-import type { CycleState } from '@her/core/cycle';
-import { getClient } from './session';
-import type { Ella, Turn } from './ella';
+import { bandFor, type CycleState } from '@lei/core/cycle';
+import {
+  AiResponseSchema,
+  GenerateRequestSchema,
+  type ChatTurn,
+  type CycleContext,
+  type Extraction,
+  type GenerateRequest,
+  type PersonalContext,
+  type Portrait,
+  type Tip,
+} from '@lei/core/wire';
+import type { UiKey } from './i18n';
+import { getSession } from './session';
+import type { Vault } from './vault/vault';
 
 /**
- * The only way out of this app.
- *
- * The browser talks to the gateway and to nothing else — never to the model
- * provider, never to a prompt. It sends a typed *intent*; prompt assembly, the
- * safety floor and the provider call all live behind the internal boundary, in
- * the private backend. `tests/boundaries.test.ts` fails the build if this file
- * so much as names the SDK, its host or its key.
+ * The only exit. Every model call in the app goes through `generate`, which
+ * sends a typed intent — never a prompt — with the session's bearer, and
+ * hands back a three-way result. A server message string is never surfaced:
+ * the caller gets a code and maps it to `ui.json`, so the wording on screen
+ * is always lei's, in his language.
  */
 
-const GATEWAY = (import.meta.env['VITE_GATEWAY_URL'] ?? '').replace(/\/$/u, '');
+export type AiErrorCode = 'offline' | 'invalid' | 'limited' | 'unavailable' | 'upstream' | 'refused' | 'disabled' | 'no-session';
 
-/** What the app does when the model is unavailable, refused, or says no. */
-export type AiResult<T> =
-  | { readonly status: 'ok'; readonly data: T }
-  /** The safety floor fired. Ships verbatim, never restyled. */
-  | { readonly status: 'blocked'; readonly response: string }
-  | { readonly status: 'error'; readonly code: string; readonly message: string };
-
-/**
- * Cycle context, reduced to what the prompt is allowed to know: a day, a phase,
- * and whether we are sure. The anchor date itself never leaves the device.
- */
-export function cycleContext(state: CycleState) {
-  if (state.status === 'confident' || state.status === 'late') {
-    return { day: state.day, phase: state.phase, stale: false };
-  }
-  return { day: null, phase: null, stale: true };
+export interface OutputByKind {
+  tip: Tip;
+  chat: ChatTurn;
+  extract: Extraction;
+  portrait: Portrait;
 }
 
-/** Everything the app has learned, in the shape the backend expects. */
-export function personalContext(ella: Ella) {
-  return {
-    nombre: ella.nombre,
-    retrato: ella.retrato,
-    observaciones: ella.observaciones.map((o) => o.texto).slice(0, 40),
-    temasCerrados: ella.temasCerrados,
-  };
+export type AiResult<K extends GenerateRequest['kind'] = GenerateRequest['kind']> =
+  | { readonly status: 'ok'; readonly output: OutputByKind[K]; readonly trace?: string }
+  /** The safety floor: fixed plain text, rendered verbatim, no chip. */
+  | { readonly status: 'blocked'; readonly category: 'medical' | 'self-harm' | 'coercion' | 'violence'; readonly text: string; readonly trace?: string }
+  | AiError;
+
+export interface AiError {
+  readonly status: 'error';
+  readonly code: AiErrorCode;
 }
 
-/**
- * Failure messages are written here, in voice, rather than surfaced raw. The one
- * exception is a `blocked` response, which ships exactly as the backend wrote it
- * — that is the one place the character is switched off, and restyling it here
- * would put the character back.
- */
-const FALLBACK: Record<string, string> = {
-  'sin-configurar': 'Esto todavía no está conectado a nada.',
-  'sin-sesion': 'No he podido abrir sesión. Sin ella no puedo pedir nada.',
-  'sin-red': 'No hay red. Lo de esta pantalla sigue funcionando.',
-  upstream: 'Se ha caído por el otro lado. Vuelve a pedirlo en un momento.',
-  refused: 'Por ahí no entro. Pídeme otra cosa.',
-};
+const ERROR_CODES: readonly AiErrorCode[] = ['offline', 'invalid', 'limited', 'unavailable', 'upstream', 'refused', 'disabled', 'no-session'];
+const isErrorCode = (v: unknown): v is AiErrorCode => (ERROR_CODES as readonly unknown[]).includes(v);
 
-function failure<T>(code: string, message?: string): AiResult<T> {
-  return {
-    status: 'error',
-    code,
-    message: message ?? FALLBACK[code] ?? 'Algo ha fallado y no sé qué.',
-  };
+/** HTTP status → code, for responses whose body carries no code we know. */
+function codeFor(status: number): AiErrorCode {
+  if (status === 400 || status === 413 || status === 422) return 'invalid';
+  if (status === 401 || status === 403) return 'no-session';
+  if (status === 429) return 'limited';
+  if (status === 503) return 'unavailable';
+  return 'upstream';
 }
 
-async function post<T>(body: unknown): Promise<AiResult<T>> {
-  if (GATEWAY === '') return failure('sin-configurar');
+const error = (code: AiErrorCode): AiError => ({ status: 'error', code });
 
-  const supabase = getClient();
-  const session = await supabase?.auth.getSession();
-  const token = session?.data.session?.access_token;
-  if (!token) return failure('sin-sesion');
+/** The line for a code. `disabled` and `no-session` have no line of their own: to him they read as unreachable. */
+export function errorKey(code: AiErrorCode): UiKey {
+  if (code === 'disabled' || code === 'no-session') return 'errors.unavailable';
+  return `errors.${code}`;
+}
 
-  let response: Response;
+export async function generate<R extends GenerateRequest>(req: R, session?: string): Promise<AiResult<R['kind']>> {
+  // Validate before anything leaves the device: a malformed intent is a bug
+  // here, not a round trip.
+  if (!GenerateRequestSchema.safeParse(req).success) return error('invalid');
+  const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
+  if (!gateway) return error('disabled');
+
+  const auth = await getSession();
+  if (auth.status === 'disabled') return error('disabled');
+  if (auth.status === 'offline') return error('no-session');
+
+  let res: Response;
   try {
-    response = await fetch(`${GATEWAY}/v1/generate`, {
+    res = await fetch(`${gateway}/v1/generate`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify(body),
+      headers: {
+        authorization: `Bearer ${auth.token}`,
+        'content-type': 'application/json',
+        // Preview tracing only: the Know Her thread id (docs/plans/evals.md).
+        ...(TRACE_FEEDBACK && session ? { 'x-lei-session': session } : {}),
+      },
+      body: JSON.stringify(req),
     });
   } catch {
-    return failure('sin-red');
+    // A fetch that throws is not proof he is offline. An unreachable gateway is
+    // our problem, and "you're offline" sends him to check his wifi for a fault
+    // that is ours — which is exactly what it did on 2026-09-12. Only
+    // `onLine === false` is trustworthy: a browser that says offline is offline,
+    // one that says online may still not reach us.
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return error(offline ? 'offline' : 'unavailable');
   }
 
-  let payload: unknown;
+  let body: unknown = null;
   try {
-    payload = await response.json();
+    body = await res.json();
   } catch {
-    return failure('upstream');
+    // not JSON: the status alone decides
   }
 
-  const result = payload as {
-    status?: string;
-    data?: T;
-    response?: string;
-    code?: string;
-    message?: string;
-  };
-
-  if (result.status === 'ok' && result.data !== undefined) {
-    return { status: 'ok', data: result.data };
+  if (!res.ok) {
+    const code = (body as { code?: unknown } | null)?.code;
+    return error(isErrorCode(code) ? code : codeFor(res.status));
   }
-  if (result.status === 'blocked' && typeof result.response === 'string') {
-    return { status: 'blocked', response: result.response };
-  }
-  // The gateway already writes rate-limit and quota messages in Spanish; use
-  // its wording rather than second-guessing it.
-  return failure(result.code ?? 'upstream', result.message);
+
+  const parsed = AiResponseSchema.safeParse(body);
+  if (!parsed.success) return error('upstream');
+  const data = parsed.data;
+  const trace = data.trace ? { trace: data.trace } : {};
+  if (data.status === 'blocked') return { status: 'blocked', category: data.category, text: data.text, ...trace };
+  if (data.kind !== req.kind) return error('upstream');
+  return { status: 'ok', output: data.output as OutputByKind[R['kind']], ...trace };
 }
 
-export function requestTip(
-  state: CycleState,
-  ella: Ella,
-  anteriores: readonly string[],
-): Promise<AiResult<Tip>> {
-  return post<Tip>({
-    kind: 'tip',
-    cycle: cycleContext(state),
-    personal: personalContext(ella),
-    // Prior tips travel with the request so the generator can be told to change
-    // angle, sense and scale. v4 kept these in React state only, so a reload
-    // silently wiped the diversity memory the spec says must not break.
-    anteriores: anteriores.slice(0, 12),
-  });
-}
-
-export function requestChat(
-  state: CycleState,
-  ella: Ella,
-  historial: readonly Turn[],
-  mensaje: string,
-): Promise<AiResult<ChatTurn>> {
-  return post<ChatTurn>({
-    kind: 'chat',
-    cycle: cycleContext(state),
-    personal: personalContext(ella),
-    // Capped at 8 by the client and re-clamped by the backend. The window is
-    // deliberately short: depth comes from the portrait, not from replaying the
-    // whole transcript, which would carry his framing forward as fact.
-    historial: historial.slice(-8),
-    mensaje,
-  });
-}
-
-/*
- * NOTE: `askPersonalization` — one of the five AI functions — has no caller here
- * any more. The conversation surface replaced the question queue, and `chatStep`
- * already asks at most one thing per turn out of what he just said, which is what
- * the ask function existed to produce. The backend still implements it and
- * `test_prompts.py` still pins the count at five. Someone should decide whether
- * it earns its place or whether the count should drop to four; deleting an AI
- * function is a spec change, not a cleanup, so it is flagged rather than done.
- * ponytail: dead client-side call path kept on purpose; drop it, or drop the
- * function, once the five-function count is re-decided.
+/**
+ * The thumb, and only the thumb. His reason, if he wrote one, stays in the
+ * vault: `docs/architecture.md` says telemetry is literals, and a sentence
+ * about a tip is a sentence about her. Best effort — a rating that does not
+ * arrive is not worth a line of error copy.
  */
-
-export function requestExtraction(
-  state: CycleState,
-  ella: Ella,
-  pregunta: string | null,
-  respuesta: string,
-): Promise<AiResult<Extraction>> {
-  return post<Extraction>({
-    kind: 'extract',
-    cycle: cycleContext(state),
-    personal: personalContext(ella),
-    // 220 is the gateway's own cap on this field (`requests.ts`), applied here
-    // rather than at the call site so no future caller has to rediscover it.
-    pregunta: pregunta === null ? null : pregunta.slice(0, 220),
-    respuesta,
-  });
+export async function rate(rating: 'up' | 'down'): Promise<void> {
+  const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
+  if (!gateway) return;
+  const session = await getSession();
+  if (session.status !== 'ok') return;
+  try {
+    await fetch(`${gateway}/v1/rate`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ rating }),
+    });
+  } catch {
+    // The ratio loses one vote. He is told nothing, because nothing is owed to him here.
+  }
 }
 
-export function requestPortrait(state: CycleState, ella: Ella): Promise<AiResult<Portrait>> {
-  return post<Portrait>({
-    kind: 'portrait',
-    cycle: cycleContext(state),
-    personal: personalContext(ella),
-  });
+/**
+ * Preview with `--trace` only (docs/plans/evals.md): his thumb and his words
+ * go to that reply's trace on the preview PC. In every other build this is
+ * false and his reason stays in the vault, as `rate` says.
+ */
+export const TRACE_FEEDBACK = import.meta.env['VITE_TRACE_FEEDBACK'] === '1';
+
+export async function feedback(trace: string, rating: 'up' | 'down' | 'none', reason?: string): Promise<void> {
+  const gateway = import.meta.env['VITE_GATEWAY_URL'] as string | undefined;
+  if (!TRACE_FEEDBACK || !gateway) return;
+  const session = await getSession();
+  if (session.status !== 'ok') return;
+  try {
+    await fetch(`${gateway}/v1/feedback`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ trace, rating, ...(reason ? { reason: reason.slice(0, 500) } : {}) }),
+    });
+  } catch {
+    // Best effort, like the thumb.
+  }
+}
+
+/** What the model may know about where she is. The anchor date stays on the device. */
+export function cycleContextOf(state: CycleState): CycleContext {
+  const band = bandFor(state);
+  switch (state.status) {
+    case 'confident':
+      return { day: Math.min(state.day, 60), phase: state.phase, band, late: false, stale: false };
+    case 'late':
+      return { day: Math.min(state.day, 60), phase: state.phase, band, late: true, stale: false };
+    case 'stale':
+      return { day: null, phase: null, band, late: false, stale: true };
+    default:
+      return { day: null, phase: null, band, late: false, stale: false };
+  }
+}
+
+/** His account of her, capped as `spec-personalization.md` § 7 says: newest 40 lines, newest 8 closed topics. */
+export function personalContextOf(vault: Vault): PersonalContext {
+  return {
+    name: vault.name ? vault.name.slice(0, 40) : null,
+    portrait: vault.portrait ? vault.portrait.slice(0, 1600) : null,
+    observations: [...vault.observations].sort((a, b) => a.at.localeCompare(b.at)).slice(-40),
+    closedTopics: vault.closedTopics.slice(-8),
+  };
 }

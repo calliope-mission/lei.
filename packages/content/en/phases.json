@@ -1,0 +1,58 @@
+{
+  "register": {
+    "menstrual": [
+      "Energy's dipping. Comfort over plans.",
+      "Low week. Bring warmth, not questions."
+    ],
+    "follicular": [
+      "She's coming back up. Make a plan.",
+      "Doors open this week. Walk through one."
+    ],
+    "ovulation": [
+      "She's at full volume. Be in the room.",
+      "Peak week. Specific beats sweet."
+    ],
+    "luteal-early": [
+      "Calm water. Home is the plan.",
+      "Settled days. Keep them settled."
+    ],
+    "luteal-late": [
+      "Everything costs double. Carry something.",
+      "Boss battle week. Be the calm one."
+    ],
+    "late": [
+      "Past the date. By your count, not hers.",
+      "Nothing to read here. Update when it starts."
+    ],
+    "stale": [
+      "I've lost the thread. That date is old.",
+      "Give me a new date. Then I'm useful again."
+    ],
+    "any": [
+      "No date yet. Kindness doesn't need one.",
+      "Any day works. Start with one thing."
+    ]
+  },
+  "phases": {
+    "menstrual": {
+      "name": "Menstrual",
+      "desc": "Hormones at their lowest. Tired, inward, sensitive. Bring warmth, not demands.",
+      "more": "Oestrogen and progesterone hit their lowest point. The lining sheds, prostaglandins bring the cramps, iron drops, and the tiredness is real: physiology, not mood. Bright lights, noise and social pressure all cost her extra. What helps: literal warmth (a heating pad, a hot bath, the good blanket), magnesium-rich food (dark chocolate is not a meme, it helps), quiet time together. What doesn't: solving her feelings, planning anything intense, expecting her to perform. Your job this week is to be warm and to want nothing."
+    },
+    "follicular": {
+      "name": "Follicular",
+      "desc": "Oestrogen rises. Energy and openness come back. Plans, novelty and light flirting land now.",
+      "more": "Oestrogen climbs steadily and takes serotonin and dopamine with it. She thinks faster, learns faster, takes more risks; verbal fluency peaks, so she is funnier, sharper and readier to argue, and to win. Sleep improves, energy steadies. Big conversations land best now, and new experiences get received instead of endured. Don't spend these days on routine: propose something, surprise her, ask the bigger questions."
+    },
+    "ovulation": {
+      "name": "Ovulation",
+      "desc": "Hormones peak, and so does she. Confident, quick, selective. Show up, see her, mean it.",
+      "more": "LH surges, oestrogen peaks, testosterone briefly spikes. Confidence and energy run at their highest, and she is at her most selective: generic flattery falls flat, specific attention lands hard. Whatever you notice about her, say it in detail. This is the worst week of the month to schedule a late call, and the best one to be in the room with your phone face down."
+    },
+    "luteal": {
+      "name": "Luteal",
+      "desc": "Progesterone rises, then falls. Nesting first, then the hard days. Calm and comfort score highest.",
+      "more": "Progesterone rises sharply after ovulation, peaks around day 21, then both it and oestrogen fall. The early luteal days often feel good: a calmer, nesting energy. Then, for most, the last three to seven days bring irritability, bloating, cravings for salt, carbs and chocolate, broken sleep and a shorter fuse, because serotonin drops. She is not being difficult; she is running on less. What works: reduce what she has to carry (cook, tidy, handle the errands) and do not argue with her perception in the moment. Whatever she is upset about is real; the cycle explains why it costs her more, never that it doesn't matter. Take the thing off her plate before she asks."
+    }
+  }
+}

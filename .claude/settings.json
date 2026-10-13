@@ -1,5 +1,8 @@
 {
-  "enabledPlugins": {
-    "ponytail@ponytail": true
+  "plansDirectory": "./docs/plans",
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/roadmap-status.sh" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/quick-mode.sh" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/plan-check.sh" }] }]
   }
 }

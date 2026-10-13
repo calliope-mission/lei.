@@ -1,0 +1,23 @@
+name: eval-llm
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+        working-directory: apps/backend
+      # lei.evals.run_live lands in Phase 3; until then this job fails on purpose
+      # rather than hiding behind continue-on-error.
+      - run: uv run python -m lei.evals.run_live
+        working-directory: apps/backend
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

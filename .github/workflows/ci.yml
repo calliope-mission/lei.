@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  # deploy.yml runs these same gates before it ships anything, rather than
+  # trusting that the push that triggered it was already green.
+  workflow_call:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+        working-directory: apps/backend
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint:py
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run e2e
+        env:
+          CI: "1"
+      # The shipped CSP, exercised against the real bundle: Pages applies
+      # `_headers` and the dev server does not, so nothing else would catch a
+      # policy that blocks the app. This also stands in for a bare
+      # `build:web` step — it builds first, with production-shaped origins.
+      - run: npm run csp
+      # The service worker registers only in a production build, so no
+      # Playwright suite has one; this is the only place offline is exercised.
+      - run: npm run offline
+      - run: npx wrangler deploy --dry-run
+        working-directory: apps/gateway
+      - run: docker build -f apps/backend/Dockerfile .
+      # Production dependencies only: dev advisories are noise we cannot ship,
+      # and a red build for a vitest transitive teaches people to ignore red.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: uv run --with pip-audit pip-audit
+        working-directory: apps/backend

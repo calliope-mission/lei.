@@ -1,0 +1,185 @@
+{
+  "masthead": {
+    "settings": "Settings"
+  },
+  "tabs": {
+    "today": "Today",
+    "cycle": "Cycle",
+    "knowHer": "Know Her"
+  },
+  "today": {
+    "header": "{name} · Day {day}",
+    "headerNoName": "Day {day}",
+    "moveLabel": "Today's move",
+    "bedLabel": "And in bed",
+    "forHerLabel": "For her, specifically",
+    "forHerIdle": "So far I have the day. Ask and I'll work with that.",
+    "forHerIdleWithPortrait": "I have the day and what you've told me. Ask.",
+    "forHerHint": "The more you tell me in Know Her, the less generic I get.",
+    "lateLine": "D{day} · {n} late",
+    "lateCopy": "By your count, not hers. Nothing to read into it. Update the date when it starts.",
+    "staleTitle": "I don't know where she is.",
+    "staleCopy": "That date is old. Give me a fresh one and I'm back.",
+    "unsetTitle": "No date yet.",
+    "unsetCopy": "Tell me when her last period started and I'll take it from there.",
+    "invalidCopy": "That date is in the future. I'm good, but not that good. Pick one that's already happened.",
+    "toCycle": "Set the date",
+    "askingHint": "One moment. I am on it.",
+    "rateWhy": "What is wrong with it?",
+    "rateThanks": "Noted.",
+    "rateLocal": "It stays on your phone.",
+    "rateShared": "In this test version, what you write comes to us, to make lei. better."
+  },
+  "cycle": {
+    "title": "Cycle",
+    "name": "Her name",
+    "namePlaceholder": "First name or nickname",
+    "firstDay": "First day of her last period",
+    "cycleLen": "Cycle length",
+    "periodLen": "Period length",
+    "days": "days",
+    "how": "One date, two lengths. No history, no averages: when the next one starts, change the date.",
+    "aboutTitle": "The four phases",
+    "aboutIntro": "Four phases. Each changes what she has energy for and what it costs her. Your job changes with them.",
+    "knowMore": "Know more",
+    "showLess": "Show less",
+    "stored": "Kept on this device, encrypted. Her name, one date, two lengths.",
+    "privacy": "Privacy"
+  },
+  "knowHer": {
+    "title": "Know Her",
+    "placeholder": "Anything, however it comes out",
+    "send": "Send",
+    "skip": "Skip this one",
+    "restart": "Start over",
+    "toldTitle": "What you've told me ({n})",
+    "noItems": "Nothing yet. That's fine; talk.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "saveItem": "Save",
+    "cancelItem": "Cancel",
+    "inferredTag": "gathered",
+    "saidTag": "you said",
+    "categories": {
+      "general": "About her",
+      "food": "Food & drink",
+      "music": "Music",
+      "series": "Series & films",
+      "events": "Plans & places",
+      "surprises": "Loves to receive",
+      "memes": "Humour",
+      "phrases": "Words that land"
+    },
+    "skipped": "Skipped."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "account": "Sync & account",
+    "accountAnon": "No account. Everything lives on this phone.",
+    "accountUpgrade": "Add an account to sync",
+    "sync": "Sync",
+    "recovery": "Recovery code",
+    "lock": "App lock",
+    "lockOn": "On",
+    "lockOff": "Off",
+    "lockIdle": "Lock after {n} min idle",
+    "lockWhy": "For when someone picks up your phone. Not for hiding her.",
+    "export": "Export my data",
+    "deleteAll": "Delete everything",
+    "deleteConfirm": "Everything, everywhere, for good. Her name, the date, what you've told me. Sure?",
+    "deleteDone": "Gone. Nothing of hers is left here.",
+    "about": "About",
+    "aiDisclosure": "About the AI",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "forHer": "A page for her",
+    "subprocessors": "Who handles the data",
+    "version": "Version"
+  },
+  "account": {
+    "signedOut": "Signed out. Everything stays on this phone.",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "sendCode": "Send a code",
+    "codePlaceholder": "The code from the email",
+    "verify": "Confirm",
+    "google": "Continue with Google",
+    "signOut": "Sign out",
+    "upgradeBody": "With an account, what you tell me follows you from one phone to the next, encrypted before it leaves this one.",
+    "syncOff": "Not syncing. Everything lives on this phone.",
+    "syncing": "Syncing.",
+    "synced": "Up to date on all your phones.",
+    "conflict": "Another phone wrote first. Trying again.",
+    "restoreTitle": "Your code",
+    "restoreBody": "This phone has no key. Type the code I gave you on the other one and I bring it all over.",
+    "restoreCode": "Recovery code",
+    "restore": "Restore",
+    "restoreFailed": "That code opens nothing. Check it again."
+  },
+  "recovery": {
+    "title": "Write this down",
+    "body": "This code is the only key to what you have told me. I can't recover it. A new phone without it starts blank.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "saved": "I've saved it",
+    "newCode": "New recovery code",
+    "newCodeWarning": "The old code stops working. Your other phones will ask for this one.",
+    "lostBody": "Lose the code and the phone and it is all gone. There is no back door."
+  },
+  "disclosure": {
+    "title": "Before we start",
+    "body": "lei. is an AI, not a doctor. For adults. She should know you keep it.",
+    "cta": "Understood"
+  },
+  "lock": {
+    "title": "Locked",
+    "body": "Unlock with your phone's own lock. Nothing else is asked.",
+    "unlock": "Unlock",
+    "unavailable": "This phone has no screen lock I can use, so the app lock stays off."
+  },
+  "actions": {
+    "save": "Save",
+    "saved": "Saved",
+    "another": "Another",
+    "askLei": "Ask lei.",
+    "tryAnother": "Try another",
+    "send": "Send",
+    "skip": "Skip this one",
+    "restart": "Start over",
+    "retry": "Try again",
+    "knowMore": "Know more",
+    "showLess": "Show less",
+    "rateUp": "Useful",
+    "rateDown": "Not useful"
+  },
+  "states": {
+    "unset": "No date yet. Tell me when her last period started and I'll take it from there.",
+    "invalid": "That date is in the future. I'm good, but not that good.",
+    "stale": "I don't know where she is. That date is old; give me a fresh one.",
+    "late": "By your count. Nothing to read into it; update the date when it starts."
+  },
+  "labels": {
+    "day": "Day",
+    "phase": "Phase",
+    "late": "late"
+  },
+  "ai": {
+    "chip": "AI",
+    "disclosure": "Written by an AI from the day, the phase and what you've told me. Not a doctor, not her."
+  },
+  "consent": {
+    "accept": "Agreed",
+    "notNow": "Not now",
+    "storageNote": "What you tell me stays on this phone, encrypted. Delete it whenever you like."
+  },
+  "errors": {
+    "offline": "You're offline. I'll still be here.",
+    "limited": "That's enough for today. Come back tomorrow.",
+    "unavailable": "Something on my side didn't answer. Try again in a bit.",
+    "refused": "Couldn't tell you. Ask her.",
+    "generic": "That didn't work. Try again.",
+    "invalid": "Something did not add up on my side. Try again.",
+    "upstream": "No answer came back. Try again in a bit."
+  }
+}

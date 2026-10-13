@@ -1,0 +1,25 @@
+name = "lei-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-03-10"
+compatibility_flags = ["nodejs_compat"]
+
+# Secrets (wrangler secret put, never in this file):
+#   INTERNAL_TOKEN  shared with the backend; sent as x-internal-token.
+# Local dev reads them from .dev.vars (see .dev.vars.example).
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+
+[vars]
+ALLOWED_ORIGIN = "http://localhost:5173"
+SUPABASE_URL = "http://127.0.0.1:55321"
+BACKEND_URL = "http://127.0.0.1:8081"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]

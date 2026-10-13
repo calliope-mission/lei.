@@ -1,0 +1,736 @@
+[
+  {
+    "id": "men-01",
+    "band": "menstrual",
+    "title": "Impuesto del chocolate",
+    "body": "Lo compras, no preguntas, lo dejas a mano como quien deja una ofrenda y te vas a ser útil a otra parte. Las ofrendas se notan.",
+    "tags": [
+      "food",
+      "warmth"
+    ]
+  },
+  {
+    "id": "men-02",
+    "band": "menstrual",
+    "title": "No empieces esa discusión",
+    "body": "Los platos, los suegros, lo que fuera: archívalo para la semana que viene. No vas a ganar. Nadie gana esta semana.",
+    "tags": [
+      "patience",
+      "space"
+    ]
+  },
+  {
+    "id": "men-03",
+    "band": "menstrual",
+    "title": "Baño caliente y desaparece",
+    "body": "Llénale la bañera antes de que lo pida. Velas opcionales. Luego déjala sola con ella. Las toallas limpias cuentan doble.",
+    "tags": [
+      "warmth",
+      "space"
+    ]
+  },
+  {
+    "id": "men-04",
+    "band": "menstrual",
+    "title": "Armisticio del mando",
+    "body": "Lo que ella quiera ver. Sí, también la cuarta vez. Sonríes, te acomodas y no comentas el argumento. Estás jugando a un juego más largo que el de esta noche.",
+    "tags": [
+      "patience",
+      "warmth"
+    ]
+  },
+  {
+    "id": "men-05",
+    "band": "menstrual",
+    "title": "Di menos, abraza más",
+    "body": "Acurrúcate sin agenda y sin monólogo. Lo más útil que puedes ser hoy es un cuerpo caliente y callado al lado del suyo. Callado incluye lo del trabajo.",
+    "tags": [
+      "touch",
+      "warmth"
+    ]
+  },
+  {
+    "id": "men-06",
+    "band": "menstrual",
+    "title": "La manta eléctrica era para ti",
+    "body": "Enchufada y en su lado del sofá antes de que llegue. Si pregunta, era para ti y te sobra. Nadie se ha creído nunca esa excusa y a nadie le ha importado.",
+    "tags": [
+      "warmth",
+      "surprise"
+    ]
+  },
+  {
+    "id": "men-07",
+    "band": "menstrual",
+    "title": "Cena sin consulta",
+    "body": "Hoy no hay '¿qué te apetece?'. Decides tú, algo caliente y sin cubiertos complicados, y aparece en la mesa a la hora de siempre. Decidir también es un regalo.",
+    "tags": [
+      "food",
+      "plans"
+    ]
+  },
+  {
+    "id": "men-08",
+    "band": "menstrual",
+    "title": "Luces bajas, voz baja",
+    "body": "Media casa apagada, la tele a la mitad de volumen, tú sin noticias que dar. El ruido cuesta más esta semana. Ser el sitio tranquilo de la casa no exige talento, solo ganas.",
+    "tags": [
+      "space",
+      "patience"
+    ]
+  },
+  {
+    "id": "men-09",
+    "band": "menstrual",
+    "title": "El recado del botiquín",
+    "body": "Lo que use para el dolor, que no se acabe. Míralo hoy, cómpralo hoy, no lo anuncies. El hombre que se fija en el botiquín es un hombre difícil de reemplazar.",
+    "tags": [
+      "surprise",
+      "warmth"
+    ]
+  },
+  {
+    "id": "men-10",
+    "band": "menstrual",
+    "title": "El ingenio se queda en el bolsillo",
+    "body": "Guarda los chistes para el jueves. Hoy funciona mejor una mano en la espalda al pasar por la cocina y ni una palabra sobre lo cansada que la ves. Ni una.",
+    "tags": [
+      "touch",
+      "patience"
+    ]
+  },
+  {
+    "id": "men-11",
+    "band": "menstrual",
+    "title": "Ofrécete a cancelar",
+    "body": "Ese plan del sábado pesa más que cuando lo hicisteis. Ofrécete a ser tú quien llame y lo suspenda, y que ella solo tenga que decir sí. Quedarse en casa sin dar explicaciones es un lujo.",
+    "tags": [
+      "plans",
+      "space"
+    ]
+  },
+  {
+    "id": "men-12",
+    "band": "menstrual",
+    "title": "El té llega solo",
+    "body": "No lo ha pedido y por eso cuenta. Caliente, en su taza, en la mesita, tú ya de salida. Lo mejor de este gesto es que no requiere conversación.",
+    "tags": [
+      "food",
+      "surprise"
+    ]
+  },
+  {
+    "id": "fol-01",
+    "band": "follicular",
+    "title": "Planta la idea",
+    "body": "Una cita, una escapada corta, algo un poco raro. Si hay un sí en ella este mes, esta es la semana de pedirlo.",
+    "tags": [
+      "plans",
+      "surprise"
+    ]
+  },
+  {
+    "id": "fol-02",
+    "band": "follicular",
+    "title": "Escucha como si fuera en serio",
+    "body": "Si esta semana le da por hablar, soñar y tramar, no compitas: pregúntale por eso que mencionó la semana pasada y calla hasta el final. Esto son preliminares, llámalo como quieras.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "fol-03",
+    "band": "follicular",
+    "title": "Manda el mensaje pícaro",
+    "body": "Media tarde. Una línea. Nada burdo: un aviso de que la ves y te gusta lo que ves.",
+    "tags": [
+      "words",
+      "surprise"
+    ]
+  },
+  {
+    "id": "fol-04",
+    "band": "follicular",
+    "title": "Probad algo nuevo",
+    "body": "Restaurante nuevo, receta nueva, barrio nuevo. Esta semana la novedad se recibe como regalo y no como imposición. Sé el cómplice, no el organizador de excursiones.",
+    "tags": [
+      "plans",
+      "food"
+    ]
+  },
+  {
+    "id": "fol-05",
+    "band": "follicular",
+    "title": "Apoya su caos",
+    "body": "Si le da por redecorar, cambiar de pelo o reinventar el salón, apúntate con entusiasmo y sin el presupuesto en la boca. Se le pasará o no; te recordará como el que dijo que sí.",
+    "tags": [
+      "surprise",
+      "words"
+    ]
+  },
+  {
+    "id": "fol-06",
+    "band": "follicular",
+    "title": "Camisa buena un miércoles",
+    "body": "Reserva sitio, ponte la camisa buena y no digas que es una ocasión. Que la ocasión sea el miércoles. La sorpresa a mitad de semana vale el doble que la de sábado.",
+    "tags": [
+      "plans",
+      "surprise"
+    ]
+  },
+  {
+    "id": "fol-07",
+    "band": "follicular",
+    "title": "Pregunta grande, respuesta larga",
+    "body": "Esta semana aterrizan las conversaciones largas: el trabajo que no la convence, el viaje que aplaza, lo que haría con un año libre. Pregunta una sola cosa grande y no rellenes los silencios.",
+    "tags": [
+      "words",
+      "patience"
+    ]
+  },
+  {
+    "id": "fol-08",
+    "band": "follicular",
+    "title": "Las entradas ya compradas",
+    "body": "Concierto, obra, partido, lo que sea que la ilumine. Dos entradas compradas son un plan; una idea a medias es una tarea más para ella. Preséntalo hecho.",
+    "tags": [
+      "plans",
+      "surprise"
+    ]
+  },
+  {
+    "id": "fol-09",
+    "band": "follicular",
+    "title": "Desayuno fuera, sin motivo",
+    "body": "Sábado, sin ocasión, la cafetería a la que nunca vais porque queda lejos. Diez minutos más de coche y toda la mañana distinta. Los motivos se inventan luego.",
+    "tags": [
+      "food",
+      "plans"
+    ]
+  },
+  {
+    "id": "fol-10",
+    "band": "follicular",
+    "title": "Sé buen público",
+    "body": "Si esta semana anda más rápida que tú, no compitas. Ríete de verdad, déjale la última palabra y guarda tu réplica brillante para nunca. Ser buen público es un talento que se nota.",
+    "tags": [
+      "words",
+      "patience"
+    ]
+  },
+  {
+    "id": "fol-11",
+    "band": "follicular",
+    "title": "Cómplice de su proyecto",
+    "body": "Lo que sea que esté montando esta semana: el curso, el huerto, el negocio en una servilleta. Ofrécele una hora de tus manos, no de tus opiniones. La ayuda que no opina es rarísima.",
+    "tags": [
+      "warmth",
+      "space"
+    ]
+  },
+  {
+    "id": "fol-12",
+    "band": "follicular",
+    "title": "Paseo largo, ruta nueva",
+    "body": "Después de cenar, sin destino, por el barrio que no pisáis. Caminar al lado dice más que sentarse enfrente: van saliendo cosas que en la mesa no salen. Tú lleva su chaqueta.",
+    "tags": [
+      "plans",
+      "words"
+    ]
+  },
+  {
+    "id": "fol-13",
+    "band": "follicular",
+    "title": "El sí rápido",
+    "body": "Si propone algo esta semana, un plan, una locura, un mueble, dilo antes de pensarlo: sí. Ya negociarás el cómo. Un sí a tiempo se recuerda; un 'ya veremos' también.",
+    "tags": [
+      "words",
+      "plans"
+    ]
+  },
+  {
+    "id": "fol-14",
+    "band": "follicular",
+    "title": "Baile en la cocina",
+    "body": "Su canción, el altavoz de la cocina, tú cogiéndola por la cintura mientras se hace la pasta. Treinta segundos, sin técnica. Mal bailado cuenta igual.",
+    "tags": [
+      "touch",
+      "surprise"
+    ]
+  },
+  {
+    "id": "fol-15",
+    "band": "follicular",
+    "title": "Presume de ella en voz alta",
+    "body": "Con amigos delante, cuenta algo que hizo bien esta semana, con detalle y sin chiste al final. Ella hará como que no lo oye. Tú sigue contándolo.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "fol-16",
+    "band": "follicular",
+    "title": "Un plan para dentro de un mes",
+    "body": "Reserva algo con fecha lejana, un fin de semana, una mesa difícil, y dáselo hoy. Esta semana pide horizonte: lo que se espera se disfruta dos veces, y una de ellas es ahora.",
+    "tags": [
+      "plans",
+      "surprise"
+    ]
+  },
+  {
+    "id": "ovu-01",
+    "band": "ovulation",
+    "title": "Emboscada de vino",
+    "body": "Llegas con una botella buena y sin explicación; cuando pregunte por qué, sonríes y dices que te apetecía. Llevo treinta años detrás de una barra y esa jugada no la he visto fallar.",
+    "tags": [
+      "surprise",
+      "food"
+    ]
+  },
+  {
+    "id": "ovu-02",
+    "band": "ovulation",
+    "title": "Díselo, con detalle",
+    "body": "Nada de 'qué guapa'. Prueba: 'lo que has hecho con el pelo me tiene sin concentración'. El detalle es todo el juego.",
+    "tags": [
+      "words"
+    ]
+  },
+  {
+    "id": "ovu-03",
+    "band": "ovulation",
+    "title": "Manda el meme",
+    "body": "Ese que llevas guardando. El levemente picante. Ahora es el momento. Deja que la imaginación haga el resto.",
+    "tags": [
+      "words",
+      "surprise"
+    ]
+  },
+  {
+    "id": "ovu-04",
+    "band": "ovulation",
+    "title": "Pon el escenario",
+    "body": "Velas, su música, la habitación recogida por una vez. No son gestos románticos: son inversiones estratégicas con retorno documentado, y lo sabes porque tú eres de Excel.",
+    "tags": [
+      "surprise",
+      "space"
+    ]
+  },
+  {
+    "id": "ovu-05",
+    "band": "ovulation",
+    "title": "Sorpréndela en el trabajo",
+    "body": "Flores en la oficina, una nota en el bolso, una comida a la que no la habías invitado. Que le llegue a media mañana, cuando menos lo espera y más gente lo ve.",
+    "tags": [
+      "surprise",
+      "words"
+    ]
+  },
+  {
+    "id": "ovu-06",
+    "band": "ovulation",
+    "title": "Mírala, en serio",
+    "body": "Cuando entre en la habitación, suelta lo que tengas en las manos y mírala hasta que se dé cuenta. Dos segundos más de lo cómodo. No digas nada; si lo dices, que sea concreto.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "ovu-07",
+    "band": "ovulation",
+    "title": "La llamada de última hora",
+    "body": "Si este mes va a buscarte, es por aquí, y tú no vas a ser el que programó una llamada de trabajo a las nueve. Agenda cerrada a las siete. Estar en casa es una habilidad.",
+    "tags": [
+      "plans",
+      "space"
+    ]
+  },
+  {
+    "id": "ovu-08",
+    "band": "ovulation",
+    "title": "La mano al pasar",
+    "body": "Al cruzarte con ella en la cocina, la mano en la parte baja de la espalda, dos segundos, y sigues con lo tuyo. Sin mirarla. La frase la termina ella o no la termina nadie.",
+    "tags": [
+      "touch",
+      "surprise"
+    ]
+  },
+  {
+    "id": "lue-01",
+    "band": "luteal-early",
+    "title": "Casa santuario",
+    "body": "Ordena algo. Enciende una vela. Recoge tus toallas (ya sabes cuáles). Esta semana el orden pequeño gana a los gestos grandes.",
+    "tags": [
+      "warmth",
+      "space"
+    ]
+  },
+  {
+    "id": "lue-02",
+    "band": "luteal-early",
+    "title": "Cocina la comida de consuelo",
+    "body": "Ya sabes cuál. No preguntes, hazla. Si no sabes cuál, esos son los deberes de esta semana.",
+    "tags": [
+      "food",
+      "warmth"
+    ]
+  },
+  {
+    "id": "lue-03",
+    "band": "luteal-early",
+    "title": "Ofrece un masaje de verdad",
+    "body": "Espalda, hombros, pies. Cero expectativas. Y después, cero expectativas. Las dos mitades, siempre.",
+    "tags": [
+      "touch",
+      "patience"
+    ]
+  },
+  {
+    "id": "lue-04",
+    "band": "luteal-early",
+    "title": "Sofá, manta, ninguna sorpresa",
+    "body": "Esta semana la novedad pierde contra la rutina buena: la peli de siempre, la manta, la pizza del sitio de siempre. Guarda la escapada para dentro de dos semanas y sé aburrido a propósito.",
+    "tags": [
+      "plans",
+      "warmth"
+    ]
+  },
+  {
+    "id": "lue-05",
+    "band": "luteal-early",
+    "title": "Compra lo que se acaba",
+    "body": "Su café, el gel que le gusta, lo del desayuno. Que no falte nada esta semana. La despensa llena es un mensaje que no necesita firma.",
+    "tags": [
+      "food",
+      "surprise"
+    ]
+  },
+  {
+    "id": "lue-06",
+    "band": "luteal-early",
+    "title": "Modo nido: apúntate",
+    "body": "Si le da por ordenar armarios o cambiar el sofá de sitio, no preguntes por qué: coge el otro extremo. La energía de esta semana es de casa, y tú vives en ella.",
+    "tags": [
+      "space",
+      "patience"
+    ]
+  },
+  {
+    "id": "lue-07",
+    "band": "luteal-early",
+    "title": "Un plan por fin de semana",
+    "body": "Una cosa, no tres. Si ya hay dos, cae la que exige a más gente. Menos compromisos y más tardes largas: esta semana cunde más lo tranquilo.",
+    "tags": [
+      "plans",
+      "space"
+    ]
+  },
+  {
+    "id": "lue-08",
+    "band": "luteal-early",
+    "title": "La cena y recoger, las dos",
+    "body": "La cena es la parte que sale en la foto; recoger es la parte que se nota al día siguiente. Hoy haces las dos, y no se habla del tema.",
+    "tags": [
+      "food",
+      "warmth"
+    ]
+  },
+  {
+    "id": "lue-09",
+    "band": "luteal-early",
+    "title": "Pies en tu regazo",
+    "body": "Peli, sofá, sus pies encima de ti y tus manos ocupadas con ellos hasta el final. No lleva a ningún sitio y esa es la gracia. Si lleva, que sea idea de ella.",
+    "tags": [
+      "touch",
+      "patience"
+    ]
+  },
+  {
+    "id": "lue-10",
+    "band": "luteal-early",
+    "title": "Una frase entera, sin emoticonos",
+    "body": "A media mañana, por mensaje: qué te gustó de anoche, o del desayuno. Sin pregunta al final. Una afirmación que no espera respuesta se lee dos veces.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "lue-11",
+    "band": "luteal-early",
+    "title": "El sueño manda",
+    "body": "Si esta semana se acuesta antes, te acuestas antes. Luz apagada, móvil fuera, cero series. Dormir al lado de alguien también es una forma de hacerle compañía.",
+    "tags": [
+      "warmth",
+      "space"
+    ]
+  },
+  {
+    "id": "lue-12",
+    "band": "luteal-early",
+    "title": "Lo salado, a mano",
+    "body": "Patatas, aceitunas, lo salado de la casa. Si lo pide, aparece antes de que termine la frase; si no lo pide, que esté en el armario igual. Aprovisionar es una forma de cariño.",
+    "tags": [
+      "food",
+      "surprise"
+    ]
+  },
+  {
+    "id": "lul-01",
+    "band": "luteal-late",
+    "title": "Jefe final: tus ganas de tener razón",
+    "body": "Cuatro días antes. Si esta semana todo le cuesta el doble, tú no vas a ganar ni una discusión: ¡enhorabuena, eres libre! Cocina lo que le gusta y las opiniones te las guardas para otra semana.",
+    "tags": [
+      "patience",
+      "food"
+    ]
+  },
+  {
+    "id": "lul-02",
+    "band": "luteal-late",
+    "title": "Quítale la cosa del plato",
+    "body": "Eso que le da pereza: la llamada, el recado, el fregadero. Hazlo antes de que lo pida y no lo anuncies. Se nota.",
+    "tags": [
+      "warmth",
+      "space"
+    ]
+  },
+  {
+    "id": "lul-03",
+    "band": "luteal-late",
+    "title": "A media tarde, una línea",
+    "body": "Un 'pensando en ti' corto. Sin seguimiento, sin interrogación. Aterriza más hondo de lo que crees.",
+    "tags": [
+      "words"
+    ]
+  },
+  {
+    "id": "lul-04",
+    "band": "luteal-late",
+    "title": "El ojo del huracán",
+    "body": "Estos días tu trabajo es ser la parte tranquila de la casa: mismo tono, mismas rutinas, ninguna conversación importante después de las diez. La calma no se explica, se practica.",
+    "tags": [
+      "patience",
+      "space"
+    ]
+  },
+  {
+    "id": "lul-05",
+    "band": "luteal-late",
+    "title": "No discutas el dato",
+    "body": "Si dice que el salón está hecho un desastre, el salón está hecho un desastre. Discutirlo hoy es perder dos veces. Recoge. Lo de quién tenía razón no vuelve, ni la semana que viene.",
+    "tags": [
+      "patience",
+      "words"
+    ]
+  },
+  {
+    "id": "lul-06",
+    "band": "luteal-late",
+    "title": "Agenda vacía a propósito",
+    "body": "Este fin de semana, nada que exija peinarse. Si alguien pregunta, tenéis planes: el plan es no tenerlos. Cancelar el martes es elegante; cancelar el sábado a las siete, no.",
+    "tags": [
+      "plans",
+      "space"
+    ]
+  },
+  {
+    "id": "lul-07",
+    "band": "luteal-late",
+    "title": "La manta se localiza hoy",
+    "body": "Si la regla llega el jueves, la manta eléctrica se encuentra hoy, no el jueves. Cargada, en su lado, sin comentarios. Adelantarse es lo contrario de sorprenderse cada mes.",
+    "tags": [
+      "warmth",
+      "surprise"
+    ]
+  },
+  {
+    "id": "lul-08",
+    "band": "luteal-late",
+    "title": "Todo a su hora",
+    "body": "Esta semana la fiesta es que todo llegue puntual: la cena hecha, la cocina recogida, la casa en silencio antes de las once. Ser previsible unos días es un regalo que nadie fotografía.",
+    "tags": [
+      "food",
+      "patience"
+    ]
+  },
+  {
+    "id": "lul-09",
+    "band": "luteal-late",
+    "title": "Escucha sin arreglar",
+    "body": "Si esta semana cuenta algo que va mal, tu boca hace una sola cosa: nada. Ni solución, ni contexto, ni 'ya te lo dije'. Escuchar hasta el final es la única reparación que no necesita herramientas.",
+    "tags": [
+      "words",
+      "patience"
+    ]
+  },
+  {
+    "id": "lul-10",
+    "band": "luteal-late",
+    "title": "Dile que la has visto",
+    "body": "Una frase, sin ocasión: que la viste esta semana tirando del carro y que lo has notado. Sin peros, sin consejo, sin gracia al final. Es el único día del mes en que ponerte serio te queda bien.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "lat-01",
+    "band": "late",
+    "title": "Nada que leer aquí",
+    "body": "Según tu cuenta va un par de días pasada. Eso es un número, no un mensaje. Sé exactamente igual de amable que ayer.",
+    "tags": [
+      "patience"
+    ]
+  },
+  {
+    "id": "lat-02",
+    "band": "late",
+    "title": "Plan pequeño",
+    "body": "Lo que haya esta noche, que sea fácil de cancelar y fácil de mantener. Que elija ella.",
+    "tags": [
+      "plans",
+      "space"
+    ]
+  },
+  {
+    "id": "lat-03",
+    "band": "late",
+    "title": "Pregúntale qué quiere",
+    "body": "Compañía o silencio. Sin adivinar: una pregunta, y la respuesta tomada al pie de la letra.",
+    "tags": [
+      "words",
+      "patience"
+    ]
+  },
+  {
+    "id": "lat-04",
+    "band": "late",
+    "title": "La fecha la apuntas tú",
+    "body": "Cuando llegue la regla, la fecha la actualizas tú, sin convertirlo en tema. Hasta entonces el número no dice nada, y tú tampoco: el café de siempre, a la hora de siempre.",
+    "tags": [
+      "patience",
+      "food"
+    ]
+  },
+  {
+    "id": "sta-01",
+    "band": "stale",
+    "title": "He perdido el hilo",
+    "body": "Esa fecha es vieja y no voy a fingir lo contrario. Actualízala, o no, y haz una cosa amable hoy de todos modos.",
+    "tags": [
+      "warmth"
+    ]
+  },
+  {
+    "id": "sta-02",
+    "band": "stale",
+    "title": "Una cosa, sin fecha",
+    "body": "Su café como lo toma, llevado a donde esté. Funciona cualquier día de cualquier mes.",
+    "tags": [
+      "food",
+      "warmth"
+    ]
+  },
+  {
+    "id": "sta-03",
+    "band": "stale",
+    "title": "Pregunta, no calcules",
+    "body": "Si quieres saber cómo está, el instrumento más preciso de la casa es la pregunta. Úsalo.",
+    "tags": [
+      "words"
+    ]
+  },
+  {
+    "id": "sta-04",
+    "band": "stale",
+    "title": "Sin calendario, con flores",
+    "body": "No sé en qué día está y no lo voy a inventar. Lo que sí sé: unas flores sin fecha en el calendario valen más que las de cualquier aniversario. La fecha, cuando puedas; las flores, hoy.",
+    "tags": [
+      "surprise",
+      "warmth"
+    ]
+  },
+  {
+    "id": "any-01",
+    "band": "any",
+    "title": "Di la cosa concreta",
+    "body": "Nada de 'eres genial'. Eso que hizo el martes, que viste y no comentaste. Dilo ahora.",
+    "tags": [
+      "words"
+    ]
+  },
+  {
+    "id": "any-02",
+    "band": "any",
+    "title": "Móvil boca abajo",
+    "body": "Veinte minutos esta noche, el móvil en otra habitación, ningún sitio al que ir. La presencia es el regalo más barato y el más raro.",
+    "tags": [
+      "warmth",
+      "space"
+    ]
+  },
+  {
+    "id": "any-03",
+    "band": "any",
+    "title": "Trae el café bueno",
+    "body": "A donde esté. Sin comentar nada. Y te vas.",
+    "tags": [
+      "food",
+      "surprise"
+    ]
+  },
+  {
+    "id": "any-04",
+    "band": "any",
+    "title": "Un piropo que no sea de la cara",
+    "body": "Elogia algo que hizo, no algo que tiene: cómo resolvió lo del banco, cómo se rio con tu madre. Lo que hizo lo eligió; lo que tiene le tocó.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "any-05",
+    "band": "any",
+    "title": "El abrazo de siete segundos",
+    "body": "En la cocina, sin motivo, más largo de lo que te resulta cómodo. Cuenta hasta siete. Lo que pasa a partir del cinco es lo que no le das el resto de la semana.",
+    "tags": [
+      "touch",
+      "warmth"
+    ]
+  },
+  {
+    "id": "any-06",
+    "band": "any",
+    "title": "Pregunta por la amiga",
+    "body": "La que está pasando algo, la que te contó la semana pasada. Pregunta por ella con el nombre bien dicho. Escuchaste, y ahora lo demuestras.",
+    "tags": [
+      "words",
+      "warmth"
+    ]
+  },
+  {
+    "id": "any-07",
+    "band": "any",
+    "title": "Deja la nota",
+    "body": "En el espejo del baño, en el bolso, en el bolsillo del abrigo. Tres palabras, tu letra, sin fecha. Cuesta veinte segundos y la encuentra el día que peor le viene.",
+    "tags": [
+      "surprise",
+      "words"
+    ]
+  },
+  {
+    "id": "any-08",
+    "band": "any",
+    "title": "Encárgate de lo tuyo",
+    "body": "Tus toallas, tus tazas, tu montón de la silla. Hoy el regalo no es un gesto: es que no haya nada tuyo que recoger. Lo que no tiene que pedir es lo que más se agradece.",
+    "tags": [
+      "space",
+      "patience"
+    ]
+  }
+]
