@@ -1,9 +1,11 @@
 ---
 status: todo
 step: soft-launch
-next: OAV confirms the roadmap step, then study the options below
+next: study the options below before the soft launch
 ---
 # Marketing and monetization
+
+Under the soft-launch step (OAV, 2026-10-13).
 
 How lei. makes money, and what a free user gets. Product strategy to study, not to build yet.
 
@@ -12,7 +14,7 @@ How lei. makes money, and what a free user gets. Product strategy to study, not 
 - Instant-try is a standing rule (CLAUDE.md): anonymous session on first open, no signup screen. Anything below that asks for sign-in first changes that rule, so it is OAV's call.
 
 ## Ideas from OAV (2026-10-13)
-- [ ] Sign-in before any AI interaction (suggestion, Know Her).
+- [ ] Sign-in before any AI interaction (suggestion, Know Her). Not for now (OAV, 2026-10-13): instant-try stays.
 - [ ] A paid version: past X chat interactions a day or a month, he pays.
 - [ ] Other ways to monetize, to be studied.
 
