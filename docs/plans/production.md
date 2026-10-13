@@ -1,7 +1,7 @@
 ---
 status: active
 step: production
-next: OAV adds leiapp.app as a custom domain on the Pages project `lei`; CI is red on GitHub since 2026-10-13 (spaCy OverflowError on Linux)
+next: OAV adds leiapp.app as a custom domain on the Pages project `lei`; then the Fly app, Worker and cloud Supabase
 ---
 # Production (Phase 7)
 
