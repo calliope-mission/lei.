@@ -1,7 +1,7 @@
 ---
 status: active
 step: production
-next: OAV adds leiapp.app as a custom domain on the Pages project `lei`; then the Fly app, Worker and cloud Supabase
+next: OAV adds leiapp.app as a custom domain on the Pages project `lei`; CI is red on GitHub since 2026-10-13 (spaCy OverflowError on Linux)
 ---
 # Production (Phase 7)
 
@@ -13,7 +13,9 @@ Every item below costs money or a signature, so OAV starts it.
 - Pages project `lei` is direct-upload, not Git-connected, and `main` is its production branch: deployed by hand with `wrangler pages deploy apps/web/dist --project-name=lei --branch=main`, live at https://lei-3vv.pages.dev.
 - Build it with `VITE_GATEWAY_URL= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build:web`: `apps/web/.env` holds the local URLs and leaks them into a plain build.
 - Without those settings, suggestions, Know Her and sync answer "not available"; the cycle screens work on the device.
-- A push to `main` runs `deploy.yml`; its backend job fails until the Fly secrets exist. Expected.
+- `deploy.yml` is manual only (`workflow_dispatch`) until the secrets exist; a push to `main` made it a red run. Put `push: [main]` back with the secrets.
+- Until Fly and cloud Supabase (OAV, 2026-10-13): leiapp.app talks to this PC like the preview: `PREVIEW_BRANCH=main PREVIEW_ORIGIN=https://leiapp.app node scripts/preview.mjs`. The gateway allows one origin, so the preview URL has no API meanwhile. No `--trace` on the public domain.
+
 `fly auth whoami` works on this machine. `docs/runbooks.md` holds secrets, rotation and rollback.
 
 ## To do
@@ -24,5 +26,6 @@ Every item below costs money or a signature, so OAV starts it.
 - [ ] Wire deploy secrets; `deploy.yml` fires on `main` only. First real CI run on GitHub.
 - [ ] Spend caps: daily caps (anon 8, account 30, global 1,500) and the Anthropic Console cap.
 - [ ] Decide where privacy and terms are published, then wire their two Settings links.
+- [ ] Security: GitHub Dependabot reports 43 alerts on `main` (3 critical, 12 high, 21 moderate, 7 low), 2026-10-13. Triage before real users.
 - [ ] A second phone with a Google-linked account needs `signInWithOAuth` (`ponytail:` marker in `account.ts`).
 - [x] The `her.` quarry on `main`: kept in history under the release merge, tagged `her-final` (OAV, 2026-10-13).
