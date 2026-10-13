@@ -1,7 +1,7 @@
 ---
 status: active
 step: production
-next: OAV adds leiapp.app as a custom domain on the Pages project `lei`; then the Fly app, Worker and cloud Supabase
+next: leiapp.app runs from this PC; next the Fly app, gateway Worker and cloud Supabase
 ---
 # Production (Phase 7)
 
