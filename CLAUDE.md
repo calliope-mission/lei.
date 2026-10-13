@@ -80,7 +80,7 @@ Everything else: multi-step or multi-session work, new features, refactors, data
 - Consent bodies are hashed against their versioned docs: bump the version when you edit the copy.
 - Local Supabase runs on 553xx ports. If it fails on logflare: `supabase start -x logflare,vector`.
 - The backend reads only `apps/backend/.env`, never the root `.env` (DB password).
-- vitest is pinned `~3.2` for the workers pool (`@cloudflare/vitest-pool-workers` supports up to vitest 4; Dependabot bumps to 5 break the gateway tests); the Worker `compatibility_date` is pinned to 2026-03-10.
+- vitest majors follow `@cloudflare/vitest-plugin` (renamed from `vitest-pool-workers`; `.github/dependabot.yml` skips vitest majors). Gateway tests: `fetchMock` is our `test/fetch-mock.ts`, `reset()` after each test, `fsModuleCache: false`. The Worker `compatibility_date` is pinned to 2026-03-10.
 - Run Playwright scripts from inside `apps/web`. Build e2e dates on the local calendar, not `toISOString()`.
 - Python on Windows: `write_text(..., newline='
 ')`. Bash `| tee` hides exit codes: redirect instead.

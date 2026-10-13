@@ -1,11 +1,15 @@
-import { SELF, env, fetchMock, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { SELF, env, reset, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { type JWK, SignJWT, exportJWK, generateKeyPair } from "jose";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { Env } from "../src/env";
+import type { Env as GatewayEnv } from "../src/env";
 import worker from "../src/index";
+import { fetchMock } from "./fetch-mock";
 
-declare module "cloudflare:test" {
-  interface ProvidedEnv extends Env {}
+// `env` from cloudflare:test is typed as Cloudflare.Env.
+declare global {
+  namespace Cloudflare {
+    interface Env extends GatewayEnv {}
+  }
 }
 
 const ORIGIN = "http://localhost:5173";
@@ -25,7 +29,11 @@ beforeAll(async () => {
   fetchMock.activate();
   fetchMock.disableNetConnect();
 });
-afterEach(() => vi.restoreAllMocks());
+// Each test starts with empty counters, as the old pool's isolated storage did.
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await reset();
+});
 
 function jwt(claims: Record<string, unknown> = {}, opts: { iss?: string; aud?: string; alg?: string; key?: CryptoKey | Uint8Array } = {}) {
   return new SignJWT({ is_anonymous: true, ...claims })
