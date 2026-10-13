@@ -252,8 +252,8 @@ sent once to write the suggestion; not kept beyond the provider's retention".
   other failure — including forged `alg: none` or HS256 — is 401. `main` had
   the polarity the other way round and told a valid session it was invalid the
   first time a JWKS fetch failed.
-- **Quota** is a Durable Object: `user:<uid>` (burst 6/min; daily anonymous 8,
-  account 30) and `global` (daily 1,500, the breaker, checked first). Counters
+- **Quota** is a Durable Object: `user:<uid>` (burst 6/min; daily anonymous 30
+  for the demo, was 8; account 30) and `global` (daily 1,500, the breaker, checked first). Counters
   keyed by UTC date, cleared by alarm.
 - Body ≤ 64 KB, must parse with a known `kind` and `lang`; the Worker reads
   nothing else.

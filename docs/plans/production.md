@@ -24,7 +24,7 @@ Every item below costs money or a signature, so OAV starts it.
 - [ ] Paste the two OTP templates from `supabase/templates/` into the cloud project's Auth settings.
 - [ ] Turn on manual linking and add the Google provider with a real OAuth client (runbooks § 4).
 - [ ] Wire deploy secrets; `deploy.yml` fires on `main` only. First real CI run on GitHub.
-- [ ] Spend caps: daily caps (anon 8, account 30, global 1,500) and the Anthropic Console cap.
+- [ ] Spend caps: daily caps (anon 30 for the demo, was 8; account 30; global 1,500) and the Anthropic Console cap. The anonymous cap is decided with `docs/plans/marketing.md`.
 - [ ] Decide where privacy and terms are published, then wire their two Settings links.
 - [ ] Security: GitHub Dependabot reports 30 alerts on `main` (0 critical, 10 high, 14 moderate, 6 low) after the 2026-10-13 updates and the vitest 5 move (was 43). Triage before real users.
 - [ ] A second phone with a Google-linked account needs `signInWithOAuth` (`ponytail:` marker in `account.ts`).
