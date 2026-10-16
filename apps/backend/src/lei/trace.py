@@ -13,13 +13,22 @@ This is the one module outside ``lei.evals`` allowed to import OpenTelemetry,
 and only inside functions, so an untraced process never loads it.
 """
 
+from __future__ import annotations
+
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from .model import ModelClient, ModelResult
-from .prompts import PromptSpec
+# Type-only: ``lei.model`` loads the Anthropic SDK, and the review CLI
+# (``lei.evals.review``) imports this module without needing it.
+if TYPE_CHECKING:
+    from .model import ModelClient, ModelResult
+    from .prompts import PromptSpec
+
+# Shared with ``lei.evals.review``, which reads these back out of Phoenix.
+PROJECT = "lei-preview"
+THUMBS = "thumbs"
 
 _on = False
 
@@ -29,11 +38,7 @@ def enable() -> None:
     _on = True
 
 
-PROJECT = "lei-preview"
-THUMBS = "thumbs"  # his thumb on a request, as a human annotation
-
-
-def start(project: str = PROJECT) -> bool:
+def start() -> bool:
     """Register the Phoenix exporter when the flag is set. Fails loudly if the
     flag is set where the tracer is not installed (the production image)."""
     if os.environ.get("LEI_TRACE_CONTENT") != "1":
@@ -45,7 +50,7 @@ def start(project: str = PROJECT) -> bool:
             "LEI_TRACE_CONTENT=1 but the trace group is not installed. "
             "Content tracing is preview only."
         ) from e
-    register(project_name=project, batch=True, verbose=False)
+    register(project_name=PROJECT, batch=True, verbose=False)
     enable()
     return True
 

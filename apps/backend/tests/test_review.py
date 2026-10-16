@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from lei.evals.review import annotation_for, read_csv, rows_from, write_csv
+from lei.evals.review import annotation_for, annotations_from, read_csv, rows_from, write_csv
 
 CHAT = "96ddae980f219301"
 TIP = "1234567890123456"  # all digits: the id Excel would turn into a number
@@ -129,3 +129,21 @@ def test_a_blank_row_sends_nothing_and_a_bad_verdict_stops():
         annotation_for({"trace": f"t-{TIP}", "problem": "too long, boring"})
     with pytest.raises(ValueError, match="span id"):
         annotation_for({"trace": "1.23457E+15", "verdict": "ok"})
+
+
+def test_a_verdict_alone_sends_only_the_verdict():
+    assert annotation_for({"trace": f"t-{TIP}", "verdict": "ok"}) == {
+        "span_id": TIP,
+        "name": "review",
+        "annotator_kind": "HUMAN",
+        "result": {"label": "ok", "score": 0.5},
+    }
+
+
+def test_one_bad_row_fails_the_whole_import():
+    good = {"trace": f"t-{TIP}", "verdict": "good"}
+    blank = {"trace": f"t-{CHAT}"}
+    assert annotations_from([blank, blank]) == []
+    assert [a["span_id"] for a in annotations_from([good, blank])] == [TIP]
+    with pytest.raises(ValueError, match="row 4: verdict 'meh'"):
+        annotations_from([good, blank, {"trace": f"t-{CHAT}", "verdict": "meh"}])

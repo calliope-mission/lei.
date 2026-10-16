@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
 import { markShown, pick } from '@lei/core/rotation';
 import { cycleContextOf, errorKey, generate, personalContextOf, type AiResult } from '../api';

@@ -200,9 +200,7 @@ def annotation_for(row: dict[str, str]) -> dict[str, Any] | None:
     span = (row.get("trace") or "").strip().removeprefix(_ID)
     if len(span) != 16:
         raise ValueError(f"trace {row.get('trace')!r} is not a span id")
-    result: dict[str, Any] = {}
-    if verdict:
-        result |= {"label": verdict, "score": VERDICTS[verdict]}
+    result: dict[str, Any] = {"label": verdict, "score": VERDICTS[verdict]} if verdict else {}
     if note:
         result["explanation"] = note
     ann: dict[str, Any] = {
@@ -214,6 +212,20 @@ def annotation_for(row: dict[str, str]) -> dict[str, Any] | None:
     if problem:
         ann["metadata"] = {"problem": problem}
     return ann
+
+
+def annotations_from(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """The annotations for the edited rows, blanks skipped. Every row is checked
+    before any is returned, so one typo sends nothing; the error names the row
+    as Excel numbers it (the header is row 1)."""
+    anns: list[dict[str, Any]] = []
+    for n, row in enumerate(rows, start=2):
+        try:
+            if ann := annotation_for(row):
+                anns.append(ann)
+        except ValueError as e:
+            raise ValueError(f"row {n}: {e}") from e
+    return anns
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -231,7 +243,15 @@ def main(argv: list[str] | None = None) -> int:
     client = Client()
     if a.cmd == "export":
         since = datetime.combine(a.since, time(), UTC) if a.since else None
-        spans = client.spans.get_spans(project_identifier=PROJECT, start_time=since, limit=10_000)
+        # Only the spans a row reads: the request roots and their swap children.
+        # The LLM spans share the roots' names and carry the whole prompt.
+        spans = client.spans.get_spans(
+            project_identifier=PROJECT,
+            start_time=since,
+            name=[*KINDS, "swap"],
+            span_kind="CHAIN",
+            limit=10_000,
+        )
         roots = [s["context"]["span_id"] for s in _roots(spans)]
         notes = (
             client.spans.get_span_annotations(
@@ -252,15 +272,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     rows = read_csv(a.file)
-    # Every row is checked before anything is sent: a typo sends nothing.
-    anns = []
-    for n, row in enumerate(rows, start=2):
-        try:
-            if ann := annotation_for(row):
-                anns.append(ann)
-        except ValueError as e:
-            print(f"row {n}: {e}", file=sys.stderr)
-            return 1
+    try:
+        anns = annotations_from(rows)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
     if anns:
         client.spans.log_span_annotations(span_annotations=anns, sync=True)
     print(f"{len(anns)} reviews attached in Phoenix ({len(rows) - len(anns)} rows left blank)")

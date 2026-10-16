@@ -19,7 +19,7 @@ import { RATING_CAP, type Rating as Stored } from '../vault/vault';
  * Know Her rates her lines with it too (`surface="chat"`): stored the same way,
  * marked, and kept out of the count, which is the tips' ratio.
  */
-export function Rate({ lang, tip, trace, surface, testId = 'rate' }: { lang: Lang; tip: string; trace?: string | undefined; surface?: Stored['surface']; testId?: string }) {
+export function Rate({ lang, tip, trace, surface, testId = 'rate' }: { lang: Lang; tip: string; trace?: string; surface?: Stored['surface']; testId?: string }) {
   const { update } = useVault();
   // One stored rating per tip: changing his mind replaces it, taking it back removes it.
   // A removed id is tombstoned for sync, so the next thumb gets a fresh one.
@@ -34,7 +34,7 @@ export function Rate({ lang, tip, trace, surface, testId = 'rate' }: { lang: Lan
     update((prev) => {
       const ratings = prev.ratings.filter((r) => r.id !== mine);
       if (!rating) return { ...prev, ratings, deleted: [...prev.deleted, mine] };
-      return { ...prev, ratings: [...ratings, { id: mine, at: new Date().toISOString(), rating, tip, ...(surface && { surface }), ...(why ? { reason: why } : {}) }].slice(-RATING_CAP) };
+      return { ...prev, ratings: [...ratings, { id: mine, at: new Date().toISOString(), rating, tip, ...(surface ? { surface } : {}), ...(why ? { reason: why } : {}) }].slice(-RATING_CAP) };
     });
   };
 
