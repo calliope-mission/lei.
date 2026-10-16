@@ -22,11 +22,13 @@ import argparse
 import csv
 import json
 import sys
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from pathlib import Path
 from typing import Any
 
-PROJECT = "lei-preview"
+from lei.trace import PROJECT, THUMBS
+
+REVIEW = "review"
 KINDS = ("tip", "chat", "extract")
 VERDICTS = {"good": 1.0, "ok": 0.5, "bad": 0.0}
 # The fixed list for ``problem`` (OAV, 2026-10-13), so the reviews can be
@@ -77,13 +79,10 @@ def _reply(kind: str, output: str) -> str:
         return f"{out.get('title', '')}\n{out.get('body', '')}".strip()
     if kind == "chat":
         return out.get("text", "")
-    if kind == "extract":
-        lines = [
-            f"- {o.get('text', '')} [{o.get('attribution', '')}]"
-            for o in out.get("observations", [])
-        ]
-        return "\n".join(lines) or "(nothing stored)"
-    return output
+    lines = [
+        f"- {o.get('text', '')} [{o.get('attribution', '')}]" for o in out.get("observations", [])
+    ]
+    return "\n".join(lines) or "(nothing stored)"
 
 
 def _he_said(kind: str, swap_output: str | None) -> str:
@@ -111,6 +110,11 @@ def problems_in(cell: str) -> list[str]:
     return [p for p in PROBLEMS if p in given]
 
 
+def _roots(spans: list[dict]) -> list[dict]:
+    """The request spans worth a row: no parent, and a reviewed kind."""
+    return [s for s in spans if not s.get("parent_id") and s.get("name") in KINDS]
+
+
 def rows_from(spans: list[dict], annotations: list[dict]) -> list[dict[str, str]]:
     """One row per root span of a reviewed kind, oldest first."""
     swaps = {
@@ -118,16 +122,13 @@ def rows_from(spans: list[dict], annotations: list[dict]) -> list[dict[str, str]
         for s in spans
         if s.get("name") == "swap" and s.get("parent_id")
     }
-    notes: dict[tuple[str, str], dict] = {}
-    for a in annotations:
-        notes[(a["span_id"], a["name"])] = a
+    notes = {(a["span_id"], a["name"]): a for a in annotations}
     rows = []
-    roots = [s for s in spans if not s.get("parent_id") and s.get("name") in KINDS]
-    for s in sorted(roots, key=lambda s: s.get("start_time", "")):
+    for s in sorted(_roots(spans), key=lambda s: s.get("start_time", "")):
         sid = s["context"]["span_id"]
         at = _attrs(s)
-        thumb = (notes.get((sid, "thumbs")) or {}).get("result") or {}
-        review = notes.get((sid, "review")) or {}
+        thumb = (notes.get((sid, THUMBS)) or {}).get("result") or {}
+        review = notes.get((sid, REVIEW)) or {}
         result = review.get("result") or {}
         rows.append(
             {
@@ -185,7 +186,8 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def annotation_for(row: dict[str, str]) -> dict[str, Any] | None:
-    """The ``review`` annotation for one edited row; None if he left it blank.
+    """The ``review`` annotation for one edited row, as Phoenix's bulk call
+    takes it; None if he left it blank.
     Raises ValueError on a verdict that is not good / ok / bad, or a problem
     off the fixed list."""
     verdict = (row.get("verdict") or "").strip().lower()
@@ -198,15 +200,20 @@ def annotation_for(row: dict[str, str]) -> dict[str, Any] | None:
     span = (row.get("trace") or "").strip().removeprefix(_ID)
     if len(span) != 16:
         raise ValueError(f"trace {row.get('trace')!r} is not a span id")
-    return {
+    result: dict[str, Any] = {}
+    if verdict:
+        result |= {"label": verdict, "score": VERDICTS[verdict]}
+    if note:
+        result["explanation"] = note
+    ann: dict[str, Any] = {
         "span_id": span,
-        "annotation_name": "review",
+        "name": REVIEW,
         "annotator_kind": "HUMAN",
-        "label": verdict or None,
-        "score": VERDICTS.get(verdict),
-        "explanation": note or None,
-        "metadata": {"problem": problem} if problem else None,
+        "result": result,
     }
+    if problem:
+        ann["metadata"] = {"problem": problem}
+    return ann
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -223,14 +230,14 @@ def main(argv: list[str] | None = None) -> int:
 
     client = Client()
     if a.cmd == "export":
-        since = datetime(a.since.year, a.since.month, a.since.day, tzinfo=UTC) if a.since else None
+        since = datetime.combine(a.since, time(), UTC) if a.since else None
         spans = client.spans.get_spans(project_identifier=PROJECT, start_time=since, limit=10_000)
-        roots = [s["context"]["span_id"] for s in spans if not s.get("parent_id")]
+        roots = [s["context"]["span_id"] for s in _roots(spans)]
         notes = (
             client.spans.get_span_annotations(
                 span_ids=roots,
                 project_identifier=PROJECT,
-                include_annotation_names=["thumbs", "review"],
+                include_annotation_names=[THUMBS, REVIEW],
                 limit=10_000,
             )
             if roots
@@ -245,17 +252,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     rows = read_csv(a.file)
-    sent = 0
+    # Every row is checked before anything is sent: a typo sends nothing.
+    anns = []
     for n, row in enumerate(rows, start=2):
         try:
-            ann = annotation_for(row)
+            if ann := annotation_for(row):
+                anns.append(ann)
         except ValueError as e:
             print(f"row {n}: {e}", file=sys.stderr)
             return 1
-        if ann:
-            client.spans.add_span_annotation(**ann, sync=True)
-            sent += 1
-    print(f"{sent} reviews attached in Phoenix ({len(rows) - sent} rows left blank)")
+    if anns:
+        client.spans.log_span_annotations(span_annotations=anns, sync=True)
+    print(f"{len(anns)} reviews attached in Phoenix ({len(rows) - len(anns)} rows left blank)")
     return 0
 
 

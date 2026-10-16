@@ -9,7 +9,7 @@ import { AiChip } from '../ui/Chip';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
 import { ensureConsent } from './Consent';
-import { Rate } from './Today';
+import { Rate } from './Rate';
 
 const HISTORY = 8;
 /** The literal the skip button sends; `extract` answers it with `closeTopic`. */

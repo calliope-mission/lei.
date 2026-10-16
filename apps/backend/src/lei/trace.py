@@ -29,7 +29,11 @@ def enable() -> None:
     _on = True
 
 
-def start(project: str = "lei-preview") -> bool:
+PROJECT = "lei-preview"
+THUMBS = "thumbs"  # his thumb on a request, as a human annotation
+
+
+def start(project: str = PROJECT) -> bool:
     """Register the Phoenix exporter when the flag is set. Fails loudly if the
     flag is set where the tracer is not installed (the production image)."""
     if os.environ.get("LEI_TRACE_CONTENT") != "1":
@@ -63,7 +67,7 @@ def annotate(span: str, rating: str, reason: str | None) -> None:
 
     Client().spans.add_span_annotation(
         span_id=span,
-        annotation_name="thumbs",
+        annotation_name=THUMBS,
         annotator_kind="HUMAN",
         label=rating,
         score={"up": 1.0, "down": 0.0}.get(rating),

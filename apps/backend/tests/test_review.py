@@ -114,11 +114,9 @@ def test_annotation_from_an_edited_row():
     )
     assert ann == {
         "span_id": TIP,
-        "annotation_name": "review",
+        "name": "review",
         "annotator_kind": "HUMAN",
-        "label": "bad",
-        "score": 0.0,
-        "explanation": "le dice",
+        "result": {"label": "bad", "score": 0.0, "explanation": "le dice"},
         "metadata": {"problem": ["too long", "gives advice"]},
     }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BANDS, bandFor, toEpochDay, type Band, type IsoDate } from '@lei/core/cycle';
 import { markShown, pick } from '@lei/core/rotation';
-import { TRACE_FEEDBACK, cycleContextOf, errorKey, feedback, generate, personalContextOf, rate, type AiResult } from '../api';
+import { cycleContextOf, errorKey, generate, personalContextOf, type AiResult } from '../api';
 import { corpus, t, type Lang } from '../i18n';
 import { local } from '../local';
 import { cycleStateOf, useVault } from '../store';
@@ -11,9 +11,8 @@ import { AiChip, Chip } from '../ui/Chip';
 import { Dial } from '../ui/Dial';
 import { Pill } from '../ui/Pill';
 import { Ring } from '../ui/Ring';
-import { Thumbs, type Rating } from '../ui/Thumbs';
-import { RATING_CAP } from '../vault/vault';
 import { ensureConsent } from './Consent';
+import { Rate } from './Rate';
 
 /**
  * What was shown today, kept outside the vault until the day turns. The
@@ -273,40 +272,4 @@ export function Today({ lang, today }: { lang: Lang; today: IsoDate }) {
       )}
     </div>
   );
-}
-
-/**
- * What he made of the tip. The thumb is a literal and goes to the gateway so
- * there is a ratio to look at; the reason is his own words and stays in the
- * vault, on his phone, which the line under the box says plainly. A box whose
- * contents quietly went nowhere would be worse than no box.
- *
- * Keyed on the tip title upstream, so asking for another resets it.
- *
- * On the preview with `--trace` his thumb and his words also go to that tip's
- * trace (`feedback`), and the line under the box says so instead.
- *
- * Know Her rates her lines with it too (`surface="chat"`): stored the same way,
- * but kept out of the count, which is the tips' ratio.
- */
-export function Rate({ lang, tip, trace, surface = 'tip', testId = 'rate' }: { lang: Lang; tip: string; trace?: string | undefined; surface?: 'tip' | 'chat'; testId?: string }) {
-  const { update } = useVault();
-  // One stored rating per tip: changing his mind replaces it, taking it back removes it.
-  // A removed id is tombstoned for sync, so the next thumb gets a fresh one.
-  const id = useRef(crypto.randomUUID());
-
-  const onRate = (rating: Rating, why?: string) => {
-    // The thumb alone, once per press; Send only adds his words, which stay here.
-    if (rating && why === undefined && surface === 'tip') void rate(rating);
-    if (trace) void feedback(trace, rating ?? 'none', why);
-    const mine = id.current;
-    if (!rating) id.current = crypto.randomUUID();
-    update((prev) => {
-      const ratings = prev.ratings.filter((r) => r.id !== mine);
-      if (!rating) return { ...prev, ratings, deleted: [...prev.deleted, mine] };
-      return { ...prev, ratings: [...ratings, { id: mine, at: new Date().toISOString(), rating, tip, ...(surface === 'chat' ? { surface } : {}), ...(why ? { reason: why } : {}) }].slice(-RATING_CAP) };
-    });
-  };
-
-  return <Thumbs lang={lang} testId={testId} note={t(lang, TRACE_FEEDBACK ? 'today.rateShared' : 'today.rateLocal')} onRate={onRate} />;
 }
