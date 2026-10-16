@@ -359,6 +359,25 @@ test.describe('es', () => {
     expect(JSON.stringify(gateway.calls)).not.toContain('horóscopo');
   });
 
+  test('her chat lines take a thumb like a tip; it stays on the device and out of the tip count', async ({ page, gateway }) => {
+    await open(page, lang, 'knowher');
+    await sendChat(page, s, 'Toma té, nunca café.');
+    await accept(page);
+    await expect(page.getByTestId('chat-turn')).toHaveCount(2);
+
+    await page.getByTestId('turn-rate-up').click();
+    await expect(page.getByTestId('turn-rate-up')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('turn-rate-down').click();
+    await expect(page.getByTestId('turn-rate-up')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText(s.today.rateLocal)).toBeVisible();
+    await page.getByLabel(s.today.rateWhy, { exact: true }).fill('Suena a informe, no a charla.');
+    await page.getByTestId('turn-rate-send').click();
+    await expect(page.getByTestId('turn-rate-done')).toHaveText(s.today.rateThanks);
+
+    expect(gateway.rates).toEqual([]);
+    expect(JSON.stringify(gateway.calls)).not.toContain('informe');
+  });
+
   test('Know Her holds a conversation and shows no file; what it stores is in Settings', async ({ page, gateway }) => {
     // The screen she is likeliest to read over his shoulder. A portrait of her
     // and a list of her habits under the chat is a file being kept, whatever

@@ -180,8 +180,8 @@ describe("POST /v1/generate", () => {
     expect(retry).toBeLessThanOrEqual(60);
   });
 
-  it("daily anonymous cap of 8 is 429 until midnight UTC", async () => {
-    await seed(userStub(), 7);
+  it("daily anonymous cap of 30 is 429 until midnight UTC", async () => {
+    await seed(userStub(), 29);
     expect((await userStub().take("anon")).allowed).toBe(true);
     const res = await post(await jwt());
     expect(res.status).toBe(429);
@@ -327,7 +327,7 @@ describe("POST /v1/generate", () => {
   });
 
   it("the midnight alarm clears the counters", async () => {
-    await seed(userStub(), 8);
+    await seed(userStub(), 30);
     expect((await userStub().take("anon")).allowed).toBe(false);
     expect(await runDurableObjectAlarm(userStub())).toBe(true);
     expect((await userStub().take("anon")).allowed).toBe(true);

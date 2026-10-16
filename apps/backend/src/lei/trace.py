@@ -13,13 +13,22 @@ This is the one module outside ``lei.evals`` allowed to import OpenTelemetry,
 and only inside functions, so an untraced process never loads it.
 """
 
+from __future__ import annotations
+
 import os
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from .model import ModelClient, ModelResult
-from .prompts import PromptSpec
+# Type-only: ``lei.model`` loads the Anthropic SDK, and the review CLI
+# (``lei.evals.review``) imports this module without needing it.
+if TYPE_CHECKING:
+    from .model import ModelClient, ModelResult
+    from .prompts import PromptSpec
+
+# Shared with ``lei.evals.review``, which reads these back out of Phoenix.
+PROJECT = "lei-preview"
+THUMBS = "thumbs"
 
 _on = False
 
@@ -29,7 +38,7 @@ def enable() -> None:
     _on = True
 
 
-def start(project: str = "lei-preview") -> bool:
+def start() -> bool:
     """Register the Phoenix exporter when the flag is set. Fails loudly if the
     flag is set where the tracer is not installed (the production image)."""
     if os.environ.get("LEI_TRACE_CONTENT") != "1":
@@ -41,7 +50,7 @@ def start(project: str = "lei-preview") -> bool:
             "LEI_TRACE_CONTENT=1 but the trace group is not installed. "
             "Content tracing is preview only."
         ) from e
-    register(project_name=project, batch=True, verbose=False)
+    register(project_name=PROJECT, batch=True, verbose=False)
     enable()
     return True
 
@@ -63,7 +72,7 @@ def annotate(span: str, rating: str, reason: str | None) -> None:
 
     Client().spans.add_span_annotation(
         span_id=span,
-        annotation_name="thumbs",
+        annotation_name=THUMBS,
         annotator_kind="HUMAN",
         label=rating,
         score={"up": 1.0, "down": 0.0}.get(rating),

@@ -1,11 +1,11 @@
 // One Durable Object class, two kinds of instance:
-//   `user:<uid>`  burst 6 per minute, daily 8 (anonymous) or 30 (account)
+//   `user:<uid>`  burst 6 per minute, daily 30 (anonymous or account)
 //   `global`      daily 1,500 — the breaker that keeps a bad day from becoming a bad invoice
 // Counters are keyed by UTC date / epoch minute in SQLite; an alarm at UTC
 // midnight empties the table. Denied calls are not counted, so a burst-denied
 // request cannot eat into the day — and a call that was allowed through and
-// came back 5xx is refunded its day token for the same reason: eight a day is
-// what he has, and our outage must not be what spends it.
+// came back 5xx is refunded its day token for the same reason: the day's
+// allowance is what he has, and our outage must not be what spends it.
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./env";
 
@@ -16,7 +16,9 @@ export interface Take {
   retryAfter: number;
 }
 
-const DAILY: Record<Tier, number> = { anon: 8, account: 30, global: 1500 };
+// Anonymous was 8; raised to 30 for the leiapp.app demo (OAV, 2026-10-13).
+// Revisit with docs/plans/marketing.md before real users.
+const DAILY: Record<Tier, number> = { anon: 30, account: 30, global: 1500 };
 const BURST = 6;
 const DAY_MS = 86_400_000;
 

@@ -14,7 +14,7 @@ Every item below costs money or a signature, so OAV starts it.
 - Build it with `VITE_GATEWAY_URL= VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build:web`: `apps/web/.env` holds the local URLs and leaks them into a plain build.
 - Without those settings, suggestions, Know Her and sync answer "not available"; the cycle screens work on the device.
 - `deploy.yml` is manual only (`workflow_dispatch`) until the secrets exist; a push to `main` made it a red run. Put `push: [main]` back with the secrets.
-- Until Fly and cloud Supabase (OAV, 2026-10-13): leiapp.app talks to this PC like the preview: `PREVIEW_BRANCH=main PREVIEW_ORIGIN=https://leiapp.app node scripts/preview.mjs`. The gateway allows one origin, so the preview URL has no API meanwhile. No `--trace` on the public domain.
+- Until Fly and cloud Supabase (OAV, 2026-10-13): leiapp.app talks to this PC like the preview: `PREVIEW_BRANCH=main PREVIEW_ORIGIN=https://leiapp.app node scripts/preview.mjs`. The gateway allows one origin, so the preview URL has no API meanwhile. No `--trace` on the public domain, except while OAV reviews by hand (OAV, 2026-10-13; `docs/plans/evals.md`).
 
 `fly auth whoami` works on this machine. `docs/runbooks.md` holds secrets, rotation and rollback.
 
@@ -24,8 +24,8 @@ Every item below costs money or a signature, so OAV starts it.
 - [ ] Paste the two OTP templates from `supabase/templates/` into the cloud project's Auth settings.
 - [ ] Turn on manual linking and add the Google provider with a real OAuth client (runbooks § 4).
 - [ ] Wire deploy secrets; `deploy.yml` fires on `main` only. First real CI run on GitHub.
-- [ ] Spend caps: daily caps (anon 8, account 30, global 1,500) and the Anthropic Console cap.
+- [ ] Spend caps: daily caps (anon 30 for the demo, was 8; account 30; global 1,500) and the Anthropic Console cap. The anonymous cap is decided with `docs/plans/marketing.md`.
 - [ ] Decide where privacy and terms are published, then wire their two Settings links.
-- [ ] Security: GitHub Dependabot reports 43 alerts on `main` (3 critical, 12 high, 21 moderate, 7 low), 2026-10-13. Triage before real users.
+- [ ] Security: GitHub Dependabot reports 30 alerts on `main` (0 critical, 10 high, 14 moderate, 6 low) after the 2026-10-13 updates and the vitest 5 move (was 43). Triage before real users.
 - [ ] A second phone with a Google-linked account needs `signInWithOAuth` (`ponytail:` marker in `account.ts`).
 - [x] The `her.` quarry on `main`: kept in history under the release merge, tagged `her-final` (OAV, 2026-10-13).
