@@ -26,6 +26,15 @@ describe("gateway", () => {
     expect(res.headers.get("access-control-allow-headers")).toContain("authorization");
   });
 
+  it("preflight allows x-lei-session even when tracing is off", async () => {
+    const res = await SELF.fetch("https://gw/v1/generate", {
+      method: "OPTIONS",
+      headers: { origin: ORIGIN, "access-control-request-method": "POST", "access-control-request-headers": "authorization,content-type,x-lei-session" },
+    });
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-headers")).toContain("x-lei-session");
+  });
+
   it("preflight from another origin gets no CORS headers", async () => {
     const res = await SELF.fetch("https://gw/v1/generate", {
       method: "OPTIONS",

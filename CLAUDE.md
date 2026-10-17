@@ -4,7 +4,7 @@
 - What it is: `lei.`, a companion app for men in committed relationships. It reads his partner's cycle and suggests warm, specific, funny ways to show up well. He is the user; she is the reason anyone installs it. Formerly `her.`.
 - Stack: React + Vite PWA (`apps/web`), Cloudflare Worker gateway (`apps/gateway`), Python backend `lei` with uv (`apps/backend`), Supabase (Postgres, auth), Anthropic API. TS packages `@lei/core`, `@lei/content`.
 - Main folders: `packages/content/{es,en,it}` corpus JSON; `apps/backend/src/lei/{voice,lint,floor,prompts,evals}`; `tests/boundaries.test.ts` holds the architecture rules; `docs/` holds the specs.
-- Branches: work goes to `develop`; `main` is releases and the only branch that deploys. Until the first release `main` holds old `her.` code, checked out read-only at `../LEI-main`: port by hand, never merge or import.
+- Branches: work goes to `develop`; `main` is production, the only branch that deploys, and only receives release merges from `develop`. Its older history is the `her.` rewrite and does not matter.
 
 ## Standing rules (each one is owned by a doc and pinned by a test where possible)
 - **She will read this over his shoulder.** If a surface could be described as tracking her, it is wrong. Notes for him, never a log of her.
