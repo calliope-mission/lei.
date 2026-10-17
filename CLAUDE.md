@@ -24,7 +24,7 @@
 - Run: `npm run dev` (web :5173, gateway :8787, backend :8081; needs `apps/backend/.env`)
 - Test: `npm test`, `npm run eval` (boundaries + pytest gates), `npm run e2e`, `npm run csp`, `npm run offline`
 - Lint/format: `npm run typecheck`, `npm run lint:py`
-- Live eval (costs money): `cd apps/backend && uv run python -m lei.evals.run_live --stage fixtures --kind chat --fixtures 24 [--trace]`
+- Live eval (costs money, OAV runs it by hand, never on a schedule): `npm run eval:live -- --stage fixtures --kind chat --fixtures 24 [--trace]`
 
 ## Rules
 - Verify before saying a task is done: run the tests, or check the result in the browser for UI changes.
