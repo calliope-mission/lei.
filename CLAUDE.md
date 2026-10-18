@@ -4,7 +4,7 @@
 - What it is: `lei.`, a companion app for men in committed relationships. It reads his partner's cycle and suggests warm, specific, funny ways to show up well. He is the user; she is the reason anyone installs it. Formerly `her.`.
 - Stack: React + Vite PWA (`apps/web`), Cloudflare Worker gateway (`apps/gateway`), Python backend `lei` with uv (`apps/backend`), Supabase (Postgres, auth), Anthropic API. TS packages `@lei/core`, `@lei/content`.
 - Main folders: `packages/content/{es,en,it}` corpus JSON; `apps/backend/src/lei/{voice,lint,floor,prompts,evals}`; `tests/boundaries.test.ts` holds the architecture rules; `docs/` holds the specs.
-- Branches: work goes to `develop`; `main` is releases and the only branch that deploys. Until the first release `main` holds old `her.` code, checked out read-only at `../LEI-main`: port by hand, never merge or import.
+- Branches: work goes to `develop`; `main` is production, the only branch that deploys, and only receives release merges from `develop`. Its older history is the `her.` rewrite and does not matter.
 
 ## Standing rules (each one is owned by a doc and pinned by a test where possible)
 - **She will read this over his shoulder.** If a surface could be described as tracking her, it is wrong. Notes for him, never a log of her.
@@ -20,11 +20,12 @@
 - Design: `docs/architecture.md`, `docs/threat-model.md`, `docs/runbooks.md`, `docs/compliance/`.
 
 ## Commands
+- `make` lists every command (services up and down, health, gates, review, release). The `Makefile` runs in Git's bash from PowerShell too.
 - Install: `npm install && (cd apps/backend && uv sync --group dev)`
 - Run: `npm run dev` (web :5173, gateway :8787, backend :8081; needs `apps/backend/.env`)
 - Test: `npm test`, `npm run eval` (boundaries + pytest gates), `npm run e2e`, `npm run csp`, `npm run offline`
 - Lint/format: `npm run typecheck`, `npm run lint:py`
-- Live eval (costs money): `cd apps/backend && uv run python -m lei.evals.run_live --stage fixtures --kind chat --fixtures 24 [--trace]`
+- Live eval (costs money, OAV runs it by hand, never on a schedule): `npm run eval:live -- --stage fixtures --kind chat --fixtures 24 [--trace]`
 
 ## Rules
 - Verify before saying a task is done: run the tests, or check the result in the browser for UI changes.
