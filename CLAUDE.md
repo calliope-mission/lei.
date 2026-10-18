@@ -20,6 +20,7 @@
 - Design: `docs/architecture.md`, `docs/threat-model.md`, `docs/runbooks.md`, `docs/compliance/`.
 
 ## Commands
+- `make` lists every command (services up and down, health, gates, review, release). The `Makefile` runs in Git's bash from PowerShell too.
 - Install: `npm install && (cd apps/backend && uv sync --group dev)`
 - Run: `npm run dev` (web :5173, gateway :8787, backend :8081; needs `apps/backend/.env`)
 - Test: `npm test`, `npm run eval` (boundaries + pytest gates), `npm run e2e`, `npm run csp`, `npm run offline`
